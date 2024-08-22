@@ -1,4 +1,6 @@
 import os
+
+import log_config
 import src.multilingual_text_normalizer as normalizer
 '''
 import src.multilingual_pos_tagger as tagger
@@ -8,7 +10,7 @@ import src.multilingual_pos_distribution as dist
 import src.multilingual_linguistic_measures as ling_measures
 import src.multilingual_phonetic_measures as phon_measures
 '''
-
+logger = log_config.setup_logger()
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 #Était necessaire dans le UI, mais hardcodé pour le moment
 input_value="DementiaBank"
@@ -17,7 +19,7 @@ input_value="DementiaBank"
 def run_pipeline(value,file_path):
     try:
         if value:
-            print("running")
+            logger.info('Running')
             normalizer.start_normalizer({'corpus': file_path,
                                          'interjections': os.path.join(DIRECTORY, "language_configurations", value, "interjections.cfg"),
                                          'expressions': os.path.join(DIRECTORY,"language_configurations", value, "expressions.cfg"),
@@ -35,6 +37,7 @@ def run_pipeline(value,file_path):
             ling_measures.start_ling_measures('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/linguistic_features.csv',is_verbose)
             '''
     except Exception as e:
+        logger.debug(str(e))
         # Renvoyer une message d'erreur à l'utilisateur en cas d'erreur
         return f"Une erreur s'est produite dans def run_pipeline: {str(e)}"
 
@@ -44,9 +47,6 @@ def run_pipeline_pho(file_path):
         phon_measures.start_phon_measures(file_path, os.path.join("out", "ExtractedFeatures", input_value, "phonetic_features.csv"))
     except Exception as e:
         return f"Une erreur s'est produite dans def run_pipeline: {str(e)}"
-
-
-
 
 
 # Exécute run_pipeline pour le corpus anglais DementiaBank

@@ -1,5 +1,9 @@
 import src.utils.cleaning_util as script
 import os
+
+'''
+Ce fichier de test couvre les fonctions présentes dans src/utils/cleaning_util.py
+'''
 def test_remove_pauses():
     dialog = ("I (.) see a cookie jar. It is in the (..) cupboard. "
               "The boy is trying to (...) get it. He (....) might fall.")

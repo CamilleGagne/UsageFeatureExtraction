@@ -1,6 +1,10 @@
 import src.multilingual_text_normalizer as script
 import os
 
+'''
+Ce fichier de test couvre les fonctions présentes dans src/multilingual_text_normalizer.py
+'''
+
 synonym_path = os.path.join("test_utils", "en", "synonyms.json")
 interjection_path = os.path.join("test_utils", "en", "interjections.cfg")
 expression_path = os.path.join("test_utils", "en", "expressions.cfg")
@@ -66,3 +70,4 @@ def test_clean_transcription():
                                  'The boy, he looks a bit unsteady he might fall off the stool.\n'
                                  "And the cat is watching the scene it's sitting near the sink.\n")
 
+#TODO: ajouter des test pour la fonction start_normalizer()

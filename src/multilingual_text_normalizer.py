@@ -35,15 +35,18 @@ for evaluating and monitor patient's linguistic/phonetic functions.
 
 import sys
 from collections import defaultdict
-import pandas as pd
+
 import constants
+import log_config
 from src.utils.corpus_util import (extract_participant_info,
                                extract_transcript_lines,
                                extract_participant_dialogs)
 from src.utils.data_util import export_dataframe, save_dialog_in_file
 from src.utils.cleaning_util import *
 
+import pandas as pd
 
+logger = log_config.setup_logger()
 ## CONSTANTS ##
 CLEANED_DIALOG_PATH = constants.CLEANED_DIALOG_PATH
 CLEANED_DIALOG_SYN_PATH = constants.CLEANED_DIALOG_SYN_PATH
@@ -51,20 +54,20 @@ MARKERS_DISTRIBUTION_PATH = constants.MARKERS_DISTRIBUTION_PATH
 
 
 def start_normalizer(paths):
-    print("start normalizer")
+    logger.info('Start Normalizer')
     try:
-        print("Starting multilingual_text_normalizer.py")
+        logger.info('Starting multilingual_text_normalizer.py')
         if not os.path.isdir(paths['corpus']):
-            print("Given corpus path is not a directory")
+            logger.debug('Given corpus path is not a directory')
             sys.exit(1)
         if not os.path.exists(paths['corpus']):
-            print("Given corpus path doesn't exist.")
+            logger.debug('Given corpus path does not exist.')
             sys.exit(1)
         if paths['interjections'] and not os.path.exists(paths['interjections']):
-            print("Given interjections config file path doesn't exist.")
+            logger.debug('Given interjections config file path does not exist.')
             sys.exit(1)
         if paths['expressions'] and not os.path.exists(paths['expressions']):
-            print("Given expressions config file path doesn't exist.")
+            logger.debug('Given expressions config file path does not exist.')
             sys.exit(1)
 
 
@@ -79,8 +82,7 @@ def start_normalizer(paths):
         export_dataframe(df_cleaning_results, output_path)
 
     except Exception as e:
-        print(e)
-
+        logger.debug(str(e))
 
 
 def process_corpus(corpus_path, synonyms_conf_path=None, interjections_conf_path=None, expressions_conf_path=None):
@@ -110,7 +112,6 @@ def process_corpus(corpus_path, synonyms_conf_path=None, interjections_conf_path
             # We iterate thru all files in corpus (all transcriptions)
             for file in os.listdir(transcript_dir):
                 file_name = os.fsdecode(file)
-                print(file_name)
                 is_chat_file = file_name.endswith(".cha")
                 is_txt_file = file_name.endswith(".txt")
                 participant_dialog = {}
@@ -155,7 +156,7 @@ def process_corpus(corpus_path, synonyms_conf_path=None, interjections_conf_path
                         transcript["totalWordCount"] for transcript in cleaning_measures_par)
 
                     #Si text a 10 lignes, il y a 10 mesures pour chaque valeur. Cette logique devrait etre dans une fonction separee
-                    for measure in constants.CLEANING_MEASURES_DICT:
+                    for measure in constants.CLEANING_MEASURES:
                         measure_value = sum(transcript[measure]
                                             for transcript in cleaning_measures_par)
                         results[measure] = measure_value

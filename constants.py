@@ -6,10 +6,9 @@ CLEANED_DIALOG_SYN_PATH = DIRECTORY + 'out/CleanedDialogs/SynonymReduced'
 MARKERS_DISTRIBUTION_PATH = DIRECTORY + 'out/ExtractedFeatures/discursive_markers_distribution.csv'
 
 #MULTILINGUAL_TEXT_NORMALIZER
-
-CLEANING_MEASURES_DICT = {"nbPausesTotal", "nbPausesShort", "nbPausesMedium", "nbPausesLong",
-                          "nbPausesOther", "nbExpressions", "nbInterjections", "nbIncWords",
-                          "nbIncPhrases", "nbErrors", "nbRepetitions", "nbRetracings", "nbSynonyms"}
+CLEANING_MEASURES = ["nbPausesTotal", "nbPausesShort", "nbPausesMedium", "nbPausesLong",
+                     "nbPausesOther", "nbExpressions", "nbInterjections", "nbIncWords",
+                     "nbIncPhrases", "nbErrors", "nbRepetitions", "nbRetracings", "nbSynonyms"]
 
 
 #APP.PY
