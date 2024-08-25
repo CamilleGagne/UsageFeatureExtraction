@@ -6,7 +6,6 @@ import json
 # Pauses should be marked as following : 
 # Short pause : (.), Medium pause : (..), Long pause : (...), Other pause : (....) or more dots
 def remove_pauses(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
     nb_pauses = {}
     
     nb_pauses["nbPausesTotal"] = 0
@@ -17,8 +16,8 @@ def remove_pauses(dialog):
     
     # CASE 1: short pauses: (.)
     p = re.compile('\\(\\.\\)')
-    pauses = len(re.findall(p, clean))
-    clean = re.sub(p, '', clean)
+    pauses = len(re.findall(p, dialog))
+    clean = re.sub(p, '', dialog)
     nb_pauses["nbPausesTotal"] = nb_pauses["nbPausesTotal"] + pauses
     nb_pauses["nbPausesShort"] = pauses
     
@@ -48,10 +47,8 @@ def remove_pauses(dialog):
 
 # This function simply removes any parantheses found in dialog
 def remove_parentheses(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
-    
     p = re.compile('[\\(\\)]')
-    clean = re.sub(p, '', clean)
+    clean = re.sub(p, '', dialog)
 
     return (clean)
 
@@ -60,57 +57,50 @@ def remove_parentheses(dialog):
 # Chat files mark interjections as following : &-interjection or &=interjection (e.g. &-uh or &=uh)
 # Text files could simply have interjections without markers
 def remove_interjections(dialog, interjections_conf_file):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
     nb_interjections = 0
     
     if os.path.exists(interjections_conf_file or ""):
         f = open(interjections_conf_file, "r")
-        curr_interjection = ""
-        
+
         # Going thru interjection config file
         for curr_interjection in list(f):
             curr_interjection = curr_interjection.rstrip("\n\r")
             p = re.compile(r'\b(\&[-])*' + curr_interjection + r'\b', flags=re.IGNORECASE)
-            nb_interjections += len(re.findall(p, clean))
-            clean = re.sub(p, '', clean)
+            nb_interjections += len(re.findall(p, dialog))
+            dialog = re.sub(p, '', dialog)
 
-        clean = normalize_sentence(clean)
+        dialog = normalize_sentence(dialog)
         f.close()
 
-    return (clean, nb_interjections)
+    return (dialog, nb_interjections)
 
 # This function removes expressions found in dialog based on a configuration file provided.
 # Configuration file should simply list (line by line) every expressions that could be found in the dialog.
 # Chat files mark expressions as following : &=expression (e.g. &=laugh)
 def remove_expressions(dialog, expressions_conf_file):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
     nb_expressions = 0
     
     if os.path.exists(expressions_conf_file or ""):
         f = open(expressions_conf_file, "r")
-        curr_expression = ''
 
         for curr_expression in list(f):
             curr_expression = curr_expression.rstrip("\n\r")
             p = re.compile(r'\b(\&[-])*' + curr_expression + r'\b', flags=re.IGNORECASE)
-            nb_expressions += len(re.findall(p, clean))
-            clean = re.sub(p, '', clean)
+            nb_expressions += len(re.findall(p, dialog))
+            dialog = re.sub(p, '', dialog)
 
 
-        clean = normalize_sentence(clean)
+        dialog = normalize_sentence(dialog)
         f.close()
     
-    return (clean, nb_expressions)
+    return (dialog, nb_expressions)
 
 # This function removes incomplete words and phrases
 # In chat files, incomplete words are marked as following : &incomplete_word or &+incomplete_word
 def remove_incomplete_words_and_phrases(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
-    nb_incomplete_words = 0
-    
     p = re.compile('&([a-zA-Z0-9À-ÿ_+-]+)')
-    nb_incomplete_words = len(re.findall(p, clean))
-    clean = re.sub(p, '', clean)
+    nb_incomplete_words = len(re.findall(p, dialog))
+    clean = re.sub(p, '', dialog)
     
     p = re.compile('\\.\\.\\.')
     nb_incomplete_phrases = len(re.findall(p, clean))
@@ -121,68 +111,61 @@ def remove_incomplete_words_and_phrases(dialog):
 
 # This function removes errors found in dialogs
 def remove_errors(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
     no_errors = 0
  
     # CASE 1: Multiple words:
     # EXAMPLE: *CHI: It was <de composed> [: decomposed] [*]  .
     p = re.compile('(.*)<.+?>\s\\[:(.+?)\\](.*)')
-    while re.search(p, clean):
+    while re.search(p, dialog):
         no_errors = no_errors + 1
-        clean = re.sub(p,r'\1\2\3',clean)
+        dialog = re.sub(p,r'\1\2\3',dialog)
 
     # CASE 2: A single word:
     # EXAMPLE: *CHI:  he had two mouses [: mice] [*]  .
     p = re.compile('(.*?)([a-zA-Z0-9À-ÿ_\']+?)\s\\[:(.+?)\\](.*)')
-    while re.search(p, clean):
+    while re.search(p, dialog):
         no_errors = no_errors + 1
-        clean = re.sub(p,r'\1\3\4',clean)
+        dialog = re.sub(p,r'\1\3\4',dialog)
 
-    clean = normalize_sentence(clean)
+    clean = normalize_sentence(dialog)
     return (clean, no_errors)
 
-# This function removes repititions found in dialog
+# This function removes repetitions found in dialog
 def remove_repetitions(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog) # removing multiple spacing
-    nb_repititions = 0 
-    
     # [/] is used in those cases when a speaker repeats the earlier material without change.
 
     # CASE 1: MULTIPLE WORDS
-    # Chat files (.cha) repititions marked by "<>" and "[/]"
+    # Chat files (.cha) repetitions marked by "<>" and "[/]"
     # EXAMPLE: *CHI: <I wanted> [/] I wanted to invite Margie .
     p = re.compile('<.+?> \\[/\\]')
-    nb_repititions = len(re.findall(p, clean))
-    clean = re.sub(r'<.+?> \[/\]', '', clean)
+    nb_repetitions = len(re.findall(p, dialog))
+    clean = re.sub(r'<.+?> \[/\]', '', dialog)
     
     # CASE 2: SINGLE WORD
-    # Chat files (.cha) repititions marked by "[/]"
+    # Chat files (.cha) repetitions marked by "[/]"
     # EXAMPLE: *CHI: it's [/] (.) um (.) it's [/] it's like (.) a um (.) dog .  
     p = re.compile('[a-zA-Z0-9À-ÿ_\']+ \\[/\\]')
-    nb_repititions = nb_repititions + len(re.findall(p, clean))
+    nb_repetitions = nb_repetitions + len(re.findall(p, clean))
     clean = re.sub(r'[a-zA-Z0-9À-ÿ_\']+ \[/\]', '', clean)
     
-    # CASE 3: Text file (.txt) repititions marked by ","
+    # CASE 3: Text file (.txt) repetitions marked by ","
     # EXAMPLE: la voiture, la voiture
     p = re.compile(r'(\b[a-z,A-Z ]+\s*), (?=.*\1)')
-    nb_repititions = nb_repititions + len(re.findall(r'(\b\w+\b\s*)+\,*(?=.*\1)', clean))
+    nb_repetitions = nb_repetitions + len(re.findall(r'(\b\w+\b\s*)+\,*(?=.*\1)', clean))
     clean = re.sub(p, r'', clean)
 
     clean = normalize_sentence(clean)
-    return (clean, nb_repititions)
+    return (clean, nb_repetitions)
 
 # This function removes all retracings found in dialog
 def remove_retracings(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog) # emoving multiple spacing
-    nb_retracing = 0 
-    
     # [//]  is used when a speaker starts to say something, stops, repeats the 
     # basic phrase, but changes any part of the phrase.
 
     # CASE 1: Multiple words:
     # EXAMPLE: *CHI: <I wanted> [//] uh I thought I wanted to invite Margie .
-    nb_retracing = len(re.findall(r'<.+?> \[//\]', clean))
-    clean = re.sub(r'<.+?> \[//\]', '', clean)
+    nb_retracing = len(re.findall(r'<.+?> \[//\]', dialog))
+    clean = re.sub(r'<.+?> \[//\]', '', dialog)
 
     # CASE 2: A single word:
     # EXAMPLE: *CHI: I [//] uh I thought I wanted to invite Margie .
@@ -194,12 +177,10 @@ def remove_retracings(dialog):
 
 # This function removes multiple markers and symbols in dialogs
 def remove_markers_and_symbols(dialog):
-    clean = re.sub(r'\s\s+', ' ', dialog)  # removing multiple spacing
-
     # TODO: do we actually want to do that?
     # In some french transcripts, composed word such as "cerf-volant" are written as following "cerf+volant"
     # We change it to it's normal form "cerf-volant"
-    clean = re.sub(r'([a-z]+)(\+)([a-z]+)', r'\1-\3', clean)
+    clean = re.sub(r'([a-z]+)(\+)([a-z]+)', r'\1-\3', dialog)
 
     # punctuation, bracketed text, HTML-like tags, special characters, URL parameters (&=),
     # and specific control characters (...).

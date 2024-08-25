@@ -8,6 +8,8 @@ Ce fichier de test couvre les fonctions présentes dans src/multilingual_text_no
 synonym_path = os.path.join("test_utils", "en", "synonyms.json")
 interjection_path = os.path.join("test_utils", "en", "interjections.cfg")
 expression_path = os.path.join("test_utils", "en", "expressions.cfg")
+
+#Tester que la fonction retourne les scores sttendus pour toutes les mesures
 def test_process_corpus():
     results = script.process_corpus('test_data',synonym_path,interjection_path,expression_path)
     results = results[0]
@@ -42,7 +44,7 @@ def test_process_corpus():
     assert results['totalWordCount'] == 68
     assert results['status'] =='Nonidentifier'
 
-
+#Tester que la fonction retourne les scores attendus pour les mesures, une version 'clean' du dialogue ainsi qu'une version sans synonyme.
 def test_clean_transcription():
     transcript = [["(.) um (..) there's a boy . he’s standing on a stool [/] trying to reach the cookie jar . \x150_2593\x15", '', 1, '*PAR:'], ['he’s taking cookies &- the jar is almost empty &= there are just a few cookies left . \x150_2610\x15', '', 2, '*PAR:'], ['the lady (....) she’s washing dishes &+ her back is turned to the boy . \x150_2622\x15', '', 3, '*PAR:'], ['(.) the water in the sink is spilling over [//] the sink is full &- there’s water everywhere . \x150_2638\x15', '', 4, '*PAR:'], ['(..) the boy, he looks a bit unsteady &- he might fall off the stool . \x150_2652\x15', '', 5, '*PAR:'], ["(.) oh, and the cat is watching the scene &+ it's sitting near the sink . \x150_2665\x15", '', 6, '*PAR:']]
 
