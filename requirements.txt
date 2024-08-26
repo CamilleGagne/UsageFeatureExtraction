@@ -1,0 +1,37 @@
+#blis==0.7.4
+#catalogue==1.0.0
+#certifi==2020.11.8
+#click==7.1.2
+#cymem==2.0.5
+#idna==2.10
+#murmurhash==1.0.5
+
+#Utilisé dans multilingual_text_normalizer: process_corpus > extract_transcript_lines
+nltk==3.5
+
+#numpy==1.21.0
+
+#Imprime et exporte les résultats dans Multilingual_text_normalizer
+pandas==2.2.2
+#plac==1.1.3
+#preshed==3.0.5
+#pydub==0.23.1
+#pyspellchecker==0.5.5
+#python-dateutil==2.8.1
+#python-speech-features==0.6
+#pytz==2020.4
+#regex==2020.11.13
+#requests==2.25.0
+#scipy==1.5.4
+#spacy==2.3.5
+#srsly==1.0.5
+#thinc==7.4.5
+#tqdm==4.53.0
+#urllib3==1.26.4
+#wasabi==0.8.0
+#Scikit-learn==0.24.0
+#Werkzeug==2.2.2
+
+#Tests unitaires
+pytest == 8.2.2
+
