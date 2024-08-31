@@ -4,7 +4,8 @@ DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 CLEANED_DIALOG_PATH = DIRECTORY + '/out/CleanedDialogs/Original/'
 CLEANED_DIALOG_SYN_PATH = DIRECTORY + '/out/CleanedDialogs/SynonymReduced/'
 MARKERS_DISTRIBUTION_PATH = DIRECTORY + '/out/ExtractedFeatures/discursive_markers_distribution.csv'
-TAGGED_DIALOG_OUTPUT_PATH = DIRECTORY + '/out/TaggedDialogs'
+TAGGED_DIALOG_OUTPUT_PATH = DIRECTORY + '/out/TaggedDialogs/'
+ADJUSTED_DIALOG_OUTPUT_PATH = DIRECTORY + '/out/TaggedDialogsAdjusted/'
 
 #MULTILINGUAL_TEXT_NORMALIZER
 CLEANING_MEASURES = ["nbPausesTotal", "nbPausesShort", "nbPausesMedium", "nbPausesLong",

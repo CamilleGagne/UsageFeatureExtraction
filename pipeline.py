@@ -3,9 +3,8 @@ import os
 import log_config
 import src.multilingual_text_normalizer as normalizer
 import src.multilingual_pos_tagger as tagger
+import src.pos_adjustment as pos
 '''
-import src.english_pos_adjustment as eng_pos
-import src.french_pos_adjustment as fr_pos
 import src.multilingual_pos_distribution as dist
 import src.multilingual_linguistic_measures as ling_measures
 import src.multilingual_phonetic_measures as phon_measures
@@ -28,13 +27,9 @@ def run_pipeline(value,file_path):
                                         })
 
             tagger.start_pos_tagging('out/CleanedDialogs/SynonymReduced', value)
+            pos.start_pos_adjustment('out/TaggedDialogs/', value)
 
             '''
-            if value=='en':
-                eng_pos.start_pos_adjustment('out/TaggedDialogs/', is_verbose)
-            if value =='fr':
-                fr_pos.start_pos_adjustment('out/TaggedDialogs/', is_verbose)
-
             dist.start_pos_distribution('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/pos_distribution.csv',is_verbose)
             ling_measures.start_ling_measures('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/linguistic_features.csv',is_verbose)
             '''
