@@ -2,8 +2,8 @@ import os
 
 import log_config
 import src.multilingual_text_normalizer as normalizer
-'''
 import src.multilingual_pos_tagger as tagger
+'''
 import src.english_pos_adjustment as eng_pos
 import src.french_pos_adjustment as fr_pos
 import src.multilingual_pos_distribution as dist
@@ -26,8 +26,10 @@ def run_pipeline(value,file_path):
                                          'synonymes': os.path.join(DIRECTORY, "language_configurations", value, "synonyms.json"),
                                           'output': DIRECTORY + 'out/ExtractedFeatures/'+'/discursive_markers_distribution.csv'
                                         })
+
+            tagger.start_pos_tagging('out/CleanedDialogs/SynonymReduced', value)
+
             '''
-            tagger.start_pos_tagging('out/CleanedDialogs/PAR/SynonymReduced', value, is_verbose)
             if value=='en':
                 eng_pos.start_pos_adjustment('out/TaggedDialogs/', is_verbose)
             if value =='fr':

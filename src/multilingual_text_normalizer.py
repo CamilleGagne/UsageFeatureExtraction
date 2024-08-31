@@ -145,8 +145,7 @@ def process_corpus(corpus_path, synonyms_conf_path=None, interjections_conf_path
                     if synonyms_conf_path is not None:
                         file_path = CLEANED_DIALOG_SYN_PATH + \
                             re.sub(r'\.\w+$', ".txt", file_name)
-                        save_dialog_in_file(
-                            clean_participant_dialog_syn, file_path)
+                        save_dialog_in_file(clean_participant_dialog_syn, file_path)
 
                     # We then add the participant's ID, interview number and status (class) to our results
                     results["idParticipant"] = participant_info["idParticipant"]
