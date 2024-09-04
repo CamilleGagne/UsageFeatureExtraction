@@ -36,56 +36,45 @@ import math
 import os
 import sys
 import pandas as pd
-
 from collections import Counter
 from spellchecker import SpellChecker
-from scripts.activate.utils.corpus_util import (extract_tags, extract_participant_info,
-                                                obtain_corpus_classes)
-from scripts.activate.utils.data_util import export_dataframe
-from scripts.activate.utils.nlp_util import Tag
-from scripts.activate.utils.pickle_util import read_pickle
 
+import log_config, constants
+from src.utils.corpus_util import (extract_tags, extract_participant_info)
+from src.utils.data_util import export_dataframe
+from src.utils.nlp_util import Tag
+
+logger = log_config.setup_logger()
 # Constants
-DIALOG_INFO_PATH = os.path.join("../out", "DialogsInfo")
-LINGUISTIC_FEATURES_EXPORT_PATH = os.path.join("../out", "ExtractedFeatures", "linguistic_features.csv")
-LINGUISTIC_FEATURES = ["idParticipant", "interviewNumber", "text_size", "vocab_size", "hapax_legomena", "hapax_dislegomena", 
-                "brunet_index", "honore_r_statistics", "ttr", "sichel_s", "yule_k", "entropy", "status"]
+LINGUISTIC_FEATURES_EXPORT_PATH = constants.LINGUISTIC_FEATURES_EXPORT_PATH
+LINGUISTIC_FEATURES = constants.LINGUISTIC_FEATURES
 
 # Create spell checker (Supports English, Spanish, German, French, and Portuguese)
 spell = SpellChecker()
 
-def start_ling_measures(corpus_path, features_output_path ,is_verbose):
+def start_ling_measures(corpus_path, features_output_path):
     if not os.path.isdir(corpus_path):
-        print("Given corpus path is not a directory")
+        logger.info("Given corpus path is not a directory")
         sys.exit(1)
     if not os.path.exists(corpus_path):
-        print("Given corpus path doesn't exist.")
+        logger.info("Given corpus path doesn't exist.")
         sys.exit(1)
 
-    corpus_classes = obtain_corpus_classes(corpus_path)
 
-    if is_verbose:
-        print("CORPUS CLASSES")
-        print("------------------------")
-        print(corpus_classes)
-
-    linguistic_matrix = process_corpus(corpus_path, is_verbose)
-
+    linguistic_matrix = process_corpus(corpus_path)
     df_linguistic_results = pd.DataFrame(linguistic_matrix, columns=LINGUISTIC_FEATURES)
-    
     print_results(df_linguistic_results)
 
     output_path = features_output_path if features_output_path else LINGUISTIC_FEATURES_EXPORT_PATH
     export_dataframe(df_linguistic_results, output_path)
 
-def process_corpus(corpus_path, is_verbose=False):
+def process_corpus(corpus_path):
     """
     This is the main function that processes given transcriptions corpus to calculate linguistic measures.
 
     Parameters
     ----------
     corpus_path: path to a folder containing all TAGGED transcriptions.
-    is_verbose: boolean value to print processing info to console
 
     Returns
     ----------
@@ -99,13 +88,8 @@ def process_corpus(corpus_path, is_verbose=False):
         
         # To make sure we don't process hidden files
         if not file_name.startswith("."):
-            if is_verbose:
-                print("Processing transcript", file_name)
-            
             participant_info = extract_participant_info(file_name)
-
             file_path = os.path.join(corpus_path, file_name)
-
             cleaned_tags = extract_tags(file_path)
 
             linguistics_matrix.append((participant_info["idParticipant"],) 
@@ -127,9 +111,6 @@ def estimate_linguistics(cleaned_tags):
     ----------
     linguistics_features: array of linguistic metrics for the given dialog
     """
-
-    linguistics_features = []
-    
     ## Hyper-Parameters
     # Used for Brunet's W Index (Brunet, 1978). 0.172 is the original value proposed by Brunet
     c = 0.172
@@ -203,5 +184,5 @@ def print_results(results):
     print("")
     print("LINGUISTIC MEASURES RESULTS (Average per transcription)")
     print("------------------------")
-    print(results.drop('idParticipant', 1).drop('interviewNumber', 1).drop('status', 1).mean())
+    print(results.drop('idParticipant', axis=1).drop('interviewNumber', axis=1).drop('status', axis=1).mean())
 
