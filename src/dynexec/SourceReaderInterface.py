@@ -9,11 +9,11 @@ class SourceReaderInterface(metaclass=abc.ABCMeta):
                 NotImplemented)
 
     @abc.abstractmethod
-    def read(self, path: str, config: {}):
+    def read(self, path: str, config: {}) -> str:
         """
 
         :param path: Source file path
         :param config:
-        :return:
+        :return: File context
         """
         raise NotImplementedError
