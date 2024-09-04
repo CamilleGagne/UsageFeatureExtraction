@@ -24,7 +24,6 @@ for evaluating and monitor patient's linguistic/phonetic functions.
 
 
 import os
-import re
 import sys
 
 import constants
@@ -67,6 +66,7 @@ def process_corpus(corpus_path, value):
     """
 
     adjustment_count = 0
+    results = Results()
 
     for file in os.listdir(corpus_path):
         file_name = os.fsdecode(file)
@@ -75,10 +75,8 @@ def process_corpus(corpus_path, value):
         if not file_name.startswith("."):
             logger.debug('Processing transcript: ' + str(file_name))
 
-            participant_info = extract_participant_info(file_name)
             tags = extract_tags(os.path.join(corpus_path, file_name))
             adjusted_dialog_tags, results = adjust(tags, value)
-
 
             if value == 'fr':
                 adjustment_count += results

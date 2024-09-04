@@ -26,36 +26,29 @@ for evaluating and monitor patient's linguistic/phonetic functions.
 import os
 import sys
 from collections import defaultdict
-
 import pandas as pd
 
-from scripts.activate.utils.corpus_util import extract_tags, obtain_corpus_classes, extract_participant_info
-from scripts.activate.utils.data_util import export_dataframe
-from scripts.activate.utils.pickle_util import read_pickle
-from scripts.activate.utils.nlp_util import UniversalPOS, Tag
+import log_config, constants
+from src.utils.corpus_util import extract_tags, extract_participant_info
+from src.utils.data_util import export_dataframe
+from src.utils.nlp_util import UniversalPOS, Tag
 
+logger = log_config.setup_logger()
 # CONSTANTS
-POS_DISTRIBUTION_FEATURES_PATH = os.path.join("../out", "ExtractedFeatures", "pos_distribution.csv")
+POS_DISTRIBUTION_FEATURES_PATH = constants.POS_DISTRIBUTION_FEATURES_PATH
 
 
-def start_pos_distribution(corpus_path, features_output_path, is_verbose):
+def start_pos_distribution(corpus_path, features_output_path):
 
     if not os.path.isdir(corpus_path):
-        print("Given corpus path is not a directory")
+        logger.info("Given corpus path is not a directory")
         sys.exit(1)
     if not os.path.exists(corpus_path):
-        print("Given corpus path doesn't exist.")
+        logger.info("Given corpus path doesn't exist.")
         sys.exit(1)
 
-    corpus_classes = obtain_corpus_classes(corpus_path)
 
-    if is_verbose:
-        print("CORPUS CLASSES")
-        print("------------------------")
-        print(corpus_classes)
-
-    pos_distribution = process_corpus(corpus_path, is_verbose)
-
+    pos_distribution = process_corpus(corpus_path)
     df_pos_distribution = pd.DataFrame(pos_distribution)
     
     print_results(df_pos_distribution)
@@ -63,14 +56,13 @@ def start_pos_distribution(corpus_path, features_output_path, is_verbose):
     output_path = features_output_path if features_output_path else POS_DISTRIBUTION_FEATURES_PATH
     export_dataframe(df_pos_distribution, output_path)
 
-def process_corpus(corpus_path, is_verbose=False):
+def process_corpus(corpus_path):
     """
     This is the main function that processes given corpus to calculate POS tag distribution.
 
     Parameters
     ----------
     corpus_path: path to a folder containing all transcriptions
-    is_verbose: boolean value to print processing info to console
 
     Returns
     ----------
@@ -84,8 +76,6 @@ def process_corpus(corpus_path, is_verbose=False):
 
         # To make sure we don't process hidden files
         if not file_name.startswith("."):
-            if is_verbose:
-                    print("Processing transcript", file_name)
 
             results = defaultdict(int)
             
@@ -93,7 +83,7 @@ def process_corpus(corpus_path, is_verbose=False):
 
             tags = extract_tags(os.path.join(corpus_path, file_name))
 
-            pos_distribution, total_word_count = calculate_pos_frequency(tags, is_verbose=is_verbose)
+            pos_distribution, total_word_count = calculate_pos_frequency(tags)
 
             results["idParticipant"] = participant_info["idParticipant"]
             results["interviewNumber"] = participant_info["interviewNumber"]
@@ -109,7 +99,7 @@ def process_corpus(corpus_path, is_verbose=False):
 
     return corpus_pos_distribution
 
-def calculate_pos_frequency(pos_tags, is_verbose=False):
+def calculate_pos_frequency(pos_tags):
     """
     This function calculates the distribution of the UNIVERSAL POS tags (frequency).
     For better results, make sure the tags have been universalized before.
@@ -117,7 +107,6 @@ def calculate_pos_frequency(pos_tags, is_verbose=False):
     Parameters
     ----------
     pos_tags: array of tags to calculate distribution
-    is_verbose: boolean value to print processing info to console
 
     Returns
     ----------
