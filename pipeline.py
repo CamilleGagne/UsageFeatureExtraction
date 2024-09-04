@@ -3,11 +3,10 @@ import os
 import log_config
 import src.multilingual_text_normalizer as normalizer
 import src.multilingual_pos_tagger as tagger
-'''
-import src.english_pos_adjustment as eng_pos
-import src.french_pos_adjustment as fr_pos
+import src.pos_adjustment as pos
 import src.multilingual_pos_distribution as dist
 import src.multilingual_linguistic_measures as ling_measures
+'''
 import src.multilingual_phonetic_measures as phon_measures
 '''
 logger = log_config.setup_logger()
@@ -28,20 +27,12 @@ def run_pipeline(value,file_path):
                                         })
 
             tagger.start_pos_tagging('out/CleanedDialogs/SynonymReduced', value)
-
-            '''
-            if value=='en':
-                eng_pos.start_pos_adjustment('out/TaggedDialogs/', is_verbose)
-            if value =='fr':
-                fr_pos.start_pos_adjustment('out/TaggedDialogs/', is_verbose)
-
-            dist.start_pos_distribution('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/pos_distribution.csv',is_verbose)
-            ling_measures.start_ling_measures('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/linguistic_features.csv',is_verbose)
-            '''
+            pos.start_pos_adjustment('out/TaggedDialogs/', value)
+            dist.start_pos_distribution('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/pos_distribution.csv')
+            ling_measures.start_ling_measures('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/linguistic_features.csv')
     except Exception as e:
-        logger.debug(str(e))
-        # Renvoyer une message d'erreur à l'utilisateur en cas d'erreur
-        return f"Une erreur s'est produite dans def run_pipeline: {str(e)}"
+        logger.info('Une erreur s\'est produite dans def run_pipeline:' + str(e))
+
 
 # Execute l'autre partie du pipeline activate (permet de retourner le fichier csv dans /out/ExtractedFeatures: phonetic_features.csv avec des audios
 def run_pipeline_pho(file_path):
