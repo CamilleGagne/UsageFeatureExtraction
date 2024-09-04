@@ -6,6 +6,7 @@ import src.multilingual_pos_tagger as tagger
 import src.pos_adjustment as pos
 import src.multilingual_pos_distribution as dist
 import src.multilingual_linguistic_measures as ling_measures
+'''
 import src.multilingual_phonetic_measures as phon_measures
 
 logger = log_config.setup_logger()
