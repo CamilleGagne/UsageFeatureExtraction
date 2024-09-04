@@ -30,68 +30,46 @@ import sys
 import numpy as np
 import pandas as pd
 import scipy.io.wavfile as wav
-
 from pydub import AudioSegment
 from python_speech_features import mfcc
 from scipy.stats import kurtosis, skew
-from scripts.activate.utils.corpus_util import obtain_corpus_classes, extract_participant_info
-from scripts.activate.utils.data_util import export_dataframe
-from scripts.activate.utils.pickle_util import read_pickle
 
+import constants, log_config
+from src.utils.corpus_util import extract_participant_info
+from src.utils.data_util import export_dataframe
+
+logger = log_config.setup_logger()
 # Constants
-DIALOG_INFO_PATH = os.path.join("../out", "DialogsInfo", "PAR")
-AUDIO_CUT_OUTPUT_PATH = os.path.join("../out", "AudioCuts")
-PHONETIC_FEATURES_EXPORT_PATH = os.path.join("../out", "ExtractedFeatures", "phonetic_features.csv")
-PHONETIC_FEATURES = ["idParticipant", "interviewNumber", 
-               "mean_1", "mean_2", "mean_3", "mean_4", "mean_5", "mean_6", "mean_7", "mean_8", 
-               "mean_9", "mean_10", "mean_11", "mean_12", "mean_13",
-               "kurtosis_1", "kurtosis_2", "kurtosis_3", "kurtosis_4", "kurtosis_5", "kurtosis_6", 
-               "kurtosis_7", "kurtosis_8", "kurtosis_9", "kurtosis_10", "kurtosis_11", "kurtosis_12", 
-               "kurtosis_13",
-               "skewness_1", "skewness_2", "skewness_3", "skewness_4", "skewness_5", "skewness_6", 
-               "skewness_7", "skewness_8", "skewness_9", "skewness_10", "skewness_11", "skewness_12", 
-               "skewness_13",
-               "variance_1", "variance_2", "variance_3", "variance_4", "variance_5", "variance_6", 
-               "variance_7", "variance_8", "variance_9", "variance_10", "variance_11", "variance_12", 
-               "variance_13",
-               "status"]
+
+PHONETIC_FEATURES_EXPORT_PATH = constants.PHONETIC_FEATURES_EXPORT_PATH
+PHONETIC_FEATURES = constants.PHONETIC_FEATURES
 # MFCC parameters               
 WINLEN = 0.025
 NFFT = 1200
 
-def start_phon_measures(audio_corpus_path, features_output_path,is_verbose):
+def start_phon_measures(audio_corpus_path, features_output_path):
 
     if not os.path.isdir(audio_corpus_path):
-        print("Given audio corpus path is not a directory")
+        logger.error("Given audio corpus path is not a directory")
         sys.exit(1)
     if not os.path.exists(audio_corpus_path):
-        print("Given audio corpus path doesn't exist.")
+        logger.error("Given audio corpus path doesn't exist.")
         sys.exit(1)
 
-    corpus_classes = obtain_corpus_classes(audio_corpus_path)
-
-    if is_verbose:
-        print("CORPUS CLASSES")
-        print("------------------------")
-        print(corpus_classes)
-
-    phonetic_matrix = process_corpus(audio_corpus_path, is_verbose=is_verbose)
-
+    phonetic_matrix = process_corpus(audio_corpus_path)
     df_phonetic_results = pd.DataFrame(phonetic_matrix, columns=PHONETIC_FEATURES)
-    
     print_results(df_phonetic_results)
 
     output_path = features_output_path if features_output_path else PHONETIC_FEATURES_EXPORT_PATH
     export_dataframe(df_phonetic_results, output_path)
 
-def process_corpus(audio_corpus_path, is_verbose=False):
+def process_corpus(audio_corpus_path):
     """
     This is the main function that processes given audio corpus to calculate phonetic measures. (13 first MFCCs)
 
     Parameters
     ----------
     audio_corpus_path: path to a folder containing all audios (.mp3 or .wav)
-    is_verbose: boolean value to print processing info to console
 
     Returns
     ----------
@@ -99,39 +77,41 @@ def process_corpus(audio_corpus_path, is_verbose=False):
     """
 
     phonetics_matrix = []
+    # TODO: Eventuellement ajouter une fonctionalite pour seulement extraire texte dans non identifier
+    category = ['control', 'dementia', 'nonidentifier']
 
-    for file in os.listdir(audio_corpus_path):
-        file_name = os.fsdecode(file)
+    for c in category:
+        audio_dir = os.path.join(audio_corpus_path, c, 'audios')
+        if os.path.exists(audio_dir):
+            for file in os.listdir(audio_dir):
+                file_name = os.fsdecode(file)
 
-        if not file_name.startswith("."): 
-            if is_verbose:
-                print("Processing transcript", file_name)
+                if not file_name.startswith("."):
+                    file_path = os.path.join(audio_dir, file_name)
 
-            file_path = os.path.join(audio_corpus_path, file_name)
+                    # If file is mp3, convert to wav
+                    if file_name.lower().endswith(".mp3"):
+                        try:
+                            song = AudioSegment.from_mp3(file_path)
+                            song = song[: 30 * 1000 ]
+                            song.export(file_path[:-3] + "wav", format="wav")
+                            pattern = re.compile(file_path, re.IGNORECASE)
+                            pattern.sub(".mp3", ".wav")
+                        except Exception as e:
+                            logger.error(str(e))
 
-            # If file is mp3, convert to wav
-            if file_name.lower().endswith(".mp3"):
-                try:
-                    song = AudioSegment.from_mp3(file_path)
-                    song = song[: 30 * 1000 ]
-                    song.export(file_path[:-3] + "wav", format="wav")
-                    pattern = re.compile(file_path, re.IGNORECASE)
-                    pattern.sub(".mp3", ".wav")
-                except Exception as e:
-                    print(e)
+                    participant_info = extract_participant_info(file_name)
 
-            participant_info = extract_participant_info(file_name)
-
-            # To make sure it doesn't process a file other than .wav format
-            if file_path.lower().endswith(".wav"):
-                phonetics = estimate_phonetics(file_path)
-                phonetics_matrix.append(np.concatenate([[participant_info["idParticipant"]], 
-                                                        [participant_info["interviewNumber"]], 
-                                                        np.mean(phonetics, axis=0),
-                                                        kurtosis(phonetics, axis=0),
-                                                        skew(phonetics, axis=0),
-                                                        np.var(phonetics, axis = 0),
-                                                        [participant_info["status"]]]))
+                    # To make sure it doesn't process a file other than .wav format
+                    if file_path.lower().endswith(".wav"):
+                        phonetics = estimate_phonetics(file_path)
+                        phonetics_matrix.append(np.concatenate([[participant_info["idParticipant"]],
+                                                                [participant_info["interviewNumber"]],
+                                                                np.mean(phonetics, axis=0),
+                                                                kurtosis(phonetics, axis=0),
+                                                                skew(phonetics, axis=0),
+                                                                np.var(phonetics, axis = 0),
+                                                                [participant_info["status"]]]))
 
     return phonetics_matrix
 
@@ -150,14 +130,12 @@ def estimate_phonetics(dialog_audio_path):
     """
 
     (rate, sig) = wav.read(dialog_audio_path)
-    
     mfcc_features = mfcc(sig, rate, winlen=WINLEN, nfft=NFFT, numcep=13)
-    
     return mfcc_features
 
 def print_results(results):
     print("")
     print("PHONETIC MEASURES RESULTS (Average per transcription)")
     print("------------------------")
-    print(results.drop('idParticipant', 1).drop('interviewNumber', 1).drop('status', 1).astype(float).mean())
+    print(results.drop('idParticipant', axis=1).drop('interviewNumber', axis=1).drop('status', axis=1).astype(float).mean())
 
