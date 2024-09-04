@@ -6,9 +6,8 @@ import src.multilingual_pos_tagger as tagger
 import src.pos_adjustment as pos
 import src.multilingual_pos_distribution as dist
 import src.multilingual_linguistic_measures as ling_measures
-'''
 import src.multilingual_phonetic_measures as phon_measures
-'''
+
 logger = log_config.setup_logger()
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 #Était necessaire dans le UI, mais hardcodé pour le moment
@@ -31,15 +30,15 @@ def run_pipeline(value,file_path):
             dist.start_pos_distribution('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/pos_distribution.csv')
             ling_measures.start_ling_measures('out/TaggedDialogsAdjusted/','out/ExtractedFeatures/'+input_value+'/linguistic_features.csv')
     except Exception as e:
-        logger.info('Une erreur s\'est produite dans def run_pipeline:' + str(e))
+        logger.error('Une erreur s\'est produite dans def run_pipeline:' + str(e))
 
 
 # Execute l'autre partie du pipeline activate (permet de retourner le fichier csv dans /out/ExtractedFeatures: phonetic_features.csv avec des audios
 def run_pipeline_pho(file_path):
     try:
-        phon_measures.start_phon_measures(file_path, os.path.join("out", "ExtractedFeatures", input_value, "phonetic_features.csv"))
+        phon_measures.start_phon_measures(file_path, 'out/ExtractedFeatures/'+input_value+'/phonetic_features.csv')
     except Exception as e:
-        return f"Une erreur s'est produite dans def run_pipeline: {str(e)}"
+        logger.error('Une erreur s\'est produite dans def run_pipeline:' + str(e))
 
 
 # Exécute run_pipeline pour le corpus anglais DementiaBank
@@ -47,6 +46,7 @@ if __name__ == '__main__':
     input_value = 'en'
     directory_path = os.path.join(DIRECTORY, 'DementiaBank')
     run_pipeline(input_value,directory_path)
+    run_pipeline_pho(directory_path)
 
 
 
