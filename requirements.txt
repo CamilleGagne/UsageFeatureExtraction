@@ -6,6 +6,9 @@
 #idna==2.10
 #murmurhash==1.0.5
 
+# Reader de fichier CHA
+pylangacq==0.19.1
+
 #Utilisé dans multilingual_text_normalizer: process_corpus > extract_transcript_lines
 nltk==3.5
 

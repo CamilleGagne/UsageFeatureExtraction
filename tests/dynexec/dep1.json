@@ -1,0 +1,17 @@
+{
+  "pipelines": [
+    ["capitalize"]
+  ],
+  "transformations": [
+    {
+      "name": "pos_tag",
+      "description": "Trankit pos tagger",
+      "call": "src.trasnformations.trankit_tagger"
+    },
+    {
+      "name": "capitalize",
+      "description": "Put a capital letter at the start of a sentence",
+      "call": "src.transformations.capitalize.Capitalize"
+    }
+  ]
+}
