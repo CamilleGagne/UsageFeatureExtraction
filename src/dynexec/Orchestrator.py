@@ -1,8 +1,13 @@
-from os import path
+import os.path
 import json
+from os import path
 from pydoc import locate
 from pathlib import Path
 from enum import Enum
+
+import log_config
+
+logger = log_config.setup_logger()
 
 
 class UnitType(Enum):
@@ -17,6 +22,10 @@ class Unit:
         self.description = json["description"]
         self.call = json["call"]
         self.utype = unit_type
+        if "extension" in json:
+            self.extension = json["extension"]
+        else:
+            self.extension = ""
         self.exec = None
 
 
@@ -76,7 +85,7 @@ class Orchestrator:
         stats = {}
 
         # For the provided input type (file extension for now), get all the runnable pipelines
-        runable_pl = [p for p in self.pipelines if p[0] == Path(in_files[0]).suffix[1:]]
+        runable_pl = self._find_pipeline(in_files[0])
 
         # Get the execution graph and run it, or run each pipeline
         for p in runable_pl:
@@ -102,6 +111,20 @@ class Orchestrator:
                     stats.update(self._run_unit(m, data))
 
         return stats
+
+    def _find_pipeline(self, file_path: str) -> []:
+        """
+        Find all the pipeline for which there is one reader that supports the required file extension.
+        :param file_path: File to process, on ly the extension is used
+        :return: Selecte pipelines
+        """
+        if not os.path.isfile(file_path):
+            logger.error(f"Input file {file_path} is not a file, pipeline processing cancelled.")
+            return []
+
+        ext = Path(file_path).suffix
+
+        return [p for p in self.pipelines for u in p if u in self.sources and ext in self.sources[u].extension.split("|")]
 
     def _get_unit(self, unit_name: str) -> Unit:
         """

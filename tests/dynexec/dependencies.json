@@ -18,8 +18,14 @@
     {
       "name": "cha",
       "description": "CHAT formatted transcription file",
-      "extension": ".cha",
+      "extension": ".cha|.chat",
       "call": "src.srcreader.chareader.ChaReader"
+    },
+    {
+      "name": "txt",
+      "description": "CHAT formatted transcription file",
+      "extension": ".txt",
+      "call": "src.srcreader.textreader.TextReader"
     }
   ]
 }
