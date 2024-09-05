@@ -83,26 +83,32 @@ class Orchestrator:
         :return: Alll possible meadures in a dict
         """
         stats = {}
+        reader_ext = Path(in_files[0]).suffix
 
         # For the provided input type (file extension for now), get all the runnable pipelines
-        runable_pl = self._find_pipeline(in_files[0])
+        runable_pl = self._find_pipelines(in_files[0])
 
         # Get the execution graph and run it, or run each pipeline
         for p in runable_pl:
             # Instantiate the units of this pipeline
             ex_pipeline = []
             ex_measures = []
+            ex_readers = []
 
             for punit in p:
                 u = self._get_unit(punit)
                 if u.utype == UnitType.MEASURE:
                     ex_measures.append(u)
+                elif u.utype == UnitType.READER:
+                    ex_readers.append(u)
                 else:
                     ex_pipeline.append(u)
 
             for file in in_files:
-                # run reader and transformation
-                data = self._run_unit(ex_pipeline[0], file)
+                # Find the correct reader and run it
+                data = self._run_unit([u for u in ex_readers if reader_ext in u.extension][0], file)
+
+                # Run all transformations
                 for u in ex_pipeline[1:]:
                     data = self._run_unit(u, data)
 
@@ -112,7 +118,7 @@ class Orchestrator:
 
         return stats
 
-    def _find_pipeline(self, file_path: str) -> []:
+    def _find_pipelines(self, file_path: str) -> []:
         """
         Find all the pipeline for which there is one reader that supports the required file extension.
         :param file_path: File to process, on ly the extension is used

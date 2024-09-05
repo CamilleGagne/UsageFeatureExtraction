@@ -1,6 +1,6 @@
 {
   "pipelines": [
-    ["cha", "capitalize", "taille"]
+    ["txt", "cha", "capitalize", "taille"]
   ],
   "transformations": [
     {
