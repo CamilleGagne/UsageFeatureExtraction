@@ -1,12 +1,12 @@
 import os
 
 import log_config
-import src.multilingual_text_normalizer as normalizer
-import src.multilingual_pos_tagger as tagger
-import src.pos_adjustment as pos
-import src.multilingual_pos_distribution as dist
-import src.multilingual_linguistic_measures as ling_measures
-import src.multilingual_phonetic_measures as phon_measures
+import usagefeatureextraction.multilingual_text_normalizer as normalizer
+import usagefeatureextraction.multilingual_pos_tagger as tagger
+import usagefeatureextraction.pos_adjustment as pos
+import usagefeatureextraction.multilingual_pos_distribution as dist
+import usagefeatureextraction.multilingual_linguistic_measures as ling_measures
+import usagefeatureextraction.multilingual_phonetic_measures as phon_measures
 
 logger = log_config.setup_logger()
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))

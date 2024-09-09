@@ -1,4 +1,4 @@
-import src.multilingual_text_normalizer as script
+import usagefeatureextraction.multilingual_text_normalizer as script
 import os
 
 '''

@@ -1,6 +1,6 @@
 import os
 
-from src.srcreader.chareader import ChaReader
+from usagefeatureextraction.srcreader.chareader import ChaReader
 
 
 def test_chareader():

@@ -29,9 +29,9 @@ from collections import defaultdict
 import pandas as pd
 
 import log_config, constants
-from src.utils.corpus_util import extract_tags, extract_participant_info
-from src.utils.data_util import export_dataframe
-from src.utils.nlp_util import UniversalPOS, Tag
+from usagefeatureextraction.utils.corpus_util import extract_tags, extract_participant_info
+from usagefeatureextraction.utils.data_util import export_dataframe
+from usagefeatureextraction.utils.nlp_util import UniversalPOS, Tag
 
 logger = log_config.setup_logger()
 # CONSTANTS

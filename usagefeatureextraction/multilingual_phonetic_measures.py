@@ -35,8 +35,8 @@ from python_speech_features import mfcc
 from scipy.stats import kurtosis, skew
 
 import constants, log_config
-from src.utils.corpus_util import extract_participant_info
-from src.utils.data_util import export_dataframe
+from usagefeatureextraction.utils.corpus_util import extract_participant_info
+from usagefeatureextraction.utils.data_util import export_dataframe
 
 logger = log_config.setup_logger()
 # Constants
