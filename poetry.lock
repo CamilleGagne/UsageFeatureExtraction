@@ -638,6 +638,27 @@ tgrep = ["pyparsing"]
 twitter = ["twython"]
 
 [[package]]
+name = "noisy-speech-eval"
+version = "0.1.0"
+description = ""
+optional = false
+python-versions = ">=3.12,<4.0"
+files = [
+    {file = "noisy_speech_eval-0.1.0-py3-none-any.whl", hash = "sha256:54f12844c06ae82f0ace9bd2e0d17373ffadbe1b269832caff0e0fbd79133b31"},
+    {file = "noisy_speech_eval-0.1.0.tar.gz", hash = "sha256:e96749eddc1289203d2f29e279c714b434b6f31809e12b14adb43fa0ccb0a76b"},
+]
+
+[package.dependencies]
+pandas = ">=2.2.2,<2.3.0"
+pylangacq = ">=0.19.1,<0.20.0"
+python-iso639 = ">=2024.4.27,<2024.5.0"
+
+[package.source]
+type = "legacy"
+url = "http://gitlab-ce.logti.etsmtl.ca/api/v4/projects/6104/packages/pypi/simple"
+reference = "noisyeval"
+
+[[package]]
 name = "numpy"
 version = "1.26.4"
 description = "Fundamental package for array computing in Python"
@@ -1035,6 +1056,20 @@ files = [
 
 [package.dependencies]
 six = ">=1.5"
+
+[[package]]
+name = "python-iso639"
+version = "2024.4.27"
+description = "ISO 639 language codes, names, and other associated information"
+optional = false
+python-versions = ">=3.8"
+files = [
+    {file = "python_iso639-2024.4.27-py3-none-any.whl", hash = "sha256:27526a84cebc4c4d53fea9d1ebbc7209c8d279bebaa343e6765a1fc8780565ab"},
+    {file = "python_iso639-2024.4.27.tar.gz", hash = "sha256:97e63b5603e085c6a56a12a95740010e75d9134e0aab767e0978b53fd8824f13"},
+]
+
+[package.extras]
+dev = ["black (==24.4.2)", "build (==1.2.1)", "flake8 (==7.0.0)", "pytest (==8.1.2)", "requests (==2.31.0)", "twine (==5.0.0)"]
 
 [[package]]
 name = "python-speech-features"
@@ -1734,4 +1769,4 @@ files = [
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.12"
-content-hash = "9b2903b42a6bd4feec6ebf8b25b13e726f58d8d59e49ae2855d5f810fa5c6d8f"
+content-hash = "205e11fcb1d6a39c1ad8c89de380684972ddc3c1f530459613cde33a8f805355"

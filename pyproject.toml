@@ -14,6 +14,7 @@ pydub = "~0.23.1"
 pylangacq = "~0.19.1"
 scipy = "~1.14.1"
 spacy = "^3.0.0"
+noisy-speech-eval = {version = "~0.1.0", source = "noisyeval"}
 
 [tool.poetry.group.phonetic.dependencies]
 pyspellchecker = "~0.8.1"
@@ -24,6 +25,12 @@ optional = true
 
 [tool.poetry.group.dev.dependencies]
 pytest = "~8.2.2"
+
+
+[[tool.poetry.source]]
+name = "noisyeval"
+url = "http://gitlab-ce.logti.etsmtl.ca/api/v4/projects/6104/packages/pypi/simple/"
+priority = "explicit"
 
 [build-system]
 requires = ["poetry-core"]

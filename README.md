@@ -12,6 +12,11 @@ Extraction des features et des mesures pour UsAge
 #### Pour un environnement de développement
 - Installer Poetry (https://python-poetry.org/docs/main/#installation)
 - Créer un environnement virtuel (venv ou autre)
+- Configurer les accès du repo de noisy-speech-eval avec le token actif
+```
+poetry config http-basic.noisyeval __TOKEN__ <password>
+```
+
 - Lancer la commande suivante à partir de la racine du projet
 ```
 poetry install --with dev
@@ -28,6 +33,6 @@ pip install .
  
 ### Utilisation
 
-Pour éxécuter le code:
+Pour exécuter le code:
 
 - Dans le terminal, entrer la commande : python pipeline.py
