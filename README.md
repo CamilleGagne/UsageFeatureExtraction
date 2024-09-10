@@ -11,7 +11,7 @@ Extraction des features et des mesures pour UsAge
 
 #### Pour un environnement de développement
 - Installer Poetry (https://python-poetry.org/docs/main/#installation)
-- Créer un envrionnement vitruel (venv ou autre)
+- Créer un environnement virtuel (venv ou autre)
 - Lancer la commande suivante à partir de la racine du projet
 ```
 poetry install --with dev
