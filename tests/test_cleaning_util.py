@@ -1,4 +1,4 @@
-import src.utils.cleaning_util as script
+import usagefeatureextraction.utils.cleaning_util as script
 import os
 
 '''

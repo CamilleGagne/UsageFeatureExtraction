@@ -4,17 +4,35 @@ Extraction des features et des mesures pour UsAge
 
 ### Installation
 
-Utiliser avec Python 3.12
+- Utiliser un environnement virtuel avec Python 3.12
+- Créer un dossier appelé 'DementiaBank' à la racine du projet contenant 3 dossiers: control, dementia, nonidentifier.
+- Ajouter les données appropriées dans chaque fichier.
+
+
+#### Pour un environnement de développement
+- Installer Poetry (https://python-poetry.org/docs/main/#installation)
+- Créer un environnement virtuel (venv ou autre)
+- Configurer les accès du repo de noisy-speech-eval avec le token actif
+```
+poetry config http-basic.noisyeval __TOKEN__ <password>
+```
 
 - Lancer la commande suivante à partir de la racine du projet
 ```
-pip install -r requirements.txt
+poetry install --with dev
 ```
-- Créer un dossier appelé 'DementiaBank' à la racine du projet contenant 3 dossiers: control, dementia, nonidentifier.
-- Ajouter les données appropriées dans chaque fichier. 
 
+#### Pour un environnement d'exécution seulement
+```
+poetry install
+```
+ou 
+```
+pip install .
+```
+ 
 ### Utilisation
 
-Pour éxécuter le code:
+Pour exécuter le code:
 
 - Dans le terminal, entrer la commande : python pipeline.py

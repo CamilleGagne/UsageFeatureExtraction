@@ -1,4 +1,4 @@
-from src.dynexec.TransformationInterface import TransformationInterface
+from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
 
 
 class Capitalize(TransformationInterface):

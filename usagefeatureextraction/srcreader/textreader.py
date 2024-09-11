@@ -1,6 +1,6 @@
 import os
 
-from src.dynexec.SourceReaderInterface import SourceReaderInterface
+from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
 
 
 class TextReader(SourceReaderInterface):

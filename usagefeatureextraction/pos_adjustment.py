@@ -28,10 +28,10 @@ import sys
 
 import constants
 import log_config
-from src.utils.corpus_util import extract_tags, extract_participant_info
-from src.utils.data_util import save_tags_in_file
-from src.utils.nlp_util import Tag
-from src.utils.nlp_util import UniversalPOS
+from usagefeatureextraction.utils.corpus_util import extract_tags, extract_participant_info
+from usagefeatureextraction.utils.data_util import save_tags_in_file
+from usagefeatureextraction.utils.nlp_util import Tag
+from usagefeatureextraction.utils.nlp_util import UniversalPOS
 
 logger = log_config.setup_logger()
 # CONSTANTS

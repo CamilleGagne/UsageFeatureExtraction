@@ -38,11 +38,11 @@ from collections import defaultdict
 
 import constants
 import log_config
-from src.utils.corpus_util import (extract_participant_info,
-                               extract_transcript_lines,
-                               extract_participant_dialogs)
-from src.utils.data_util import export_dataframe, save_dialog_in_file
-from src.utils.cleaning_util import *
+from usagefeatureextraction.utils.corpus_util import (extract_participant_info,
+                                                      extract_transcript_lines,
+                                                      extract_participant_dialogs)
+from usagefeatureextraction.utils.data_util import export_dataframe, save_dialog_in_file
+from usagefeatureextraction.utils.cleaning_util import *
 
 import pandas as pd
 

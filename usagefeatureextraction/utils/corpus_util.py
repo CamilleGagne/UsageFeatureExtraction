@@ -1,6 +1,6 @@
 import os
 import re
-from src.utils.nlp_util import Tag
+from usagefeatureextraction.utils.nlp_util import Tag
 from nltk.tokenize import sent_tokenize
 
 # This function will return classes found in corpus data set

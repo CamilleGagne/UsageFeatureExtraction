@@ -1,6 +1,6 @@
 import os
 
-from src.dynexec.Orchestrator import Orchestrator
+from usagefeatureextraction.dynexec.Orchestrator import Orchestrator
 
 
 def test_sanity():

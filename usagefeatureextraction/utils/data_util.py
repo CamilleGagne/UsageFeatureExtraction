@@ -1,5 +1,5 @@
 import os
-from src.utils.nlp_util import Tag
+from usagefeatureextraction.utils.nlp_util import Tag
 
 # This function simply saves a dialog in a text file
 def save_dialog_in_file(dialog, file_path):
