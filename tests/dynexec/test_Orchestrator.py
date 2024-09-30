@@ -12,4 +12,4 @@ def test_sanity():
     assert len(data) > 0
     # La taille de 15 tokens a été trouvée
     assert "taille" in data
-    assert data["taille"] == 15
+    assert data["taille"] == 16

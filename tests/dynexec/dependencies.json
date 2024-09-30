@@ -1,25 +1,42 @@
 {
   "pipelines": [
-    ["cha", "capitalize", "taille"]
+    ["cha", "words", "taille", "pauses", "errors"]
   ],
   "transformations": [
     {
       "name": "capitalize",
       "description": "Put a capital letter at the start of a sentence",
-      "call": "src.transformations.capitalize.Capitalize"
+      "call": "usagefeatureextraction.transformations.capitalize.Capitalize"
     }
   ],
   "measures": [
-    {"name": "taille",
-    "description": "Calulate the average, min, max flux weight of a sentence based on the syntax tree",
-    "call":  "src.measures.basic.Taille"}
+    {
+      "name": "taille",
+      "description": "Calculate the average, min, max flux weight of a sentence based on the syntax tree",
+      "call":  "usagefeatureextraction.measures.basic.Taille"
+    },
+    {
+      "name": "words",
+      "description": "Measures pertaining to words, open/closed words etc",
+      "call":  "usagefeatureextraction.measures.basic.Words"
+    },
+     {
+      "name": "pauses",
+      "description": "Measures pertaining to pauses and their ratios",
+      "call":  "usagefeatureextraction.measures.basic.Pauses"
+    },
+     {
+      "name": "errors",
+      "description": "Measures pertaining to errors made by the participant",
+      "call":  "usagefeatureextraction.measures.basic.Errors"
+    }
   ],
   "sources": [
     {
       "name": "cha",
       "description": "CHAT formatted transcription file",
       "extension": ".cha",
-      "call": "src.srcreader.chareader.ChaReader"
+      "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
     }
   ]
 }

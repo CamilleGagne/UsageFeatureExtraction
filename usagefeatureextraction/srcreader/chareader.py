@@ -1,24 +1,27 @@
 import os
+import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
 
-from pylangacq import read_chat
+class ChaData():
+    def __init__(self, text: str, chat):
+        self.text = text
+        self.chat = chat
 
 
 class ChaReader(SourceReaderInterface):
 
-    def read(self, path: str, config: {}) -> str:
+    def read(self, path: str, config: {}) -> ChaData:
         print(os.getcwd())
         if not os.path.exists(path):
             raise FileNotFoundError()
 
         text = []
 
-        # TODO Remplacer par l'objet Session quand le package sera publié
         # TODO Aller chercheur seulement les participants à partir des rôles de l'entête
-        chat = read_chat(path)
+        chat = nse.Session.from_chat(path)
+        text.extend(["".join(ut.verbatim_string()) for ut in chat.utterances])
+        text = os.linesep.join(text)
 
-        text.extend([" ".join(ut) for ut in chat.words(by_utterances=True)])
-
-        return os.linesep.join(text)
+        return ChaData(text, chat)
 

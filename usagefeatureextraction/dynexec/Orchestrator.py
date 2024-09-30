@@ -71,7 +71,7 @@ class Orchestrator:
         For a given list of text input, run every available measures.
 
         :param in_files: Array of source texts to analyze
-        :return: Alll possible meadures in a dict
+        :return: All possible measures in a dict
         """
         stats = {}
 
@@ -93,6 +93,7 @@ class Orchestrator:
 
             for file in in_files:
                 # run reader and transformation
+                #TODO: if reader is chat, text is in an object
                 data = self._run_unit(ex_pipeline[0], file)
                 for u in ex_pipeline[1:]:
                     data = self._run_unit(u, data)
@@ -120,8 +121,8 @@ class Orchestrator:
             return getattr(u.exec, "read")(None, data_in, self.config)
         elif u.utype == UnitType.TRANSFORM:
             return getattr(u.exec, "execute")(None, data_in, self.config)
-        elif u.utype == UnitType.MEASURE :
-            return getattr(u.exec, "calculate")(None, data_in, self.config)
+        elif u.utype == UnitType.MEASURE:
+            return getattr(u.exec, "calculate")(data_in, self.config)
 
     def run_measure(self, in_files: [], measures:[]) -> {}:
         """
