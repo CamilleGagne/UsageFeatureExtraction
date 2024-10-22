@@ -1,0 +1,2 @@
+This is a simple example.
+Of a text in a simple format.

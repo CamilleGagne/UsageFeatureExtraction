@@ -1,34 +1,44 @@
 {
   "pipelines": [
-    ["cha", "words", "taille", "pauses", "errors"]
+    ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize"]
   ],
   "transformations": [
     {
-      "name": "capitalize",
+      "name": "normalize",
       "description": "Put a capital letter at the start of a sentence",
-      "call": "usagefeatureextraction.transformations.capitalize.Capitalize"
+      "call": "usagefeatureextraction.transformations.normalize.Lexicon"
     }
   ],
   "measures": [
-    {
-      "name": "taille",
-      "description": "Calculate the average, min, max flux weight of a sentence based on the syntax tree",
-      "call":  "usagefeatureextraction.measures.basic.Taille"
-    },
-    {
-      "name": "words",
-      "description": "Measures pertaining to words, open/closed words etc",
-      "call":  "usagefeatureextraction.measures.basic.Words"
-    },
      {
-      "name": "pauses",
-      "description": "Measures pertaining to pauses and their ratios",
-      "call":  "usagefeatureextraction.measures.basic.Pauses"
+      "name": "disfluencies",
+      "description": "Measures pertaining to repetitions made by the participant",
+      "call":  "usagefeatureextraction.measures.lexical.Disfluencies"
     },
-     {
+    {
       "name": "errors",
       "description": "Measures pertaining to errors made by the participant",
-      "call":  "usagefeatureextraction.measures.basic.Errors"
+      "call":  "usagefeatureextraction.measures.lexical.Errors"
+    },
+    {
+      "name": "expressions",
+      "description": "Measures pertaining to expressions",
+      "call":  "usagefeatureextraction.measures.discourse.Expressions"
+    },
+     {
+      "name": "fragments",
+      "description": "Measures pertaining incomplete words and sentences",
+      "call":  "usagefeatureextraction.measures.lexical.Fragments"
+    },
+     {
+      "name": "lexicon",
+      "description": "Measures pertaining incomplete words and sentences",
+      "call":  "usagefeatureextraction.measures.lexical.Lexicon"
+    },
+      {
+      "name": "pauses",
+      "description": "Measures pertaining to pauses",
+      "call":  "usagefeatureextraction.measures.discourse.Pauses"
     }
   ],
   "sources": [
@@ -37,6 +47,12 @@
       "description": "CHAT formatted transcription file",
       "extension": ".cha",
       "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
+    },
+    {
+      "name": "text",
+      "description": "Text formatted transcription file",
+      "extension": ".txt",
+      "call": "usagefeatureextraction.srcreader.textreader.TextReader"
     }
   ]
 }

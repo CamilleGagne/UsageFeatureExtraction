@@ -122,7 +122,7 @@ class Orchestrator:
         elif u.utype == UnitType.TRANSFORM:
             return getattr(u.exec, "execute")(None, data_in, self.config)
         elif u.utype == UnitType.MEASURE:
-            return getattr(u.exec, "calculate")(data_in, self.config)
+            return getattr(u.exec, "calculate")(None, data_in, self.config)
 
     def run_measure(self, in_files: [], measures:[]) -> {}:
         """
