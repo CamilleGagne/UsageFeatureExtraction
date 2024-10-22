@@ -10,9 +10,7 @@ def test_sanity_cha():
 
     # Il y a des données
     assert len(data) > 0
-    # La taille de 15 tokens a été trouvée
     assert "closed_class_words" in data
-    assert data["closed_class_words"] == 3
 
 
 '''

@@ -3,8 +3,6 @@ import log_config
 
 logger = log_config.setup_logger()
 
-#TODO: Renommer le fichier 'utils' quand le dossier 'utils' ne sera plus necessaire et sera enleve
-
 #Retourne une liste des expressions, interjections ou synonymes
 def get_item_list(config, config_type):
 

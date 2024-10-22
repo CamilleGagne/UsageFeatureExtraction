@@ -1,8 +1,9 @@
-import re, os
+import re
 
 import log_config
 import noisy_speech_eval as nse
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
+import usagefeatureextraction.utils
 
 logger = log_config.setup_logger()
 
@@ -57,7 +58,7 @@ class Lexicon(TransformationInterface):
     @staticmethod
     def _remove_synonymes(data, config):
         nb_expressions = 0
-        synonym_list = get_item_list(config, 'synonyms.json')
+        synonym_list = utils.get_item_list(config, 'synonyms.json')
         text = extract_text(data)
 
         for curr_synonym in synonym_list.keys():
@@ -77,23 +78,3 @@ def extract_text(data):
 
     return text
 
-def get_item_list(config, config_type):
-
-    base_path = os.path.abspath("../language_configurations")
-    language = config.get("lang") if config and config.get("lang") is not None else "en"
-    file_path = os.path.join(base_path, language, config_type)
-
-    item_list = []
-
-    if os.path.exists(file_path):
-        f = open(file_path, "r")
-
-        for item in list(f):
-            item = item.rstrip("\n\r")
-            item_list.append(item)
-
-        f.close()
-        return item_list
-    else:
-        logger.error(f"No file found for {file_path}")
-        return []

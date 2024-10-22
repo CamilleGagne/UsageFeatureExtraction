@@ -64,13 +64,3 @@ class Tag:
         self.tag = tag
 
 
-class Parse:
-    """
-    A parse object will be composed of:
-    The parsing (could be a whole parsing or a fragment, such as an utterance) and
-    the maximum depth of the parsing.
-    """
-    def __init__(self, parsing="", max_depth=-1):
-        """Initializes the data."""
-        self.parsing = parsing
-        self.max_depth = max_depth

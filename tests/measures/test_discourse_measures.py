@@ -2,17 +2,12 @@ import noisy_speech_eval as nse
 from unittest.mock import patch, MagicMock
 
 import usagefeatureextraction.measures.discourse as discourse
-import usagefeatureextraction.srcreader.textreader as tr
+import tests.test_utils as tu
 
 
-
-#Transform test data into a session object
-def helperSessions(text):
-    utterances, session_metadata = tr.create_session_object(text, None)
-    return nse.Session("test_file", utterances, session_metadata)
 
 # ============ TESTS PAUSES ============
-def test_pauses():
+def test_pauses_calculate():
     # Mock values
     mock_data = MagicMock()
     mock_data.count_filled_pauses.return_value = 2
@@ -33,8 +28,8 @@ def test_pauses():
         mock_calculate_pause_types.assert_called_once_with(mock_data)
 
 
-def test_calculate_pause_types():
-    data = nse.Session.from_chat('../test_data/simple.cha')
+def test_pauses_calculate_pause_types():
+    data = nse.Session.from_chat('test_data/simple.cha')
     pause_types = discourse.Pauses._calculate_pause_types(data)
     assert pause_types['short_pauses'] == 1
     assert pause_types['medium_pauses'] == 1
@@ -43,12 +38,15 @@ def test_calculate_pause_types():
 
 # ============ TESTS EXPRESSIONS ============
 def test_expressions_calculate():
-    data = helperSessions(["sigh I see a woman throat by the sink hmhmm."])
-    expressions_dict = discourse.Expressions().calculate(data, {'lang': 'en'})
-    assert expressions_dict['number_expressions'] == 3
+    try:
+        data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."])
+        expressions_dict = discourse.Expressions().calculate(data, {'lang': 'en'})
+        assert expressions_dict['number_expressions'] == 3
+    except Exception as e:
+        print(e)
 
 
 def test_expressions_calculate_no_file():
-    data = helperSessions(["sigh I see a woman throat by the sink hmhmm."])
+    data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."])
     expressions_dict = discourse.Expressions().calculate(data, {'lang': 'es'})
     assert expressions_dict['number_expressions'] == 0

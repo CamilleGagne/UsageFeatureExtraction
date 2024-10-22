@@ -1,12 +1,9 @@
 from abc import ABC
-import os
 import noisy_speech_eval as nse
 
-import log_config
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-from usagefeatureextraction import helper
+from usagefeatureextraction import utils
 
-logger = log_config.setup_logger()
 
 
 class Pauses(MeasureInterface, ABC):
@@ -48,7 +45,7 @@ class Pauses(MeasureInterface, ABC):
 class Expressions(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         nb_expressions = 0
-        expressions_list = helper.get_item_list(config, 'expressions.cfg')
+        expressions_list = utils.get_item_list(config, 'expressions.cfg')
 
         for ut in data.utterances:
             for t in ut.tokens:

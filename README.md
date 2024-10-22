@@ -36,3 +36,10 @@ pip install .
 Pour exécuter le code:
 
 - Dans le terminal, entrer la commande : python pipeline.py
+
+#### Contributeurs
+ Laboratoire d'ingénierie Cognitive et Sémantique (LiNCS), http://lincs.etsmtl.ca, École de technologie supérieure (ÉTS)
+
+- **[Frédéric Abiven, 2020]** 
+- **[Laura Hernandez,2018]** 
+

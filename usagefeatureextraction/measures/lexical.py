@@ -1,13 +1,10 @@
 from abc import ABC
-import os, re
+import re
 
-import log_config
 import noisy_speech_eval as nse
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-from usagefeatureextraction import helper
+from usagefeatureextraction import utils
 
-logger = log_config.setup_logger()
-DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 
 
 class Disfluencies(MeasureInterface, ABC):
@@ -80,7 +77,7 @@ class Fragments(MeasureInterface, ABC):
     @staticmethod
     def _count_interjections(data, config):
         nb_interjections = 0
-        interjections_list = helper.get_item_list(config, 'interjections.cfg')
+        interjections_list = utils.get_item_list(config, 'interjections.cfg')
 
         for ut in data.utterances:
             for t in ut.tokens:
@@ -93,6 +90,7 @@ class Fragments(MeasureInterface, ABC):
         return nb_interjections
 
 class Lexicon(MeasureInterface, ABC):
+    #TODO: Ajouter une mesure du ratio
     ''' TODO: Add from nse
     duration
     count_empty_speech
@@ -113,9 +111,65 @@ class Lexicon(MeasureInterface, ABC):
         terminator_count = data.count_utterance_terminators()
         word_count = data.count_words()
         words_per_minute = data.words_per_minute()
+
         return {"closed_class_words": closed_class_words,"mean_length_utterance": mean_length_utterance, "nouns": nouns,
                 "open_class_words": open_class_words,"pronouns": pronouns,  "terminator_count": terminator_count,
                 "word_count": word_count, "words_per_minute": words_per_minute}
 
 
+'''
+#TODO: All the calculations below. Need pos tagging first I think.
+    @staticmethod
+    def _calculate_hapax(self):
+        hapax_legomena = 0
+        hapax_dislegomena = 0
+        lemmas_counts = Counter(lemmas)
+        for (lemma, count) in lemmas_counts.items():
+            ## HAPAX LEGOMENA : Number of lemmas mentioned only once
+            if count == 1:
+                hapax_legomena += 1
+                ## HAPAX DISLEGOMENA : Number of lemmas mentioned exactly twice
+            if count == 2:
+                hapax_dislegomena += 1
 
+    @staticmethod
+    def _calculate_brunet_index(word_count):
+        from collections import Counter
+        lemmas_counts = Counter(lemmas)
+        vocab_size = len(lemmas_counts)
+
+        brunet_index = 0
+        if word_count > 0 and vocab_size > 0:
+            brunet_index = word_count ** vocab_size ** (-0.172)
+
+    @staticmethod
+    def _calculate_honore_r(word_count):
+        honore_r_statistics = 0
+        if word_count > 0 and vocab_size > 0 and (1 - (hapax_legomena / vocab_size) > 0):
+            honore_r_statistics = (100 * math.log(word_count)) / (1 - (hapax_legomena / vocab_size))
+
+
+    @staticmethod
+    def _calculate_ttr():
+        if vocab_size > 0:
+            ttr = hapax_legomena / vocab_size
+
+    @staticmethod
+    def _calculate_yule():
+        words_count = Counter(words)
+        n = sum(words_count.values())
+        n2 = sum([i ** 2 for i in words_count.values()])
+        if n > 0:
+            yule_k = 10000 * ((n2 - n) / (n ** 2)) - (1 / n)
+
+    @staticmethod
+    def _calculate_sichel_s():
+        if vocab_size > 0:
+            sichel_s = hapax_dislegomena / vocab_size
+
+    @staticmethod
+    def _calculate_entropy(words):
+        words_count = Counter(words)
+        if words> 0:
+            entropy = -sum(count / words * math.log(count / words, 2) for count in 
+'''
