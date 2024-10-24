@@ -118,7 +118,7 @@ class Lexicon(MeasureInterface, ABC):
 
 
 '''
-#TODO: All the calculations below. Need pos tagging first I think.
+#TODO: Integrees dans #24
     @staticmethod
     def _calculate_hapax(self):
         hapax_legomena = 0
