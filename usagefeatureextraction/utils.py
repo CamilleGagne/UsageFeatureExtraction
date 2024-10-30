@@ -4,11 +4,11 @@ import log_config
 logger = log_config.setup_logger()
 
 #Retourne une liste des expressions, interjections ou synonymes
-def get_item_list(config, config_type):
+def get_list_items(config, list_name):
 
     base_path = os.path.abspath("../language_configurations")
     language = config.get("lang") if config and config.get("lang") is not None else "en"
-    file_path = os.path.join(base_path, language, config_type)
+    file_path = os.path.join(base_path, language, list_name)
 
     item_list = []
 

@@ -42,10 +42,12 @@ class Pauses(MeasureInterface, ABC):
 
 
 #TODO: en chat, les expressions sont &=, mais presentement l'info n'est pas conservee par nse
+#Les expressions indiquent des sons non-linguistiques tels que tousser, rire ou bailler. Elles permettent
+# aussi d'indiquer quand une personne crie ou chuchote et englobent des onomatopées comme 'urh' et huh'.
 class Expressions(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         nb_expressions = 0
-        expressions_list = utils.get_item_list(config, 'expressions.cfg')
+        expressions_list = utils.get_list_items(config, 'expressions.cfg')
 
         for ut in data.utterances:
             for t in ut.tokens:

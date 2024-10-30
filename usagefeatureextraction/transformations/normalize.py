@@ -10,14 +10,13 @@ logger = log_config.setup_logger()
 class Lexicon(TransformationInterface):
 
     def execute(self, data, config: {}) -> str:
-        try:
-            if config.get("lang") == 'fr':
-                data = Lexicon._remove_leading_zero(data)
-                #data = Lexicon._add_back_hyphen(data)
 
-            #data = Lexicon._remove_synonymes (data, config)
-        except Exception as e:
-            print(e)
+        if config.get("lang") == 'fr':
+            data = Lexicon._remove_leading_zero(data)
+            #data = Lexicon._add_back_hyphen(data)
+
+        #data = Lexicon._remove_synonymes (data, config)
+
 
         return data
 
@@ -58,7 +57,7 @@ class Lexicon(TransformationInterface):
     @staticmethod
     def _remove_synonymes(data, config):
         nb_expressions = 0
-        synonym_list = utils.get_item_list(config, 'synonyms.json')
+        synonym_list = utils.get_list_items(config, 'synonyms.json')
         text = extract_text(data)
 
         for curr_synonym in synonym_list.keys():

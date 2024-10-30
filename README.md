@@ -6,7 +6,7 @@ Extraction des features et des mesures pour UsAge
 
 - Utiliser un environnement virtuel avec Python 3.12
 - Créer un dossier appelé 'DementiaBank' à la racine du projet contenant 3 dossiers: control, dementia, nonidentifier.
-- Ajouter les données appropriées dans chaque fichier.
+- Ajouter les données appropriées dans chaque fichier. Les fichiers devraient être encodés en UTF-8.
 
 
 #### Pour un environnement de développement
@@ -35,7 +35,7 @@ pip install .
 
 Pour exécuter le code:
 
-- Dans le terminal, entrer la commande : python pipeline.py
+- (dev) : il faut executer la suite de tests complètes
 
 #### Contributeurs
  Laboratoire d'ingénierie Cognitive et Sémantique (LiNCS), http://lincs.etsmtl.ca, École de technologie supérieure (ÉTS)

@@ -77,7 +77,7 @@ class Fragments(MeasureInterface, ABC):
     @staticmethod
     def _count_interjections(data, config):
         nb_interjections = 0
-        interjections_list = utils.get_item_list(config, 'interjections.cfg')
+        interjections_list = utils.get_list_items(config, 'interjections.cfg')
 
         for ut in data.utterances:
             for t in ut.tokens:
