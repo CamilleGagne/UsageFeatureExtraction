@@ -2,7 +2,7 @@
 name = "usagefeatureextraction"
 version = "0.1.0"
 description = "Exécution de pipelines d'extraction d'attributs pour la détection précoce de l'Alzheimer"
-authors = ["Camille Gagné <test@test.com>", "Pierre André Ménard <pierre-andre.menard@etsmtl.ca>"]
+authors = ["Camille Gagné <camille.gagne.1@ens.etsmtl.ca>", "Pierre André Ménard <pierre-andre.menard@etsmtl.ca>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
@@ -14,7 +14,7 @@ pydub = "~0.23.1"
 pylangacq = "~0.19.1"
 scipy = "~1.14.1"
 spacy = "^3.0.0"
-noisy-speech-eval = {version = "~0.1.0", source = "noisyeval"}
+noisy-speech-eval = {version = "~0.2.0", source = "noisyeval"}
 
 [tool.poetry.group.phonetic.dependencies]
 pyspellchecker = "~0.8.1"

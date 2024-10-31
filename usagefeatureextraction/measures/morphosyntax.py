@@ -2,6 +2,11 @@ from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 from usagefeatureextraction.nlp_util import Tag
 from usagefeatureextraction.nlp_util import UniversalPOS
 
+'''
+Fonctions disponibles dans NSE, basee sur le %mor tier et le tagging de NSE:
+data.count_bound_morphemes
+data.count_free_morphemes
+'''
 
 #TODO: Posttagging doit etre refait au grand complet. Les fonctions suivantes sont celles utilisees dans usAge(ancien) et sont gardee a titre indicatif.
 class Postagging(MeasureInterface):
