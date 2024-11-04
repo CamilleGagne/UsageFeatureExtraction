@@ -45,12 +45,12 @@
     {
       "name": "cha",
       "description": "CHAT formatted transcription file",
-      "extension": ".cha",
+      "extension": ".cha|.chat",
       "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
     },
     {
-      "name": "text",
-      "description": "Text formatted transcription file",
+      "name": "txt",
+      "description": "CHAT formatted transcription file",
       "extension": ".txt",
       "call": "usagefeatureextraction.srcreader.textreader.TextReader"
     }
