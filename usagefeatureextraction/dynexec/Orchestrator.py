@@ -124,7 +124,7 @@ class Orchestrator:
         :param file_path: File to process, on ly the extension is used
         :return: Selecte pipelines
         """
-        if not os.path.isfile(file_path):
+        if not path.isfile(file_path):
             logger.error(f"Input file {file_path} is not a file, pipeline processing cancelled.")
             return []
 

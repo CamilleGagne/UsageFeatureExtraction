@@ -1,6 +1,7 @@
 {
   "pipelines": [
-    ["cha", "capitalize", "taille"]
+     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
+    ["text", "lexicon"]
   ],
   "transformations": [
     {
