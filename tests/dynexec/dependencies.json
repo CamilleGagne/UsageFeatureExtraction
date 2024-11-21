@@ -61,7 +61,7 @@
     {
       "name": "cha",
       "description": "CHAT formatted transcription file",
-      "extension": ".cha",
+      "extension": ".cha|.chat",
       "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
     },
     {
