@@ -14,7 +14,7 @@ class TextReader(SourceReaderInterface):
             text_utterances = f.readlines()
         f.close()
 
-        language = {config.get('language')} if config.get('language') else {'en'}
+        language = {config['lang']} if config['lang'] else {'en'}
         #TODO: definir "text_file"
         utterances, session_metadata = create_session_object(text_utterances, path)
 

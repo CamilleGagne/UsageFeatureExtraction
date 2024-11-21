@@ -31,6 +31,11 @@ ou
 pip install .
 ```
  
+### Téléchargement des modèles
+```
+poetry run download-stanza
+```
+
 ### Utilisation
 
 Pour exécuter le code:

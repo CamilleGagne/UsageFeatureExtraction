@@ -13,7 +13,8 @@ pandas = "~2.2.2"
 pydub = "~0.23.1"
 pylangacq = "~0.19.1"
 scipy = "~1.14.1"
-spacy = "^3.0.0"
+stanza = "1.9.2"
+torch = "~2.2.2"
 noisy-speech-eval = {version = "~0.2.0", source = "noisyeval"}
 
 [tool.poetry.group.phonetic.dependencies]
@@ -32,6 +33,9 @@ coverage = "~7.6.4"
 name = "noisyeval"
 url = "http://gitlab-ce.logti.etsmtl.ca/api/v4/projects/6104/packages/pypi/simple/"
 priority = "explicit"
+
+[tool.poetry.scripts]
+download-stanza = "usagefeatureextraction.utils:download_stanza_models"
 
 [build-system]
 requires = ["poetry-core"]
