@@ -1,6 +1,6 @@
 {
   "pipelines": [
-     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
+     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "nlp"],
     ["text", "lexicon"]
   ],
   "transformations": [
@@ -8,6 +8,11 @@
       "name": "normalize",
       "description": "Put a capital letter at the start of a sentence",
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
+    },
+    {
+      "name": "nlp",
+      "description": "NLP pipeline using Stanza",
+      "call": "usagefeatureextraction.transformations.nlp.NaturalLanguageProcessing"
     }
   ],
   "measures": [
@@ -40,6 +45,11 @@
       "name": "pauses",
       "description": "Measures pertaining to pauses",
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
+    },
+     {
+      "name": "postagging",
+      "description": "POS frequency and ratio",
+      "call":  "usagefeatureextraction.measures.morphosyntax.Postagging"
     },
     {
       "name": "speech",

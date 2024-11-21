@@ -93,7 +93,6 @@ class Orchestrator:
 
             for file in in_files:
                 # run reader and transformation
-                #TODO: if reader is chat, text is in an object
                 data = self._run_unit(ex_pipeline[0], file)
                 for u in ex_pipeline[1:]:
                     data = self._run_unit(u, data)
