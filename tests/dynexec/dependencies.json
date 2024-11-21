@@ -1,7 +1,6 @@
 {
   "pipelines": [
-     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
-    ["text", "lexicon"]
+    ["cha", "capitalize", "taille"]
   ],
   "transformations": [
     {
@@ -51,7 +50,7 @@
     {
       "name": "cha",
       "description": "CHAT formatted transcription file",
-      "extension": ".cha",
+      "extension": ".cha|.chat",
       "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
     },
     {
