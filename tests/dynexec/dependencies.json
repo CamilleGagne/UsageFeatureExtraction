@@ -1,31 +1,58 @@
 {
   "pipelines": [
-    ["txt", "cha", "capitalize", "taille"]
+    ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize"]
   ],
   "transformations": [
     {
-      "name": "capitalize",
+      "name": "normalize",
       "description": "Put a capital letter at the start of a sentence",
-      "call": "src.transformations.capitalize.Capitalize"
+      "call": "usagefeatureextraction.transformations.normalize.Lexicon"
     }
   ],
   "measures": [
-    {"name": "taille",
-    "description": "Calulate the average, min, max flux weight of a sentence based on the syntax tree",
-    "call":  "src.measures.basic.Taille"}
+     {
+      "name": "disfluencies",
+      "description": "Measures pertaining to repetitions made by the participant",
+      "call":  "usagefeatureextraction.measures.lexical.Disfluencies"
+    },
+    {
+      "name": "errors",
+      "description": "Measures pertaining to errors made by the participant",
+      "call":  "usagefeatureextraction.measures.lexical.Errors"
+    },
+    {
+      "name": "expressions",
+      "description": "Measures pertaining to expressions",
+      "call":  "usagefeatureextraction.measures.discourse.Expressions"
+    },
+     {
+      "name": "fragments",
+      "description": "Measures pertaining incomplete words and sentences",
+      "call":  "usagefeatureextraction.measures.lexical.Fragments"
+    },
+     {
+      "name": "lexicon",
+      "description": "Measures pertaining incomplete words and sentences",
+      "call":  "usagefeatureextraction.measures.lexical.Lexicon"
+    },
+      {
+      "name": "pauses",
+      "description": "Measures pertaining to pauses",
+      "call":  "usagefeatureextraction.measures.discourse.Pauses"
+    }
   ],
   "sources": [
     {
       "name": "cha",
       "description": "CHAT formatted transcription file",
       "extension": ".cha|.chat",
-      "call": "src.srcreader.chareader.ChaReader"
+      "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
     },
     {
       "name": "txt",
       "description": "CHAT formatted transcription file",
       "extension": ".txt",
-      "call": "src.srcreader.textreader.TextReader"
+      "call": "usagefeatureextraction.srcreader.textreader.TextReader"
     }
   ]
 }

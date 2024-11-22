@@ -34,15 +34,25 @@ from pydub import AudioSegment
 from python_speech_features import mfcc
 from scipy.stats import kurtosis, skew
 
-import constants, log_config
-from usagefeatureextraction.utils.corpus_util import extract_participant_info
-from usagefeatureextraction.utils.data_util import export_dataframe
+import log_config
 
 logger = log_config.setup_logger()
 # Constants
-
-PHONETIC_FEATURES_EXPORT_PATH = constants.PHONETIC_FEATURES_EXPORT_PATH
-PHONETIC_FEATURES = constants.PHONETIC_FEATURES
+DIRECTORY = os.path.dirname(os.path.abspath(__file__))
+PHONETIC_FEATURES_EXPORT_PATH = DIRECTORY + '/out/ExtractedFeatures/phonetic_features.csv'
+PHONETIC_FEATURES = ["idParticipant", "interviewNumber",
+               "mean_1", "mean_2", "mean_3", "mean_4", "mean_5", "mean_6", "mean_7", "mean_8",
+               "mean_9", "mean_10", "mean_11", "mean_12", "mean_13",
+               "kurtosis_1", "kurtosis_2", "kurtosis_3", "kurtosis_4", "kurtosis_5", "kurtosis_6",
+               "kurtosis_7", "kurtosis_8", "kurtosis_9", "kurtosis_10", "kurtosis_11", "kurtosis_12",
+               "kurtosis_13",
+               "skewness_1", "skewness_2", "skewness_3", "skewness_4", "skewness_5", "skewness_6",
+               "skewness_7", "skewness_8", "skewness_9", "skewness_10", "skewness_11", "skewness_12",
+               "skewness_13",
+               "variance_1", "variance_2", "variance_3", "variance_4", "variance_5", "variance_6",
+               "variance_7", "variance_8", "variance_9", "variance_10", "variance_11", "variance_12",
+               "variance_13",
+               "status"]
 # MFCC parameters               
 WINLEN = 0.025
 NFFT = 1200
@@ -61,7 +71,7 @@ def start_phon_measures(audio_corpus_path, features_output_path):
     print_results(df_phonetic_results)
 
     output_path = features_output_path if features_output_path else PHONETIC_FEATURES_EXPORT_PATH
-    export_dataframe(df_phonetic_results, output_path)
+
 
 def process_corpus(audio_corpus_path):
     """
@@ -100,7 +110,7 @@ def process_corpus(audio_corpus_path):
                         except Exception as e:
                             logger.error(str(e))
 
-                    participant_info = extract_participant_info(file_name)
+                    participant_info = {}#extract_participant_info(file_name)
 
                     # To make sure it doesn't process a file other than .wav format
                     if file_path.lower().endswith(".wav"):

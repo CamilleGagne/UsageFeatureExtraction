@@ -25,6 +25,7 @@ optional = true
 
 [tool.poetry.group.dev.dependencies]
 pytest = "~8.2.2"
+coverage = "~7.6.4"
 
 
 [[tool.poetry.source]]
