@@ -38,15 +38,34 @@ def test_pauses_calculate_pause_types():
 
 # ============ TESTS EXPRESSIONS ============
 def test_expressions_calculate():
-    try:
-        data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."])
-        expressions_dict = discourse.Expressions().calculate(data, {'lang': 'en'})
-        assert expressions_dict['number_expressions'] == 3
-    except Exception as e:
-        print(e)
+    data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
+    expressions_dict = discourse.Expressions().calculate(data, {'lang': 'en'})
+    assert expressions_dict['number_expressions'] == 3
 
 
 def test_expressions_calculate_no_file():
-    data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."])
+    data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
     expressions_dict = discourse.Expressions().calculate(data, {'lang': 'es'})
     assert expressions_dict['number_expressions'] == 0
+
+# ============ TESTS SPEECH ============
+def test_speech_calculate():
+    # Mock values
+    mock_data = MagicMock()
+    mock_data.duration.return_value = 1
+    mock_data.count_empty_speech.return_value = 1
+    mock_data.count_false_starts.return_value = 1
+    mock_data.count_jargon.return_value = 1
+    mock_data.count_overlaps.return_value = 1
+    mock_data.count_unintelligible_sequences.return_value = 1
+
+    speech_instance = discourse.Speech()
+    speech_instance.calculate(mock_data, {})
+
+    # Assert methods were called
+    mock_data.duration.assert_called_once()
+    mock_data.count_empty_speech.assert_called_once()
+    mock_data.count_false_starts.assert_called_once()
+    mock_data.count_jargon.assert_called_once()
+    mock_data.count_overlaps.assert_called_once()
+    mock_data.count_unintelligible_sequences.assert_called_once()

@@ -1,4 +1,3 @@
-import os.path
 import json
 from os import path
 from pydoc import locate
@@ -106,6 +105,7 @@ class Orchestrator:
 
             for file in in_files:
                 # Find the correct reader and run it
+                #data = self._run_unit(ex_pipeline[0], file)
                 data = self._run_unit([u for u in ex_readers if reader_ext in u.extension][0], file)
 
                 # Run all transformations
@@ -124,7 +124,7 @@ class Orchestrator:
         :param file_path: File to process, on ly the extension is used
         :return: Selecte pipelines
         """
-        if not os.path.isfile(file_path):
+        if not path.isfile(file_path):
             logger.error(f"Input file {file_path} is not a file, pipeline processing cancelled.")
             return []
 

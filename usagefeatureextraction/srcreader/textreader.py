@@ -6,30 +6,24 @@ from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInt
 
 class TextReader(SourceReaderInterface):
 
-    def read(self, path: str, config: {}) -> str:
-        # Si ce n'est pas un chemin, on émule un reader de string pour les tests en retournant la chaîne en param
+    def read(self, path: str, config: {}):
         if not os.path.exists(path):
-            if os.pathsep in path:
-                raise FileNotFoundError()
-            else:
-                return path
+            raise FileNotFoundError()
 
         with open(path, "r", encoding="UTF-8") as f:
             text_utterances = f.readlines()
         f.close()
 
+        language = {config.get('language')} if config.get('language') else {'en'}
         #TODO: definir "text_file"
         utterances, session_metadata = create_session_object(text_utterances, path)
-        try:
-            session = nse.Session("text_file", utterances, session_metadata)
-        except Exception as e:
-            print(e)
+
+        session = nse.Session("text_file", utterances, session_metadata, language)
 
         return session
 
 
 def create_session_object(text, path) -> tuple:
-    # TODO Aller chercheur seulement les participants à partir des rôles de l'entête et completer cette section
     session_metadata = {'participants': [], 'date': "", 'file_path': path, 'ages': "", 'languages': ""}
     utterances = []
     for u in text:
@@ -40,15 +34,14 @@ def create_session_object(text, path) -> tuple:
 
             current_token = proto_tokens.pop(0)
 
-            #TODO: devrait utiliser nse._tokenize, mais inaccessible
+            #TODO: devrait utiliser nse.modules.chat_file_parser._tokenize(current_token), mais inaccessible
             token = tokenize(current_token)
 
             if token:
                 utterance_tokens.append(token)
 
         # create utterance object
-        utterances.append(nse.Utterance(utterance_tokens,
-                                        speaker=None, timemarks=None, markers=None, tiers=None))
+        utterances.append(nse.Utterance(utterance_tokens, speaker=None, timemarks=None, markers=None, tiers=None))
 
     return utterances, session_metadata
 
@@ -60,4 +53,4 @@ def tokenize(current_token):
     if re.match(r'[,.?!]', text):
         return nse.Token(text, nse.types.TokenType.PUNCTUATION)
 
-    return nse.Word(text, nse.types.TokenType.WORD, nse.types.WordType.NORMAL)
+    return nse.Word(text, nse.types.WordType.NORMAL)

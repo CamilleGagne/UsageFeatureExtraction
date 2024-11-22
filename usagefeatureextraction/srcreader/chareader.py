@@ -10,8 +10,7 @@ class ChaReader(SourceReaderInterface):
         if not os.path.exists(path):
             raise FileNotFoundError()
 
-        # TODO Aller chercheur seulement les participants à partir des rôles de l'entête
-        chat = nse.Session.from_chat(path)
+        chat = nse.Session.from_chat(path, participants=['PAR'])
 
         return chat
 

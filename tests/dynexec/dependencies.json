@@ -1,6 +1,7 @@
 {
   "pipelines": [
-    ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize"]
+     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
+    ["text", "lexicon"]
   ],
   "transformations": [
     {
@@ -39,6 +40,11 @@
       "name": "pauses",
       "description": "Measures pertaining to pauses",
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
+    },
+    {
+      "name": "speech",
+      "description": "Measures pertaining to the participant's speech",
+      "call":  "usagefeatureextraction.measures.discourse.Speech"
     }
   ],
   "sources": [
@@ -49,8 +55,8 @@
       "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
     },
     {
-      "name": "txt",
-      "description": "CHAT formatted transcription file",
+      "name": "text",
+      "description": "Text formatted transcription file",
       "extension": ".txt",
       "call": "usagefeatureextraction.srcreader.textreader.TextReader"
     }
