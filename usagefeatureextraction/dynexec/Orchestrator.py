@@ -106,6 +106,7 @@ class Orchestrator:
 
             for file in in_files:
                 data = None
+
                 for e in execution_graph:
                     u = self._get_unit(e)
                     if u.utype == UnitType.READER:
@@ -159,8 +160,20 @@ class Orchestrator:
         :param measures: list of measure to calculate
         :return: All measure's results
         """
-        # Find the provided measures in the pipeline definitions
+        stats = {}
 
-        # Get the execution graph and run it, of simply run each pipeline
+        execution_graph = self._get_execution_graph(measures)
 
-        return {}
+        for file in in_files:
+            data = None
+
+            for e in execution_graph:
+                u = self._get_unit(e)
+                if u.utype == UnitType.MEASURE:
+                    stats.update(self._run_unit(u, data))
+                elif u.utype == UnitType.TRANSFORM:
+                    data = self._run_unit(u, data)
+                else:
+                    logger.error("Measure given is not a type measure.")
+
+        return stats
