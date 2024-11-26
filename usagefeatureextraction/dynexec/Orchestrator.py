@@ -1,4 +1,4 @@
-import json
+import json, toposort
 from os import path
 from pydoc import locate
 from pathlib import Path
@@ -25,6 +25,10 @@ class Unit:
             self.extension = json["extension"]
         else:
             self.extension = ""
+        if "dependencies" in json:
+            self.dependencies = json["dependencies"]
+        else:
+            self.dependencies = []
         self.exec = None
 
 
@@ -74,47 +78,42 @@ class Orchestrator:
         """
         return True
 
+    def _get_execution_graph(self, tasks):
+        graph_dependencies = {}
+        for p in tasks:
+            for punit in p:
+                u = self._get_unit(punit)
+                graph_dependencies[u.name] = u.dependencies
+
+        return list(toposort.toposort_flatten(graph_dependencies))
+
     def run_all(self, in_files: []) -> {}:
         """
-        For a given list of text input, run every available measures.
+        For a given list of text input, get the execution graph and
+        run every available measures and transformation in the right dependency order.
 
         :param in_files: Array of source texts to analyze
         :return: All possible measures in a dict
         """
         stats = {}
-        reader_ext = Path(in_files[0]).suffix
 
         # For the provided input type (file extension for now), get all the runnable pipelines
         runable_pl = self._find_pipelines(in_files[0])
 
-        # Get the execution graph and run it, or run each pipeline
-        for p in runable_pl:
-            # Instantiate the units of this pipeline
-            ex_pipeline = []
-            ex_measures = []
-            ex_readers = []
-
-            for punit in p:
-                u = self._get_unit(punit)
-                if u.utype == UnitType.MEASURE:
-                    ex_measures.append(u)
-                elif u.utype == UnitType.READER:
-                    ex_readers.append(u)
-                else:
-                    ex_pipeline.append(u)
+        # Get the execution graph and run it
+        for pipeline in runable_pl:
+            execution_graph = self._get_execution_graph(runable_pl)
 
             for file in in_files:
-                # Find the correct reader and run it
-                #data = self._run_unit(ex_pipeline[0], file)
-                data = self._run_unit([u for u in ex_readers if reader_ext in u.extension][0], file)
-
-                # Run all transformations
-                for u in ex_pipeline[1:]:
-                    data = self._run_unit(u, data)
-
-                # Get all measures
-                for m in ex_measures:
-                    stats.update(self._run_unit(m, data))
+                data = None
+                for e in execution_graph:
+                    u = self._get_unit(e)
+                    if u.utype == UnitType.READER:
+                        data = self._run_unit(u, file)
+                    elif u.utype == UnitType.MEASURE:
+                        stats.update(self._run_unit(u, data))
+                    else:
+                        data = self._run_unit(u, data)
 
         return stats
 

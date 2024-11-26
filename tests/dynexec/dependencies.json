@@ -1,12 +1,13 @@
 {
   "pipelines": [
      ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
-    ["text", "lexicon"]
+     ["text", "lexicon"]
   ],
   "transformations": [
     {
       "name": "normalize",
       "description": "Put a capital letter at the start of a sentence",
+      "dependencies":[],
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
     }
   ],
@@ -14,36 +15,43 @@
      {
       "name": "disfluencies",
       "description": "Measures pertaining to repetitions made by the participant",
+      "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies"
     },
     {
       "name": "errors",
       "description": "Measures pertaining to errors made by the participant",
+      "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Errors"
     },
     {
       "name": "expressions",
       "description": "Measures pertaining to expressions",
+      "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Expressions"
     },
      {
       "name": "fragments",
       "description": "Measures pertaining incomplete words and sentences",
+      "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Fragments"
     },
      {
       "name": "lexicon",
       "description": "Measures pertaining incomplete words and sentences",
+      "dependencies": ["normalize"],
       "call":  "usagefeatureextraction.measures.lexical.Lexicon"
     },
       {
       "name": "pauses",
       "description": "Measures pertaining to pauses",
+      "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
     },
     {
       "name": "speech",
       "description": "Measures pertaining to the participant's speech",
+      "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Speech"
     }
   ],
