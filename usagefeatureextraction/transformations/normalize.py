@@ -64,7 +64,7 @@ class Lexicon(TransformationInterface):
             pattern = r"\b(" + '|'.join(synonym_dict[curr_synonym]) + r")\b"
             nb_synonyms += len(re.findall(pattern, clean_syn, re.IGNORECASE))
             clean_syn = re.sub(pattern, curr_synonym, clean_syn, re.IGNORECASE)
-    '''
+
 
 
 def extract_text(data):
@@ -74,6 +74,5 @@ def extract_text(data):
             if vt.token_type == nse.TokenType.WORD or vt.token_type == nse.TokenType.PUNCTUATION:
                 text += " " + vt.text
 
-
     return text
-
+  '''

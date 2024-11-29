@@ -1,5 +1,4 @@
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-from usagefeatureextraction.nlp_util import Tag
 from collections import Counter
 '''
 Legacy: UsAge avait une fonction pour "remove "looks like" form found in transcriptions as it is not wanted in the context of the
@@ -33,7 +32,7 @@ class Postagging(MeasureInterface):
             adjustment_count = 0      #Not used anymore, but may be useful?
 
             for sentence in document.sentences:
-                for idx, word in sentence.words:
+                for idx, word in enumerate(sentence.words):
                     # They're walking that way --> 're devrait etre une auxiliaire
                     if word.text == "'re" and word.upos is not "AUX":
                         word.upos = "AUX"
@@ -43,16 +42,16 @@ class Postagging(MeasureInterface):
                     # Erreur de present progressif: ex: The woman's walking home. Le tagger identifie 's comme le possessif et 'walking' comme un nom
                     if word.upos == 'NOUN' and word.text.endswith("ing") and sentence.words[idx - 1].text == "'s":
                         if sentence.words[idx + 1].upos != "VERB":
-                            # TODO: reacalculate head and deprel
                             word.upos = "VERB"
                             word.lemma = word.text[:-3]
                             word.feats = 'Tense=Pres|VerbForm=Part'
-                            word.deprel = ''
-                            word.head = ''
-                            sentence.words[idx - 1].upos = 'VERB'
-                            sentence.words[idx - 1].lemma = 'BE'
-                            sentence.words[idx - 1].deprel = ''
-                            sentence.words[idx - 1].head = ''
+                            # TODO: reacalculate head and deprel
+                            word.deprel = None
+                            word.head = None
+                            sentence.words[idx - 1].upos = 'AUX'
+                            sentence.words[idx - 1].lemma = 'be'
+                            sentence.words[idx - 1].deprel = None
+                            sentence.words[idx - 1].head = None
                             sentence.words[idx - 1].feats = 'Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin'
                             adjustment_count += 2
 
@@ -61,6 +60,8 @@ class Postagging(MeasureInterface):
                     # We don't incorporate the word "throat", because in DementiaBank
                     # it is a mark of participants clearing their throats
                     if word.text == 'throat':
+                        #remove word throat from sentence
+                        sentence.text = sentence.text.replace("throat", '')
                         del sentence.words[idx]
 
         return document

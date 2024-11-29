@@ -33,7 +33,7 @@ pip install .
  
 ### Téléchargement des modèles
 ```
-poetry run download-stanza
+poetry run download-stanza-models
 ```
 
 ### Utilisation

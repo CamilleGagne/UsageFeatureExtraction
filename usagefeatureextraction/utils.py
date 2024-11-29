@@ -26,8 +26,8 @@ def get_list_items(config, list_name):
 
 def download_stanza_models():
     try:
-        stanza.download('en')
-        stanza.download('fr')
+        stanza.download(lang='en')
+        stanza.download(lang='fr')
         print("Downloaded English and French models.")
     except Exception as e:
         logger.error("Error downloading models: ", e)
