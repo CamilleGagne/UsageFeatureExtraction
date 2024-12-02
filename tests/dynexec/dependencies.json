@@ -10,9 +10,9 @@
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
     },
     {
-      "name": "nlp",
-      "description": "NLP pipeline using Stanza",
-      "call": "usagefeatureextraction.transformations.nlp.NaturalLanguageProcessing"
+      "name": "pos_tagging",
+      "description": "POS tagging using Stanza",
+      "call": "usagefeatureextraction.transformations.nlp.Posttagging"
     }
   ],
   "measures": [
