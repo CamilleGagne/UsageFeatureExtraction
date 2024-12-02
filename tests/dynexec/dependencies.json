@@ -8,6 +8,11 @@
       "name": "normalize",
       "description": "Put a capital letter at the start of a sentence",
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
+    },
+    {
+      "name": "pos_tagging",
+      "description": "POS tagging using Stanza",
+      "call": "usagefeatureextraction.transformations.nlp.Postagging"
     }
   ],
   "measures": [
@@ -40,6 +45,11 @@
       "name": "pauses",
       "description": "Measures pertaining to pauses",
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
+    },
+     {
+      "name": "postagging",
+      "description": "POS frequency and ratio",
+      "call":  "usagefeatureextraction.measures.morphosyntax.Postagging"
     },
     {
       "name": "speech",

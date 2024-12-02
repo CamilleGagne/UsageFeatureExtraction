@@ -1,10 +1,8 @@
 from abc import ABC
-import re
 
 import noisy_speech_eval as nse
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-from usagefeatureextraction import utils
-
+import usagefeatureextraction.utils as utils
 
 
 class Disfluencies(MeasureInterface, ABC):
@@ -52,6 +50,7 @@ class Fragments(MeasureInterface, ABC):
         return {'number_incomplete_words': nb_incomplete_words, 'number_incomplete_sentences': nb_incomplete_sentences,
                 'number_interjections': nb_interjections}
 
+    #TODO: & tout seul n'est pas pris en charge et devrait l'etre
     @staticmethod
     def _count_incomplete_words(data):
         nb_incomplete_words = 0

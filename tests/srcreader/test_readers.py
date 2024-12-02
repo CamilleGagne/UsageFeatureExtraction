@@ -15,6 +15,6 @@ def test_chareader():
 
 def test_textreader():
     reader = TextReader()
-    content = reader.read(os.path.join("test_data", "simple_text.txt"), {"language": "en"})
+    content = reader.read(os.path.join("test_data", "simple_text.txt"), {"lang": "en"})
 
     assert content

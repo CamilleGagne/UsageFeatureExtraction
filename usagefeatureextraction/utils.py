@@ -1,13 +1,12 @@
-import os
+import os, stanza
 import log_config
 
 logger = log_config.setup_logger()
 
 #Retourne une liste des expressions, interjections ou synonymes
 def get_list_items(config, list_name):
-
     base_path = os.path.abspath("../language_configurations")
-    language = config.get("lang") if config and config.get("lang") is not None else "en"
+    language = config["lang"] if config and config["lang"] is not None else "en"
     file_path = os.path.join(base_path, language, list_name)
 
     item_list = []
@@ -24,3 +23,11 @@ def get_list_items(config, list_name):
     else:
         logger.error(f"No file found for {file_path}")
         return []
+
+def download_stanza_models():
+    try:
+        stanza.download(lang='en')
+        stanza.download(lang='fr')
+        print("Downloaded English and French models.")
+    except Exception as e:
+        logger.error("Error downloading models: ", e)

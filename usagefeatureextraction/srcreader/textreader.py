@@ -14,7 +14,7 @@ class TextReader(SourceReaderInterface):
             text_utterances = f.readlines()
         f.close()
 
-        language = {config.get('language')} if config.get('language') else {'en'}
+        language = {config['lang']} if config['lang'] else {'en'}
         #TODO: definir "text_file"
         utterances, session_metadata = create_session_object(text_utterances, path)
 
@@ -47,6 +47,19 @@ def create_session_object(text, path) -> tuple:
 
 
 def tokenize(current_token):
+
+    pause = re.match(r"\((\.+)\)", current_token)
+    if pause:
+        # Pause type is determined by the number of dots
+        if len(pause.group(1)) == 1:
+            return nse.Pause(current_token, nse.PauseType.SHORT)
+        elif len(pause.group(1)) == 2:
+            return nse.Pause(current_token, nse.PauseType.MEDIUM)
+        elif len(pause.group(1)) == 3:
+            return nse.Pause(current_token, nse.PauseType.LONG)
+        else:
+            raise ValueError("Pause length is invalid: " + current_token)
+
     # remove parentheses
     text = current_token.replace("(", "").replace(")", "")
     # Punctuation
