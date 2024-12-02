@@ -14,7 +14,7 @@ Extraction des features et des mesures pour UsAge
 - Créer un environnement virtuel (venv ou autre)
 - Configurer les accès du repo de noisy-speech-eval avec le token actif.
   - Créer un [Personal Access Token (PAT)](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) dans GitLab
-  - Dans la commande ci-bas, remplacer 'TOKEN' par la valeur du PAT 
+  - Dans la commande ci-bas, remplacer '< password >' par la valeur du PAT 
 ```
 poetry config http-basic.noisyeval __TOKEN__ <password>
 ```
