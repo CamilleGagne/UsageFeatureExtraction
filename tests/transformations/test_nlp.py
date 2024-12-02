@@ -6,7 +6,7 @@ nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 
 def test_execute_nlp_en():
     data = tu.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
-    doc = nlp.Posttagging().execute(data, {'lang': 'en'})
+    doc = nlp.Postagging().execute(data, {'lang': 'en'})
 
     assert isinstance(doc, Document)
     assert doc.num_words == 11
@@ -17,7 +17,7 @@ def test_execute_nlp_en():
 
 def test_execute_nlp_fr():
     data = tu.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
-    doc = nlp.Posttagging().execute(data, {'lang': 'fr'})
+    doc = nlp.Postagging().execute(data, {'lang': 'fr'})
 
     assert isinstance(doc, Document)
     assert doc.num_words == 9
@@ -28,7 +28,7 @@ def test_execute_nlp_fr():
 
 def test_execute_nlp_no_language():
     data = tu.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
-    doc = nlp.Posttagging().execute(data, {})
+    doc = nlp.Postagging().execute(data, {})
 
     assert isinstance(doc, Document)
     assert doc.num_words == 9
@@ -38,7 +38,7 @@ def test_execute_nlp_no_language():
 
 def test_adjust_pos_tags():
     document = nlp_en("The woman's singing on the way home. They're walking that way throat.")
-    adj_document = nlp.Posttagging._adjust_pos_tags(document, {'lang': 'en'})
+    adj_document = nlp.Postagging._adjust_pos_tags(document, {'lang': 'en'})
 
     assert adj_document.sentences[0].words[3].lemma == "sing"
     assert adj_document.sentences[0].words[3].upos == 'VERB'

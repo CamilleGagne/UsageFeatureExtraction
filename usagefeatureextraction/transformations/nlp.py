@@ -6,7 +6,7 @@ from usagefeatureextraction.dynexec.TransformationInterface import Transformatio
 logger = log_config.setup_logger()
 
 
-class Posttagging(TransformationInterface):
+class Postagging(TransformationInterface):
 
     def execute(self, data, config: {}) -> Document:
         try:

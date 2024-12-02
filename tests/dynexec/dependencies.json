@@ -12,7 +12,7 @@
     {
       "name": "pos_tagging",
       "description": "POS tagging using Stanza",
-      "call": "usagefeatureextraction.transformations.nlp.Posttagging"
+      "call": "usagefeatureextraction.transformations.nlp.Postagging"
     }
   ],
   "measures": [
