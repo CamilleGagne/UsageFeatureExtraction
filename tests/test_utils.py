@@ -67,11 +67,14 @@ def test_read_pkl_to_df():
 
     assert isinstance(df, pd.DataFrame)
     assert df.shape == (1, 5)
+    assert (list(df.columns) == [('interview_nb', ''), ('lexical', 'lexical_1'), ('lexical', 'lexical_2'), ('discourse', 'discourse_1'),
+     ('discourse', 'discourse_2')])
     assert df.attrs is not None
-    assert df.attrs['name'] == 'name information'
-    assert df.attrs['datasource'] == 'test_data'
-    assert (list(df.columns) == [('interview_nb', ''), ('lexical', 'lexical_1'), ('lexical', 'lexical_2'),
-                                 ('synonyms', 'synonym_1'), ('synonyms', 'synonym_2')])
+    assert df.attrs["label"] == "READ"
+    assert df.attrs["participant_id"] == "pickle"
+    assert df.attrs["datasource"] == "test_out_data"
+    assert df.attrs["filename"] == 'READ_pickle-01'
+    assert df.attrs["creation_date"] is not None
 
 
 def test_create_dataframe():
