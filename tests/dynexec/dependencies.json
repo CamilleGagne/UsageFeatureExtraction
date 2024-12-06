@@ -9,6 +9,11 @@
       "description": "Put a capital letter at the start of a sentence",
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
+    },
+    {
+      "name": "pos_tagging",
+      "description": "POS tagging using Stanza",
+      "call": "usagefeatureextraction.transformations.nlp.Postagging"
     }
   ],
   "measures": [
@@ -47,6 +52,11 @@
       "description": "Measures pertaining to pauses",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
+    },
+     {
+      "name": "postagging",
+      "description": "POS frequency and ratio",
+      "call":  "usagefeatureextraction.measures.morphosyntax.Postagging"
     },
     {
       "name": "speech",

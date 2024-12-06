@@ -2,7 +2,7 @@ from abc import ABC
 import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-from usagefeatureextraction import utils
+import usagefeatureextraction.utils as utils
 
 
 #TODO: en chat, les expressions sont &=, mais presentement l'info n'est pas conservee par nse

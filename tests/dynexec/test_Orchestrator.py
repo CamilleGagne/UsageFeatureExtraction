@@ -4,7 +4,7 @@ from usagefeatureextraction.dynexec.Orchestrator import Orchestrator
 
 
 def test_sanity_cha():
-    orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "fr"})
+    orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "en"})
 
     data = orch.run_all([os.path.join("test_data", "simple.cha")])
 
