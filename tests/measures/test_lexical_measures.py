@@ -2,11 +2,11 @@ import noisy_speech_eval as nse
 from unittest.mock import patch, MagicMock
 
 import usagefeatureextraction.measures.lexical as lexical
-import tests.test_utils as utils
+import tests.test_helpers as utils
 
 # ============ TESTS DISFLUENCIES ============
 def test_disfluencies_count_repetitions():
-    data = nse.Session.from_chat('test_data/simple.cha')
+    data = nse.Session.from_chat('test_data/simple_001-0.cha')
     nb_repetitions = lexical.Disfluencies._count_repetitions(data)
     assert nb_repetitions == 0
 

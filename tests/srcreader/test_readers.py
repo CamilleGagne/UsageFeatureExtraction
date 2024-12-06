@@ -6,7 +6,7 @@ from usagefeatureextraction.srcreader.textreader import TextReader
 
 def test_chareader():
     reader = ChaReader()
-    content = reader.read(os.path.join("test_data", "simple.cha"), {})
+    content = reader.read(os.path.join("test_data", "simple_001-0.cha"), {})
 
     assert content
     assert len(content.participants) == 1

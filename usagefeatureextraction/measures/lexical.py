@@ -4,14 +4,18 @@ import noisy_speech_eval as nse
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils
 
+dataframe_category = "lexical"
 
 class Disfluencies(MeasureInterface, ABC):
 
     def calculate(self, data, config: {}) -> {}:
-        nb_repetitions = Disfluencies._count_repetitions(data)
-        nb_retracing = data.count_retraced_sequences()
 
-        return {'nb_repetitions': nb_repetitions, 'nb_retracing': nb_retracing}
+        dictionary = {
+            'nb_repetitions': Disfluencies._count_repetitions(data),
+            'nb_retracing': data.count_retraced_sequences()
+        }
+
+        return utils.create_df_from_dict(dictionary, dataframe_category)
 
     @staticmethod
     def _count_repetitions(data):
@@ -23,32 +27,33 @@ class Disfluencies(MeasureInterface, ABC):
 
         return nb_repetitions
 
+
 class Errors(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        abandoned_utterances = data.count_abandoned_utterances()
-        agrammatic_utterances = data.count_agrammatic_utterances()
-        disfluency_errors = data.count_dysfluency_errors()
-        generic_errors = data.count_generic_errors()
-        neologism = data.count_neologisms()
-        phonological_errors = data.count_phonological_errors()
-        semantic_errors = data.count_semantic_errors()
-        morphological_errors = data.count_morphological_errors()
+        dictionary = {
+            "abandoned_utterances": data.count_abandoned_utterances(),
+            "agrammatic_utterances": data.count_agrammatic_utterances(),
+            "disfluency_errors" : data.count_dysfluency_errors(),
+            "generic_errors" : data.count_generic_errors(),
+            "neologism" : data.count_neologisms(),
+            "phonological_errors" : data.count_phonological_errors(),
+            "semantic_errors" : data.count_semantic_errors(),
+            "morphological_errors" : data.count_morphological_errors(),
+        }
 
-
-        return {'abandoned_utterances': abandoned_utterances, 'agrammatic_utterances': agrammatic_utterances,
-                'disfluency_errors':disfluency_errors, 'generic_errors': generic_errors,"neologism":neologism,
-                'phonological_errors':phonological_errors, 'semantic_errors':semantic_errors,
-                'morphological_errors':morphological_errors}
+        return utils.create_df_from_dict(dictionary, dataframe_category)
 
 
 class Fragments(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        nb_incomplete_words = Fragments._count_incomplete_words(data)
-        nb_incomplete_sentences = data.count_abandoned_utterances()
-        nb_interjections = Fragments._count_interjections(data, config)
+        dictionary = {
+            "nb_incomplete_words" : Fragments._count_incomplete_words(data),
+            "nb_incomplete_sentences" : data.count_abandoned_utterances(),
+            "nb_interjections" : Fragments._count_interjections(data, config)
+        }
 
-        return {'number_incomplete_words': nb_incomplete_words, 'number_incomplete_sentences': nb_incomplete_sentences,
-                'number_interjections': nb_interjections}
+        return utils.create_df_from_dict(dictionary, dataframe_category)
+
 
     #TODO: & tout seul n'est pas pris en charge et devrait l'etre
     @staticmethod
@@ -77,25 +82,23 @@ class Fragments(MeasureInterface, ABC):
 
         return nb_interjections
 
+
 class Lexicon(MeasureInterface, ABC):
     #TODO: Ajouter une mesure du ratio
     def calculate(self, data, config: {}) -> {}:
         #count synonyms
-        closed_class_words = data.count_closed_class_words()  #NSE's pos tag
-        #MLU : in the session in morphemes. (Tokens that have a part of speech tag)
-        #Revisions, fillers, and unintelligible utterances excluded.
-        mean_length_utterance = data.mean_length_of_utterance()
-        nouns = data.count_nouns()
-        open_class_words = data.count_open_class_words() #NSE's pos tag
-        pronouns = data.count_pronouns()
-        #count of utterance terminators in the session. Ex : +..., +..?, +!? etc.
-        terminator_count = data.count_utterance_terminators()
-        word_count = data.count_words() #word tokens only
-        words_per_minute = data.words_per_minute()
+        dictionary ={
+            "closed_class_words" : data.count_closed_class_words(),
+            "mean_length_utterance" : data.mean_length_of_utterance(),
+            "nouns": data.count_nouns(),
+            "open_class_words": data.count_open_class_words(),
+            "pronouns": data.count_pronouns(),
+            "terminator_count": data.count_utterance_terminators(),
+            "word_count" : data.count_words(),
+            "words_per_minute" :  data.words_per_minute()
+        }
 
-        return {'closed_class_words': closed_class_words,'mean_length_utterance': mean_length_utterance, 'nouns': nouns,
-                'open_class_words': open_class_words,'pronouns': pronouns,  'terminator_count': terminator_count,
-                'word_count': word_count, 'words_per_minute': words_per_minute}
+        return utils.create_df_from_dict(dictionary, dataframe_category)
 
 
 '''

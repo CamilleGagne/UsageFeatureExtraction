@@ -3,6 +3,7 @@ import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
 
+
 class ChaReader(SourceReaderInterface):
 
     def read(self, path: str, config: {}) -> nse.Session:

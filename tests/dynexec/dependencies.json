@@ -11,8 +11,9 @@
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
     },
     {
-      "name": "pos_tagging",
+      "name": "postagging",
       "description": "POS tagging using Stanza",
+      "dependencies":[],
       "call": "usagefeatureextraction.transformations.nlp.Postagging"
     }
   ],
@@ -54,9 +55,10 @@
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
     },
      {
-      "name": "postagging",
+      "name": "pos_distribution",
       "description": "POS frequency and ratio",
-      "call":  "usagefeatureextraction.measures.morphosyntax.Postagging"
+      "dependencies":[],
+       "call":  "usagefeatureextraction.measures.morphosyntax.Distribution"
     },
     {
       "name": "speech",

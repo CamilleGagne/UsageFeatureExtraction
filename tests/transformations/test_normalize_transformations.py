@@ -1,5 +1,5 @@
 import usagefeatureextraction.transformations.normalize as normalize
-import tests.test_utils as utils
+import tests.test_helpers as utils
 
 
 def test_remove_leading_zero():

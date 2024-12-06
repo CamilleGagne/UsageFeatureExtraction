@@ -1,11 +1,11 @@
 import usagefeatureextraction.transformations.nlp as nlp
-import tests.test_utils as tu
+import tests.test_helpers as th
 from stanza import Document, Pipeline
 
 nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 
 def test_execute_nlp_en():
-    data = tu.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
+    data = th.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
     doc = nlp.Postagging().execute(data, {'lang': 'en'})
 
     assert isinstance(doc, Document)
@@ -16,7 +16,7 @@ def test_execute_nlp_en():
 
 
 def test_execute_nlp_fr():
-    data = tu.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
+    data = th.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
     doc = nlp.Postagging().execute(data, {'lang': 'fr'})
 
     assert isinstance(doc, Document)
@@ -27,7 +27,7 @@ def test_execute_nlp_fr():
 
 
 def test_execute_nlp_no_language():
-    data = tu.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
+    data = th.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
     doc = nlp.Postagging().execute(data, {})
 
     assert isinstance(doc, Document)

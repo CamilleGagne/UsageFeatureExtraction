@@ -6,7 +6,7 @@ nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 # ============ TESTS POSTAGGING ============
 def test_calculate_pos_distribution():
     document = nlp_en("This is an very good example to use in testing.")
-    upos_freq, upos_ratio = morphosyntax.Postagging._calculate_pos_distribution(document)
+    upos_freq, upos_ratio = morphosyntax.Distribution._calculate_pos_distribution(document)
     expected_keys = ["PRON", "AUX", "DET", "ADV", "ADJ", "NOUN", "PART", "VERB", "ADP", "PUNCT"]
 
     assert all(value == 1 for key, value in upos_freq.items() if key != "NOUN")

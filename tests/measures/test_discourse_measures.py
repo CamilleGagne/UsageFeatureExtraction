@@ -2,7 +2,7 @@ import noisy_speech_eval as nse
 from unittest.mock import patch, MagicMock
 
 import usagefeatureextraction.measures.discourse as discourse
-import tests.test_utils as tu
+import tests.test_helpers as th
 
 
 
@@ -29,7 +29,7 @@ def test_pauses_calculate():
 
 
 def test_pauses_calculate_pause_types():
-    data = nse.Session.from_chat('test_data/simple.cha')
+    data = nse.Session.from_chat('test_data/simple_001-0.cha')
     pause_types = discourse.Pauses._calculate_pause_types(data)
     assert pause_types['short_pauses'] == 1
     assert pause_types['medium_pauses'] == 1
@@ -38,15 +38,15 @@ def test_pauses_calculate_pause_types():
 
 # ============ TESTS EXPRESSIONS ============
 def test_expressions_calculate():
-    data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
-    expressions_dict = discourse.Expressions().calculate(data, {'lang': 'en'})
-    assert expressions_dict['number_expressions'] == 3
+    data = th.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
+    df = discourse.Expressions().calculate(data, {'lang': 'en'})
+    assert df.loc[0,("discourse", "nb_expressions")] == 3
 
 
 def test_expressions_calculate_no_file():
-    data = tu.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
-    expressions_dict = discourse.Expressions().calculate(data, {'lang': 'es'})
-    assert expressions_dict['number_expressions'] == 0
+    data = th.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
+    df = discourse.Expressions().calculate(data, {'lang': 'es'})
+    assert df.loc[0,("discourse", "nb_expressions")] == 0
 
 # ============ TESTS SPEECH ============
 def test_speech_calculate():
