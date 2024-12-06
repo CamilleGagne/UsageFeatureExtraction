@@ -1,10 +1,10 @@
-import json, toposort
 from os import path
 from pydoc import locate
 from pathlib import Path
 from enum import Enum
 import json, toposort
 import pandas as pd
+
 
 from usagefeatureextraction import utils, config
 import log_config
@@ -82,6 +82,11 @@ class Orchestrator:
         return True
 
     def _get_execution_graph(self, tasks):
+        """
+        Calculates the execution graph of all tasks to make sure dependencies are ran in order
+       :param task: List of tasks to run
+       :return: List of tasks in order of execution
+       """
         graph_dependencies = {}
         for p in tasks:
             for punit in p:
@@ -183,20 +188,20 @@ class Orchestrator:
         :param measures: list of measure to calculate
         :return: All measure's results ina dataframe
         """
-        stats = {}
-
-        execution_graph = self._get_execution_graph(measures)
+        df = pd.DataFrame()
+        execution_graph = self._get_execution_graph([measures])
 
         for file in in_files:
-            data = None
+            reader = self._find_reader(file)
+            data = self._run_unit(reader, file)
 
             for e in execution_graph:
                 u = self._get_unit(e)
                 if u.utype == UnitType.MEASURE:
-                    stats.update(self._run_unit(u, data))
+                    df = pd.concat([df, self._run_unit(u, data)], axis=1)
                 elif u.utype == UnitType.TRANSFORM:
                     data = self._run_unit(u, data)
                 else:
-                    logger.error("Measure given is not a type measure.")
+                    logger.error("Measure given is not of type 'measure' or 'transform'.")
 
-        return stats
+        return df
