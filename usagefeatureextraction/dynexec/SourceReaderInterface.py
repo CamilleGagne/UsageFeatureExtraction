@@ -1,4 +1,5 @@
 import abc
+from noisy_speech_eval import Session
 
 
 class SourceReaderInterface(metaclass=abc.ABCMeta):
@@ -9,7 +10,7 @@ class SourceReaderInterface(metaclass=abc.ABCMeta):
                 NotImplemented)
 
     @abc.abstractmethod
-    def read(self, path: str, config: {}) -> str:
+    def read(self, path: str, config: {}) -> Session:
         """
 
         :param path: Source file path

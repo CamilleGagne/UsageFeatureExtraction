@@ -1,6 +1,6 @@
 {
   "pipelines": [
-     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
+     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity"],
      ["text", "lexicon"]
   ],
   "transformations": [
@@ -23,6 +23,12 @@
       "description": "Measures pertaining to repetitions made by the participant",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies"
+    },
+     {
+      "name": "lexical_diversity",
+      "description": "Measures pertaining to repetitions made by the participant",
+      "dependencies":[],
+      "call": "usagefeatureextraction.measures.lexical.Diversity"
     },
     {
       "name": "errors",
@@ -57,7 +63,7 @@
      {
       "name": "pos_distribution",
       "description": "POS frequency and ratio",
-      "dependencies":[],
+      "dependencies":["postagging"],
        "call":  "usagefeatureextraction.measures.morphosyntax.Distribution"
     },
     {

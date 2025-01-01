@@ -1,12 +1,10 @@
-from os import path
-from pydoc import locate
-from pathlib import Path
 from enum import Enum
-import json, toposort
-import pandas as pd
+import json
+from os import path
+from pathlib import Path
+from pydoc import locate
+import toposort
 
-
-from usagefeatureextraction import utils, config
 import log_config
 
 logger = log_config.setup_logger()
@@ -39,7 +37,8 @@ class Orchestrator:
 
     def __init__(self, depend_file: str, config: {}):
         if not path.exists(depend_file):
-            raise Exception(f"{depend_file} is not found!")
+            logger.error(f"{depend_file} is not found! (75bfd75f)")
+            raise FileNotFoundError(f"{depend_file} is not found! (75bfd75f)")
 
         self.config = config
         raw = json.load(open(depend_file, "r", encoding="UTF-8"))
@@ -65,7 +64,8 @@ class Orchestrator:
                 u = Unit(t, UnitType.MEASURE)
                 self.measures[u.name] = u
         else:
-            raise Exception("Invalid pipeline configuration")
+            logger.error("Invalid pipeline configuration (fcdf1771)")
+            raise Exception("Invalid pipeline configuration (fcdf1771)")
 
     @staticmethod
     def _validate(config) -> bool:
@@ -81,12 +81,12 @@ class Orchestrator:
         """
         return True
 
-    def _get_execution_graph(self, tasks):
+    def _get_execution_graph(self, tasks) -> list:
         """
         Calculates the execution graph of all tasks to make sure dependencies are ran in order
-       :param task: List of tasks to run
-       :return: List of tasks in order of execution
-       """
+        :param tasks: List of tasks to run
+        :return: List of tasks in order of execution
+        """
         graph_dependencies = {}
         for p in tasks:
             for punit in p:
@@ -102,8 +102,8 @@ class Orchestrator:
         :return: Selected pipelines
         """
         if not path.isfile(file_path):
-            logger.error(f"Input file {file_path} is not a file, pipeline processing cancelled.")
-            return []
+            logger.error(f"Input file {file_path} is not a file type (d834a866)")
+            raise FileNotFoundError(f"Input file {file_path} is not a file type (d834a866)")
 
         ext = Path(file_path).suffix
 
@@ -113,12 +113,12 @@ class Orchestrator:
     def _find_reader(self, file_path: str) -> Unit:
         """
         Find the appropriate reader for the file type
-       :param file_path: File path to read
-       :return: Reader Unit
-       """
+        :param file_path: File path to read
+        :return: Reader Unit
+        """
         if not path.isfile(file_path):
-            logger.error(f"Input file {file_path} is not a file, pipeline processing cancelled.")
-            return []
+            logger.error(f"Input file {file_path} is not a file type (e424286e)")
+            raise FileNotFoundError(f"Input file {file_path} is not a file type (e424286e)")
 
         ext = Path(file_path).suffix
 
@@ -129,8 +129,8 @@ class Orchestrator:
     def _get_unit(self, unit_name: str) -> Unit:
         """
         Find the target unit and instantiate it, if needed
-        :param unit_name:
-        :return:
+        :param unit_name: Name of unit
+        :return: unit type
         """
         unit = (self.sources | self.transformations | self.measures)[unit_name]
         if not unit.exec:
@@ -138,57 +138,55 @@ class Orchestrator:
 
         return unit
 
-    def _run_unit(self, u: Unit, data_in):
+    def _run_unit(self, u: Unit, data_in, apply_corrections=True):
         if u.utype == UnitType.READER:
             return getattr(u.exec, "read")(None, data_in, self.config)
         elif u.utype == UnitType.TRANSFORM:
-            return getattr(u.exec, "execute")(None, data_in, self.config)
+            return getattr(u.exec, "execute")(None, data_in, self.config, apply_corrections)
         elif u.utype == UnitType.MEASURE:
             return getattr(u.exec, "calculate")(None, data_in, self.config)
 
-    def run_all(self, in_files: []) -> {}:
+    def run_all(self, in_files: [], apply_corrections) -> {}:
         """
         For a given list of text input, get the execution graph and
         run every available measures and transformation in the right dependency order.
 
         :param in_files: Array of source texts to analyze
+        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
         :return: All possible measures in a multi index dataframe i.e: All 'discourse' measure are grouped in a 'discourse' column
         """
-
+        stats = {}
         # For the provided input type (file extension for now), get all the runnable pipelines
         runable_pl = self._find_pipelines(in_files[0])
 
         for pipeline in runable_pl:
             execution_graph = self._get_execution_graph(runable_pl)
-            for file_name in in_files:
-                df = utils.create_dataframe(file_name)
-                metadata = df.attrs
+            for file in in_files:
                 data = None
-
                 for e in execution_graph:
                     u = self._get_unit(e)
                     if u.utype == UnitType.READER:
-                        file_path = config.INPUT_PATH + file_name
-                        data = self._run_unit(u, file_path)
+                        data = self._run_unit(u, file)
+                        logger.debug(f'Used reader {u.name} on {file}')
                     elif u.utype == UnitType.MEASURE:
-                        df = pd.concat([df, self._run_unit(u, data)], axis=1)
+                        stats.update(self._run_unit(u, data))
+                        logger.debug(f'Measured {u.name}')
                     else:
-                        data = self._run_unit(u, data)
+                        data = self._run_unit(u, data, apply_corrections)
+                        logger.debug(f'Applied transformation {u.name}')
 
-                #We add the attributes separately because they cannot be copied from one DF to another.
-                df.attrs = metadata
-                utils.format_and_save(file_name, df)
-        return []
+        return stats
 
-    def run_measure(self, in_files: [], measures: []) -> {}:
+    def run_measure(self, in_files: [], measures: [], apply_corrections=True) -> {}:
         """
         Get the result of a given list of measures applied to a list of inputs.
 
         :param in_files: Array of source texts to analyze
         :param measures: list of measure to calculate
-        :return: All measure's results ina dataframe
+        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
+        :return: All measures results in a dataframe
         """
-        df = pd.DataFrame()
+        stats = {}
         execution_graph = self._get_execution_graph([measures])
 
         for file in in_files:
@@ -198,10 +196,10 @@ class Orchestrator:
             for e in execution_graph:
                 u = self._get_unit(e)
                 if u.utype == UnitType.MEASURE:
-                    df = pd.concat([df, self._run_unit(u, data)], axis=1)
+                    stats.update(self._run_unit(u, data))
                 elif u.utype == UnitType.TRANSFORM:
-                    data = self._run_unit(u, data)
+                    data = self._run_unit(u, data, apply_corrections)
                 else:
-                    logger.error("Measure given is not of type 'measure' or 'transform'.")
+                    logger.warning(f"Measure {u.name} is not of type 'measure' or 'transform'. (fe0efed9)")
 
-        return df
+        return stats

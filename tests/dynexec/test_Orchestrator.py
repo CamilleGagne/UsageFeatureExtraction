@@ -1,5 +1,5 @@
 import os
-import pandas as pd
+from unittest.mock import patch
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator
 import usagefeatureextraction as ufe
@@ -8,19 +8,37 @@ import usagefeatureextraction as ufe
 def test_sanity_cha():
     orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "en"})
 
-    #TODO: either run a list of files from a given directory, or run all files in a directory
-    data = orch.run_all(["simple_001-0.cha"])
+    data = orch.run_all([os.path.join("test_data", "simple_001-0.cha")], apply_corrections=True)
 
-    assert data is not None
+    assert isinstance(data, dict)
+    assert len(data) == 40
+
+
+def test_sanity_cha_no_corrections():
+    orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "en"})
+    data = orch.run_all([os.path.join("test_data", "simple_001-0.cha")], apply_corrections=False)
+
+    assert isinstance(data, dict)
+    assert len(data) == 40
 
 
 def test_orchestrator_run_measures():
     orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "fr"})
-    data = orch.run_measure([os.path.join("test_data", "simple_001-0.cha")], ["disfluencies", "errors"])
+    data = orch.run_measure([os.path.join("test_data", "simple_001-0.cha")], ["disfluencies", "errors", "pos_distribution"]
+                            , apply_corrections=True)
 
-    assert data.shape == (1, 10)
-    assert isinstance(data, pd.DataFrame)
+    assert isinstance(data, dict)
+    assert len(data) == 14
+    assert all(isinstance(key, str) for key in data.keys())
 
+
+def test_orchestrator_run_measures_no_corrections():
+    orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "fr"})
+    data = orch.run_measure([os.path.join("test_data", "simple_001-0.cha")], ["disfluencies", "errors"]
+                            , apply_corrections=False)
+
+    assert isinstance(data, dict)
+    assert len(data) == 10
 
 def test_get_execution_graph():
     """
@@ -56,7 +74,6 @@ def test_find_reader_text():
     orch = Orchestrator(os.path.join("dynexec", "dependencies.json"), {"lang": "fr"})
     reader = orch._find_reader(os.path.join("test_data", "simple_text.txt"))
 
-    #assert isinstance(reader.utype, UnitType.READER)
     assert type(reader) is ufe.dynexec.Orchestrator.Unit
     assert reader.utype.name == 'READER'
     assert reader.name == 'text'

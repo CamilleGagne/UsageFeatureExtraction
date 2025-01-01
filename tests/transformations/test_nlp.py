@@ -1,8 +1,11 @@
+from stanza import Document, Pipeline
+from unittest.mock import patch
+
 import usagefeatureextraction.transformations.nlp as nlp
 import tests.test_helpers as th
-from stanza import Document, Pipeline
 
 nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
+
 
 def test_execute_nlp_en():
     data = th.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
@@ -13,6 +16,17 @@ def test_execute_nlp_en():
     assert doc.num_tokens == 11
     assert len(doc.sentences) == 1
     assert doc.lang == 'en'
+
+
+def test_execute_nlp_no_correction():
+    data = th.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
+
+    with patch('usagefeatureextraction.transformations.nlp.Postagging._adjust_pos_tags',
+               wraps=nlp.Postagging._adjust_pos_tags) as mock_postagging:
+        doc = nlp.Postagging().execute(data, {}, False)
+
+        # Assert that _adjust_pos_tags was not called
+        mock_postagging.assert_not_called()
 
 
 def test_execute_nlp_fr():
@@ -35,6 +49,7 @@ def test_execute_nlp_no_language():
     assert doc.num_tokens == 9
     assert len(doc.sentences) == 1
     assert doc.lang == 'en'
+
 
 def test_adjust_pos_tags():
     document = nlp_en("The woman's singing on the way home. They're walking that way throat.")

@@ -5,7 +5,6 @@ import usagefeatureextraction.measures.discourse as discourse
 import tests.test_helpers as th
 
 
-
 # ============ TESTS PAUSES ============
 def test_pauses_calculate():
     # Mock values
@@ -17,7 +16,6 @@ def test_pauses_calculate():
     # Mock class method
     with patch('usagefeatureextraction.measures.discourse.Pauses._calculate_pause_types',
                return_value=pause_types_mock) as mock_calculate_pause_types:
-
         #instantiate class
         pause_instance = discourse.Pauses()
         pause_instance.calculate(mock_data, {})
@@ -36,17 +34,19 @@ def test_pauses_calculate_pause_types():
     assert pause_types['long_pauses'] == 1
     assert pause_types['total_pauses'] == 3
 
+
 # ============ TESTS EXPRESSIONS ============
 def test_expressions_calculate():
     data = th.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
-    df = discourse.Expressions().calculate(data, {'lang': 'en'})
-    assert df.loc[0,("discourse", "nb_expressions")] == 3
+    stats = discourse.Expressions().calculate(data, {'lang': 'en'})
+    assert stats["nb_expressions"] == 3
 
 
 def test_expressions_calculate_no_file():
     data = th.make_session_object(["sigh I see a woman throat by the sink hmhmm."], {'en'})
-    df = discourse.Expressions().calculate(data, {'lang': 'es'})
-    assert df.loc[0,("discourse", "nb_expressions")] == 0
+    stats = discourse.Expressions().calculate(data, {'lang': 'es'})
+    assert stats["nb_expressions"] == 0
+
 
 # ============ TESTS SPEECH ============
 def test_speech_calculate():

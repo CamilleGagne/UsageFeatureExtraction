@@ -1,4 +1,6 @@
- {
-   "girlfriend": ["girl-friend"],
+{
+  "synonyms":  {
+    "girlfriend": ["girl-friend"],
     "woman": ["mother", "lady", "mama", "mom", "mamma", "mommy", "momma"]
  }
+}
