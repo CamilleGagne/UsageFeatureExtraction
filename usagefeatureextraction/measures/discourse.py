@@ -5,7 +5,6 @@ from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils
 
 
-#TODO: en chat, les expressions sont &=, mais presentement l'info n'est pas conservee par nse
 class Expressions(MeasureInterface, ABC):
     """
     Les expressions indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
@@ -29,7 +28,7 @@ class Pauses(MeasureInterface, ABC):
 
     def calculate(self, data, config: {}) -> {}:
         """
-        Filler words are onomatopoeia such as "um", "uh", "er", etc.
+        Filler words are onomatopoeias such as "um", "uh", "er", etc.
         """
         measures = {
             "filled_pauses": data.count_filled_pauses(),
@@ -43,8 +42,8 @@ class Pauses(MeasureInterface, ABC):
     @staticmethod
     def _calculate_pause_types(data) -> {}:
         """
-        total_time_duration_pause = durée totale des pauses ayant un timestamp et non un marqueur
-        total_duration_time = nombre total de pauses ayant un timestamp et non un marqueur
+        total_time_duration_pause = durée totale des pauses ayant un timestamp et non un marqueur de pause.
+        total_duration_time = nombre total de pauses ayant un timestamp et non un marqueur de pause.
         """
         pause_types = {
             'short_pauses': 0,

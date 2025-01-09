@@ -1,6 +1,6 @@
+import noisy_speech_eval as nse
 import os
 import re
-import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
 import log_config

@@ -78,11 +78,19 @@ class Diversity(MeasureInterface, ABC):
     def _calculate_brunet_index(self):
         """
         Measure of lexical richness that uses the number of words and the size of the vocabulary
+
         :return: Brunet's Index
         """
         return round(self.word_count ** self.vocabulary_size ** (-0.172), 3)
 
     def _calculate_honore_r(self, hapax_legomena):
+        """
+        Measure of lexical richness/lexical diversity that uses the total number of unique words,
+        the size of the vocabulary and the number of words that occur only once in the text.
+
+        :param hapax_legomena: Words that appear only once.
+        :return: Honore R
+        """
 
         numerator = math.log(self.word_count)
         denominator = 1 - (hapax_legomena / self.vocabulary_size)
@@ -91,10 +99,19 @@ class Diversity(MeasureInterface, ABC):
             return round(100 * (numerator / denominator), 3)
 
     def _calculate_ttr(self, hapax_legomena):
+        """
+        Type Token Ratio is a measure of lexical diversity that uses the total number of unique words
+        and the total number of words in the text.
+        :param hapax_legomena: Words that appear only once.
+        :return: TTR
+        """
         return round(hapax_legomena / self.vocabulary_size, 3)
 
     def _calculate_yule_k(self):
-        # lexical diversity
+        """
+        Measure of vocabulary richness that uses the frequency of words in the text.
+        :returns: Yule's measure
+        """
         values = self.word_frequencies.values()
         n = sum(values)
         n2 = sum([i ** 2 for i in values])
@@ -103,9 +120,20 @@ class Diversity(MeasureInterface, ABC):
             return round(10000 * ((n2 - n) / (n ** 2)) - (1 / n), 3)
 
     def _calculate_sichel_s(self, hapax_dislegomena):
+        """
+        Measure of lexical richness that uses the number of words that appear twice.
+
+        :param hapax_dislegomena: Number of words that appear twice
+        :return: Sichel's S
+        """
         return round(hapax_dislegomena / self.vocabulary_size, 3)
 
     def _calculate_entropy(self):
+        """
+        Measure of randomness in a text that uses the frequency distribution of words.
+
+        :return: Shannon's entropy
+        """
         return round(-sum(
             count / self.vocabulary_size * math.log(count / self.vocabulary_size, 2) for count in
             self.word_frequencies.values()), 3)
@@ -114,7 +142,6 @@ class Diversity(MeasureInterface, ABC):
 class Errors(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         measures = {
-            "abandoned_utterances": data.count_abandoned_utterances(),
             "agrammatic_utterances": data.count_agrammatic_utterances(),
             "disfluency_errors": data.count_dysfluency_errors(),
             "generic_errors": data.count_generic_errors(),
@@ -137,7 +164,6 @@ class Fragments(MeasureInterface, ABC):
 
         return measures
 
-    # TODO: & tout seul n'est pas pris en charge et devrait l'etre
     @staticmethod
     def _count_incomplete_words(data) -> int:
         nb_incomplete_words = 0
@@ -148,7 +174,6 @@ class Fragments(MeasureInterface, ABC):
 
         return nb_incomplete_words
 
-    # TODO: implementer Communicators dans NSE (interjection est maintenant communicator)
     @staticmethod
     def _count_interjections(data, config) -> int:
         nb_interjections = 0

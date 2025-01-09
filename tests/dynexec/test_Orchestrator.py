@@ -1,5 +1,4 @@
 import os
-from unittest.mock import patch
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator
 import usagefeatureextraction as ufe

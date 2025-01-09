@@ -84,6 +84,7 @@ class Orchestrator:
     def _get_execution_graph(self, tasks) -> list:
         """
         Calculates the execution graph of all tasks to make sure dependencies are ran in order
+
         :param tasks: List of tasks to run
         :return: List of tasks in order of execution
         """
@@ -98,6 +99,7 @@ class Orchestrator:
     def _find_pipelines(self, file_path: str) -> []:
         """
         Find all the pipeline for which there is one reader that supports the required file extension.
+
         :param file_path: File to process, on ly the extension is used
         :return: Selected pipelines
         """
@@ -113,6 +115,7 @@ class Orchestrator:
     def _find_reader(self, file_path: str) -> Unit:
         """
         Find the appropriate reader for the file type
+
         :param file_path: File path to read
         :return: Reader Unit
         """
@@ -130,7 +133,7 @@ class Orchestrator:
         """
         Find the target unit and instantiate it, if needed
         :param unit_name: Name of unit
-        :return: unit type
+        :return: Unit instance
         """
         unit = (self.sources | self.transformations | self.measures)[unit_name]
         if not unit.exec:
@@ -200,6 +203,6 @@ class Orchestrator:
                 elif u.utype == UnitType.TRANSFORM:
                     data = self._run_unit(u, data, apply_corrections)
                 else:
-                    logger.warning(f"Measure {u.name} is not of type 'measure' or 'transform'. (fe0efed9)")
+                    logger.warning(f"Unit {u.name} is not of type 'measure' or 'transform'. (fe0efed9)")
 
         return stats

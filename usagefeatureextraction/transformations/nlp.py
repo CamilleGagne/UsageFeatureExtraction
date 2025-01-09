@@ -29,7 +29,7 @@ class Postagging(TransformationInterface):
     @staticmethod
     def _adjust_pos_tags(document, config) -> Document:
         if config and config['lang'] == 'en':
-            adjustment_count = 0  #Not used anymore, but may be useful?
+            adjustment_count = 0  # Not used anymore, but may be useful?
 
             for sentence in document.sentences:
                 for idx, word in enumerate(sentence.words):
@@ -55,11 +55,10 @@ class Postagging(TransformationInterface):
                             sentence.words[idx - 1].feats = 'Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin'
                             adjustment_count += 2
 
-                    # TODO: Ticket oepened in NSE
                     # We don't incorporate the word "throat", because in DementiaBank
                     # it is a mark of participants clearing their throats
                     if word.text == 'throat':
-                        #remove word throat from sentence
+                        # remove word throat from sentence
                         sentence.text = sentence.text.replace("throat", '')
                         del sentence.words[idx]
 

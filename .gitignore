@@ -92,7 +92,7 @@ __pycache__/
 
 # Distribution / packaging
 .Python
-build/
+_build/
 develop-eggs/
 dist/
 downloads/
@@ -325,3 +325,4 @@ fabric.properties
 
 /DementiaBank/
 /out/
+/build/

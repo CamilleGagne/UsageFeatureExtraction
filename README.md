@@ -1,11 +1,11 @@
 # UsageFeatureExtraction
 
-Extraction des features et des mesures pour UsAge
+Extraction des caractéristiques et des mesures pour UsAge.
 
 ### Installation
 
 - Utiliser un environnement virtuel (venv ou autre) avec Python 3.12
-- Créer un dossier appelé 'DementiaBank' à la racine du projet contenant 3 dossiers: control, dementia, nonidentifier.
+- Créer un dossier appelé 'DementiaBank' à la racine du projet contenant 3 dossiers: control, dementia, nonidentifie.
 - Ajouter les données appropriées dans chaque fichier. Les fichiers devraient être encodés en UTF-8.
 
 
@@ -32,6 +32,17 @@ ou
 ```
 pip install .
 ```
+## Documentation
+
+Pour consulter la documentation, entrer les commandes suivantes dans le terminal:
+```
+make html
+
+open build/html/index.html       # Mac
+xdg-open build/html/index.html   # Linux
+start build/html/index.html      # Windows
+```
+
 
 #### Contributeurs
  Laboratoire d'ingénierie Cognitive et Sémantique (LiNCS), http://lincs.etsmtl.ca, École de technologie supérieure (ÉTS)

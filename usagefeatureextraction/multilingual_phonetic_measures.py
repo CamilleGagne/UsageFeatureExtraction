@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+"""
+CE FICHIER DEVRAIT ETRE IMPLEMENTE EN TANT QUE TACHE DANS LE PIPELINE. VOIR TICKER #31.
+"""
 
 """
 The :mod:`src.multilingual-phonetic-measures` implements a multilingual tool that calculates phonetic metrics from audio signals.
@@ -88,7 +91,7 @@ def process_corpus(audio_corpus_path):
 
     phonetics_matrix = []
     # TODO: Eventuellement ajouter une fonctionalite pour seulement extraire texte dans non identifier
-    category = ['control', 'dementia', 'nonidentifier']
+    category = ['control', 'dementia', 'nonidentifie']
 
     for c in category:
         audio_dir = os.path.join(audio_corpus_path, c, 'audios')

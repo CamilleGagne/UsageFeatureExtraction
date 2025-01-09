@@ -17,6 +17,7 @@ class Lexicon(TransformationInterface):
     def _remove_leading_zero(data) -> Session:
         """
         In the French transcripts, some words starts with the character '0'. We will remove it
+
         :param data: The document to modify
         :returns: The document without leading 0
         """

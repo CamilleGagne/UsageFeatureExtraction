@@ -26,7 +26,7 @@ def get_list_items(config, list_name):
 
         return data[list_name[:-5]]
     else:
-        logger.error(f"No file found for {file_path}")
+        logger.error(f"No file found for {file_path} (1f376892)")
         return []
 
 
@@ -39,6 +39,6 @@ def download_stanza_models():
         stanza.download(lang='fr')
         logger.info("Downloaded English and French models.")
     except Exception as e:
-        logger.error("Error downloading models: ", e)
+        logger.error("Error downloading models: ", e, "(8c2fce0a)")
         raise e
 
