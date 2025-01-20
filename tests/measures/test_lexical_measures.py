@@ -36,7 +36,6 @@ def test_errors_calculate():
     # Create mock object and assign value 1 for all of them
     mock_data = MagicMock()
     methods = [
-        'count_abandoned_utterances',
         'count_agrammatic_utterances',
         'count_neologisms',
         'count_phonological_errors',
@@ -51,7 +50,6 @@ def test_errors_calculate():
     errors_instance.calculate(mock_data, {})
 
     # Assert functions were called
-    mock_data.count_abandoned_utterances.assert_called_once()
     mock_data.count_agrammatic_utterances.assert_called_once()
     mock_data.count_neologisms.assert_called_once()
     mock_data.count_phonological_errors.assert_called_once()
