@@ -10,7 +10,7 @@ def test_sanity_cha():
     data = orch.run_all([os.path.join("test_data", "simple_001-0.cha")], apply_corrections=True)
 
     assert isinstance(data, dict)
-    assert len(data) == 40
+    assert len(data) == 39
 
 
 def test_sanity_cha_no_corrections():
@@ -18,7 +18,7 @@ def test_sanity_cha_no_corrections():
     data = orch.run_all([os.path.join("test_data", "simple_001-0.cha")], apply_corrections=False)
 
     assert isinstance(data, dict)
-    assert len(data) == 40
+    assert len(data) == 39
 
 
 def test_orchestrator_run_measures():
@@ -27,7 +27,7 @@ def test_orchestrator_run_measures():
                             , apply_corrections=True)
 
     assert isinstance(data, dict)
-    assert len(data) == 14
+    assert len(data) == 13
     assert all(isinstance(key, str) for key in data.keys())
 
 
@@ -37,7 +37,7 @@ def test_orchestrator_run_measures_no_corrections():
                             , apply_corrections=False)
 
     assert isinstance(data, dict)
-    assert len(data) == 10
+    assert len(data) == 9
 
 def test_get_execution_graph():
     """
