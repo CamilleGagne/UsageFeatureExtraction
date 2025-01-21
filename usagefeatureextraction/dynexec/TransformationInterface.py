@@ -18,7 +18,7 @@ class TransformationInterface(metaclass=abc.ABCMeta):
         new transformed text
         :param text: Input text
         :param config: Contextual config values
-        :param corrections: Boolean indicating if default corrections should be applied
+        :param corrections: Boolean indicating if corrections should be applied. Default value is True.
         :return: A new text object
         """
         raise NotImplementedError

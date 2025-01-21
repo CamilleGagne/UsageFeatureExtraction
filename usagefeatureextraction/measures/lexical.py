@@ -194,13 +194,11 @@ class Lexicon(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         measures = {
             "closed_class_words": data.count_closed_class_words(),
-            "mean_length_utterance": data.mean_length_of_utterance(),
             "nouns": data.count_nouns(),
             "open_class_words": data.count_open_class_words(),
             "pronouns": data.count_pronouns(),
             "terminator_count": data.count_utterance_terminators(),
             "word_count": data.count_words(),
-            "words_per_minute": data.words_per_minute()
         }
 
         return measures

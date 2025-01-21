@@ -6,13 +6,13 @@
   "transformations": [
     {
       "name": "normalize",
-      "description": "Put a capital letter at the start of a sentence",
+      "description": "Removes the '0' character found at the start of French transcriptions.",
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.normalize.Lexicon"
     },
     {
       "name": "postagging",
-      "description": "POS tagging using Stanza",
+      "description": "Extracts POS tagging using Stanza and returns a Stanza document.",
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.nlp.Postagging"
     }
@@ -20,55 +20,55 @@
   "measures": [
      {
       "name": "disfluencies",
-      "description": "Measures pertaining to repetitions made by the participant",
+      "description": "Number of repetitions and retracing made by the participant.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies"
     },
      {
       "name": "lexical_diversity",
-      "description": "Measures pertaining to repetitions made by the participant",
+      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
       "dependencies":[],
       "call": "usagefeatureextraction.measures.lexical.Diversity"
     },
     {
       "name": "errors",
-      "description": "Measures pertaining to errors made by the participant",
+      "description": "Measures pertaining to errors made by the participant.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Errors"
     },
     {
       "name": "expressions",
-      "description": "Measures pertaining to expressions",
+      "description": "Number of expressions found in the text according to expressions.json.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Expressions"
     },
      {
       "name": "fragments",
-      "description": "Measures pertaining incomplete words and sentences",
+      "description": "Measures of incomplete words, sentences and interjections according to interjections.json.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Fragments"
     },
      {
       "name": "lexicon",
-      "description": "Measures pertaining incomplete words and sentences",
+      "description": "Measures pertaining to the number of words and their types, such as close-class or pronouns.",
       "dependencies": ["normalize"],
       "call":  "usagefeatureextraction.measures.lexical.Lexicon"
     },
       {
       "name": "pauses",
-      "description": "Measures pertaining to pauses",
+      "description": "Measures of the different types of pauses.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Pauses"
     },
      {
       "name": "pos_distribution",
-      "description": "POS frequency and ratio",
+      "description": "Frequency and ratio of POS previously extracted.",
       "dependencies":["postagging"],
        "call":  "usagefeatureextraction.measures.morphosyntax.Distribution"
     },
     {
       "name": "speech",
-      "description": "Measures pertaining to the participant's speech",
+      "description": "Measures pertaining to the participant's speech, such as the duration and the number of false-starts.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Speech"
     }

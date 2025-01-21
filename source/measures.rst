@@ -66,10 +66,13 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
      - Le nombre de faux-départs fait par le participant.
    * - jargon
      - Le nombre de mots jargon dans la session
+   * - mean_length_utterance
+     - | Longueur moyenne des énoncés de la session en morphèmes
+       | Exclut les révisions, les remplissages (*filler words*) et les propos inintelligibles.
    * - overlaps
      - le nombre de mots qui se chevauchent dans la session.
-
-
+   * - words_per_minute
+     - Nombre de mots par minute.
 
 
 Lexical
@@ -183,9 +186,6 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
    * - closed_class_words
      - | Nombre de mots de la classe fermée. Ces derniers incluent:
        | les auxiliaires, les prépositions, les conjonctions, les déterminants et les pronoms.
-   * - mean_length_utterance
-     - | Longueur moyenne des énoncés de la session en morphèmes
-       | Exclut les révisions, les remplissages (*filler words*) et les propos inintelligibles.
    * - nouns
      - Le nombre de noms dans la session.
    * - open_class_words
@@ -195,8 +195,6 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
      - Nombre de pronoms dans la session.
    * - terminator_count
      - Nombre de marques de ponctuation marquant la fin d'un énoncé (+..., +..?, +!?)
-   * - words_per_minute
-     - Nombre de mots par minute.
 
 
 

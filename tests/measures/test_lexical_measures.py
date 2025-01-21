@@ -102,13 +102,11 @@ def test_lexicon_calculate():
     mock_data = MagicMock()
     methods = [
         'closed_class_words',
-        'mean_length_utterance',
         'nouns',
         'open_class_words',
         'pronouns',
         'terminator_count',
         'word_count',
-        'words_per_minute'
     ]
 
     for method in methods:
@@ -124,7 +122,6 @@ def test_lexicon_calculate():
     mock_data.count_pronouns.assert_called_once()
     mock_data.count_utterance_terminators.assert_called_once()
     mock_data.count_words.assert_called_once()
-    mock_data.words_per_minute.assert_called_once()
 
 
 # ============ TESTS DIVERSITY ============

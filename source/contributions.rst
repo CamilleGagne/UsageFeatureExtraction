@@ -4,9 +4,11 @@ Contributions
 Ajouter une mesure ou une transformation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 * Ajouter la fonction désirée dans le fichier correspondant à sa contribution.
+* Si la fonction transforme le texte, ajoutez-là dans le répertoire Transformations. Si la fonction retourne un dictionnaire de mesure, ajoutez-là dans le répertoire Mesures.
 * Ajouter la nouvelle fonctionnalité dans le fichier tests/dynexec/dependencies.json en réutilisant le format présent.
 * Ajouter un test unitaire pour la nouvelle fonctionnalité dans le fichier homonyme se trouvant dans le dossier **tests**.
 * Ajouter une définition de la votre contribution dans la documentation.
+    * Si la mesure provient d'un article, ajouter la référence dans la documentation.
 
 Ajouter une dépendance
 ~~~~~~~~~~~~~~~~~~~~~~~~~

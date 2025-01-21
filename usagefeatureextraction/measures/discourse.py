@@ -78,8 +78,10 @@ class Speech(MeasureInterface, ABC):
             "empty_speech": data.count_empty_speech(),
             "false_start": data.count_false_starts(),
             "jargon": data.count_jargon(),
+            "mean_length_utterance": data.mean_length_of_utterance(),
             "overlaps": data.count_overlaps(),
-            "unintelligible_sequence": data.count_unintelligible_sequences()
+            "unintelligible_sequence": data.count_unintelligible_sequences(),
+            "words_per_minute": data.words_per_minute()
         }
 
         return measures
