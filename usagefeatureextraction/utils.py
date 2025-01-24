@@ -1,10 +1,38 @@
 from os import path
 import json
+import re
 import stanza
 
 import log_config
 
 logger = log_config.setup_logger()
+
+
+def download_stanza_models():
+    """
+    Download Stanza models in English and French. Should only be run once when installing the library.
+    """
+    try:
+        stanza.download(lang='en')
+        stanza.download(lang='fr')
+        logger.info("Downloaded English and French models.")
+    except Exception as e:
+        logger.error("Error downloading models: ", e, "(8c2fce0a)")
+        raise e
+
+
+def extract_text_from_session_objects(session):
+    """
+    This function returns the text found in verbatim_token as a whole and removes the pauses marker.
+    This is needed to interact with Stanza, which expects strings and not session objects.
+   :param session: Session object from noisy-speech-eval
+   :return: Extracted text from the session object
+    """
+    # Get string of verbatim tokens and remove pauses
+    text = " ".join(ut.verbatim_string() for ut in session.utterances)
+    text = re.sub(r"\(\.+\)", "", text)
+
+    return text
 
 
 def get_list_items(config, list_name):
@@ -28,17 +56,3 @@ def get_list_items(config, list_name):
     else:
         logger.error(f"No file found for {file_path} (1f376892)")
         return []
-
-
-def download_stanza_models():
-    """
-    Download Stanza models in English and French. Should only be run once when installing the library.
-    """
-    try:
-        stanza.download(lang='en')
-        stanza.download(lang='fr')
-        logger.info("Downloaded English and French models.")
-    except Exception as e:
-        logger.error("Error downloading models: ", e, "(8c2fce0a)")
-        raise e
-
