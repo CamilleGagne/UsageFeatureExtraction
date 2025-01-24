@@ -1,8 +1,41 @@
 import noisy_speech_eval as nse
+from stanza import Pipeline
 from unittest.mock import patch, MagicMock
 
 import usagefeatureextraction.measures.discourse as discourse
 import tests.test_helpers as th
+
+# ============ TESTS REFLEXIVENESS ============
+nlp_coref = Pipeline("en", processors="tokenize,pos,coref", download_method=None)
+doc = nlp_coref("The woman, she is washing the dishes. They are getting cookies.")
+
+
+#TODO: test in french
+'''
+def test_coreferences_calculate():
+    coref = discourse.Reflexiveness().calculate(doc, {'lang': 'en'})
+
+    assert coref is not None
+    assert coref['nb_empty_coref'] == 1
+'''
+
+def test_extract_coref_chains():
+    coref_list = discourse.Reflexiveness()._extract_coref_chains(doc)
+
+    assert coref_list is not None
+    assert all(c['word_idx'] is not None for c in coref_list)
+    assert all(c['sentence_idx'] is not None for c in coref_list)
+
+
+def test_calculate_empty_coref():
+    coref_list = [{'index': 0, 'word_idx': 0, 'sentence_idx': 0}, {'index': 0, 'word_idx': 1, 'sentence_idx': 0},
+                  {'index': 0, 'word_idx': 3, 'sentence_idx': 0}, {'index': 1, 'word_idx': 6, 'sentence_idx': 0},
+                  {'index': 1, 'word_idx': 7, 'sentence_idx': 0}, {'index': 2, 'word_idx': 0, 'sentence_idx': 1},
+                  {'index': 3, 'word_idx': 3, 'sentence_idx': 1}]
+    nb_coref = discourse.Reflexiveness()._calculate_empty_coref(coref_list, doc)
+
+    assert nb_coref is not None
+    assert nb_coref == 1
 
 
 # ============ TESTS PAUSES ============

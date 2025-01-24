@@ -1,6 +1,7 @@
 import re
 import log_config
 
+import usagefeatureextraction.utils as utils
 from stanza import Pipeline, Document
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
 
@@ -13,9 +14,7 @@ class Postagging(TransformationInterface):
         try:
             lang = config["lang"] if config else 'en'
             nlp = Pipeline(lang=lang, processors='tokenize,pos', download_method=None)
-            # Get string of verbatim tokens and remove pauses
-            text = " ".join(ut.verbatim_string() for ut in data.utterances)
-            text = re.sub(r"\(\.+\)", "", text)
+            text = utils.extract_text_from_session_objects(data)
 
             doc = nlp(text)
             doc.lang = lang
@@ -63,3 +62,36 @@ class Postagging(TransformationInterface):
                         del sentence.words[idx]
 
         return document
+
+
+'''
+Not needed for now
+class Dependencies(TransformationInterface):
+
+    def execute(self, data, config: {}, correction=True) -> Document:
+        try:
+            lang = config["lang"] if config else 'en'
+            nlp = Pipeline(lang=lang, processors='tokenize,mwt,pos,lemma,depparse', download_method=None)
+            text = utils.extract_text_from_session_objects(data)
+
+            doc = nlp(text)
+            doc.lang = lang
+            return doc
+        except Exception as e:
+            logger.error('Error while doing dependency parsing', e, '(de68082a)')
+            raise Exception('Error while doing dependency parsing (de68082a)')
+'''
+
+class Coreferences(TransformationInterface):
+    def execute(self, data, config: {}, correction=True) -> Document:
+        try:
+            lang = config["lang"] if config else 'en'
+            nlp = Pipeline("en", processors="tokenize,pos,coref", download_method=None)
+            text = utils.extract_text_from_session_objects(data)
+
+            doc = nlp(text)
+            doc.lang = lang
+            return doc
+        except Exception as e:
+            logger.error('Error while doing dependency parsing', e, '(de68082a)')
+            raise Exception('Error while doing dependency parsing (de68082a)')

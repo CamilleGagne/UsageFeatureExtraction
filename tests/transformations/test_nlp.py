@@ -67,3 +67,25 @@ def test_adjust_pos_tags():
     assert adj_document.sentences[1].words[1].upos == 'AUX'
     assert len(adj_document.sentences[1].words) == 6
     assert "throat" not in adj_document.sentences[1].text
+
+
+'''
+Not needed for now
+def test_execute_dependencies_en():
+    data = th.make_session_object(["She is washing the dishes."], {'en'})
+    doc = nlp.Dependencies().execute(data, {'lang': 'en'})
+
+    th.pretty_print_dependencies(doc)
+
+    assert isinstance(doc, Document)
+    assert all(word.head is not None for sentence in doc.sentences for word in sentence.words)
+    assert all(word.deprel is not None for sentence in doc.sentences for word in sentence.words)
+'''
+
+
+def test_execute_coreference():
+    data = th.make_session_object(["The woman, she is washing the dishes. They are getting cookies."], {'en'})
+    doc = nlp.Coreferences().execute(data, {'lang': 'en'})
+
+    assert isinstance(doc, Document)
+    assert all(word.coref_chains is not None for sentence in doc.sentences for word in sentence.words)

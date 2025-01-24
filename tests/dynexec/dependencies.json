@@ -1,9 +1,15 @@
 {
   "pipelines": [
-     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity"],
+     ["cha","pauses", "lexicon", "errors","expressions","fragments", "pos_distribution", "disfluencies","normalize", "speech", "lexical_diversity"],
      ["text", "lexicon"]
   ],
   "transformations": [
+    {
+      "name": "coreference",
+      "description": "Coreference extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
+    },
     {
       "name": "normalize",
       "description": "Put a capital letter at the start of a sentence",
@@ -18,6 +24,12 @@
     }
   ],
   "measures": [
+     {
+      "name": "reflexiveness",
+      "description": "Measures missing referent and different types of coreferences",
+      "dependencies":["coreference"],
+      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
+    },
      {
       "name": "disfluencies",
       "description": "Measures pertaining to repetitions made by the participant",

@@ -7,7 +7,7 @@ nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 
 # ============ TESTS POSTAGGING ============
 def test_calculate_pos_distribution():
-    document = nlp_en("This is an very good example to use in testing.")
+    document = nlp_en("This is a very good example to use in testing.")
     measures = morphosyntax.Distribution._calculate_pos_distribution(document)
     expected_keys = ["PRON_ratio", "AUX_ratio", "DET_ratio", "ADV_ratio", "ADJ_ratio", "NOUN_ratio", "PART_ratio",
                      "VERB_ratio", "ADP_ratio", "PUNCT_ratio", "PRON_freq", "AUX_freq", "DET_freq", "ADV_freq",
