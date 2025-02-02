@@ -1,14 +1,18 @@
 import noisy_speech_eval as nse
-from unittest.mock import patch, MagicMock
+import os
 import pytest
+from unittest.mock import patch, MagicMock
 
 import usagefeatureextraction.measures.lexical as lexical
 import tests.test_helpers as utils
 
+current_dir = os.path.dirname(__file__)
+TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
+
 
 # ============ TESTS DISFLUENCIES ============
 def test_disfluencies_count_repetitions():
-    data = nse.Session.from_chat('test_data/simple_001-0.cha')
+    data = nse.Session.from_chat(TEST_DATA_PATH + 'simple_001-0.cha')
     nb_repetitions = lexical.Disfluencies._count_repetitions(data)
     assert nb_repetitions == 0
 
@@ -21,7 +25,7 @@ def test_disfluencies_calculate():
 
     # Mock class method
     with patch('usagefeatureextraction.measures.lexical.Disfluencies._count_repetitions',
-               return_value=(nb_repetitions_mock)) as mock_count_repetitions:
+               return_value=nb_repetitions_mock) as mock_count_repetitions:
         # Instantiate class
         disfluencies_instance = lexical.Disfluencies()
         disfluencies_instance.calculate(mock_data, {})

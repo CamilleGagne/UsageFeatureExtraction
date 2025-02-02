@@ -4,10 +4,13 @@ import pytest
 from usagefeatureextraction.srcreader.chareader import ChaReader
 from usagefeatureextraction.srcreader.textreader import TextReader
 
+current_dir = os.path.dirname(__file__)
+TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
+
 
 def test_chareader():
     reader = ChaReader()
-    content = reader.read(os.path.join("test_data", "simple_001-0.cha"), {})
+    content = reader.read(TEST_DATA_PATH + "simple_001-0.cha", {})
 
     assert content
     assert len(content.participants) == 1
@@ -17,7 +20,7 @@ def test_chareader():
 
 def test_chareader_no_file():
     reader = ChaReader()
-    path = os.path.join("test_data", "simple_999-9.cha")
+    path = TEST_DATA_PATH + "simple_999-9.cha"
     with pytest.raises(FileNotFoundError) as excinfo:
         content = reader.read(path, {})
 
@@ -26,14 +29,14 @@ def test_chareader_no_file():
 
 def test_textreader():
     reader = TextReader()
-    content = reader.read(os.path.join("test_data", "simple_text.txt"), {"lang": "en"})
+    content = reader.read(TEST_DATA_PATH + "simple_text.txt", {"lang": "en"})
 
     assert content
 
 
 def test_textreader_no_file():
     reader = TextReader()
-    path = os.path.join("test_data", "simple_nofile.txt")
+    path = TEST_DATA_PATH + "simple_nofile.txt"
     with pytest.raises(FileNotFoundError) as excinfo:
         content = reader.read(path, {"lang": "en"})
 

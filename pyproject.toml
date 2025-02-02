@@ -15,7 +15,6 @@ pylangacq = "~0.19.1"
 scipy = "~1.14.1"
 stanza = "~1.9.2"
 torch = "~2.2.2"
-toposort = "~1.10"
 noisy-speech-eval = {version = "~0.2.0", source = "noisyeval"}
 
 [tool.poetry.group.phonetic.dependencies]

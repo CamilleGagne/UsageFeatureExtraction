@@ -13,7 +13,6 @@ def test_calculate_pos_distribution():
                      "VERB_ratio", "ADP_ratio", "PUNCT_ratio", "PRON_freq", "AUX_freq", "DET_freq", "ADV_freq",
                      "ADJ_freq", "NOUN_freq", "PART_freq", "VERB_freq", "ADP_freq", "PUNCT_freq"]
 
-
     assert all(value == 1 for key, value in measures.items() if key != "NOUN_freq" and "_ratio" not in key)
     assert measures["NOUN_freq"] == 2
     assert all(value == 0.091 for key, value in measures.items() if key != "NOUN_ratio" and "_freq" not in key)

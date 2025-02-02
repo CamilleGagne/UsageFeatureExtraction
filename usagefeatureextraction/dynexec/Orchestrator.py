@@ -1,9 +1,10 @@
+from concurrent.futures import ThreadPoolExecutor
 from enum import Enum
-import json
 from os import path
 from pathlib import Path
 from pydoc import locate
-import toposort
+import copy
+import json
 
 import log_config
 
@@ -81,26 +82,49 @@ class Orchestrator:
         """
         return True
 
-    def _get_execution_graph(self, tasks) -> list:
+    def _extract_dependencies(self, unit) -> []:
         """
-        Calculates the execution graph of all tasks to make sure dependencies are ran in order
+        Extract nested dependencies of a unit using recursion.
 
-        :param tasks: List of tasks to run
-        :return: List of tasks in order of execution
+        :param unit: Unit which has dependencies.
+        :return: List of all units that include all the nested dependencies.
         """
-        graph_dependencies = {}
-        for p in tasks:
-            for punit in p:
-                u = self._get_unit(punit)
-                graph_dependencies[u.name] = u.dependencies
+        dependencies = [unit]
 
-        return list(toposort.toposort_flatten(graph_dependencies))
+        def extract(unit):
+            for d in unit.dependencies:
+                item = self._get_unit(d)
+                dependencies.append(item)
+                if item.dependencies:
+                    extract(item)
+
+        extract(unit)
+        # Return reversed list so units are in execution order
+        return dependencies[::-1]
+
+    def _extract_tasks(self, pipeline) -> list:
+        """
+        Creates a list of tasks to execute to complete the pipeline. Each task contains the Unit(s) to run and their
+        dependencies in execution order. They are independent of each other.
+
+        :param pipeline: List of tasks to run
+        :return: List of tasks containing a list of Units.
+        """
+        tasks = []
+        for punit in pipeline:
+            u = self._get_unit(punit)
+            if u.dependencies:
+                tasks.append(self._extract_dependencies(u))
+            else:
+                tasks.append([u])
+
+        return tasks
 
     def _find_pipelines(self, file_path: str) -> []:
         """
         Find all the pipeline for which there is one reader that supports the required file extension.
 
-        :param file_path: File to process, on ly the extension is used
+        :param file_path: File to process, only the extension is used
         :return: Selected pipelines
         """
         if not path.isfile(file_path):
@@ -112,27 +136,37 @@ class Orchestrator:
         return [p for p in self.pipelines for u in p if
                 u in self.sources and ext in self.sources[u].extension.split("|")]
 
-    def _find_reader(self, file_path: str) -> Unit:
+    def _find_reader(self, file_info: str | list) -> Unit:
         """
-        Find the appropriate reader for the file type
+        Find the appropriate reader either from a file type or from a pipeline.
 
-        :param file_path: File path to read
+        :param file_info: File path to read or pipeline
         :return: Reader Unit
         """
-        if not path.isfile(file_path):
-            logger.error(f"Input file {file_path} is not a file type (e424286e)")
-            raise FileNotFoundError(f"Input file {file_path} is not a file type (e424286e)")
+        reader = ""
+        # Find reader in a pipeline
+        if isinstance(file_info, list):
+            if "cha" in file_info:
+                reader = self._get_unit("cha")
+            elif "txt" in file_info:
+                reader = self._get_unit("text")
+        elif path.isfile(file_info):
+            ext = Path(file_info).suffix
 
-        ext = Path(file_path).suffix
+            for source in self.sources.values():
+                if ext in source.extension.split("|"):
+                    reader = self._get_unit(source.name)
+        else:
+            # Find reader using file type
+            logger.error(f"Input file {file_info} is not a file type or a pipeline (e424286e)")
+            raise FileNotFoundError(f"Input file {file_info} is not a file type (e424286e)")
 
-        for source in self.sources.values():
-            if ext in source.extension.split("|"):
-                return self._get_unit(source.name)
+        return reader
 
     def _get_unit(self, unit_name: str) -> Unit:
         """
         Find the target unit and instantiate it, if needed
-        :param unit_name: Name of unit
+        :param unit_name: Name of unit.
         :return: Unit instance
         """
         unit = (self.sources | self.transformations | self.measures)[unit_name]
@@ -149,60 +183,99 @@ class Orchestrator:
         elif u.utype == UnitType.MEASURE:
             return getattr(u.exec, "calculate")(None, data_in, self.config)
 
+    def _execute_tasks(self, task, session, apply_corrections) -> {}:
+        """
+        Loops through all the units in the task to perform the transformations needed (if applicable) and take a measurement.
+
+        :param task: List of units to run in order to execute the task.
+        :param session: Session object containing the data.
+        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
+        :return: Measures obtained through the task.
+        """
+        stat = {}
+        for unit in task:
+            if not isinstance(unit, Unit):
+                logger.error(f"Unit {unit} is not a unit (6070e2eb)")
+                return {}
+
+            data = getattr(session, 'transformed', session)
+
+            if unit.utype == UnitType.MEASURE:
+                stat.update(self._run_unit(unit, data))
+                logger.debug(f'Measured {unit.name}')
+            elif unit.utype == UnitType.TRANSFORM:
+                transformed_session = copy.deepcopy(data)
+                session.transformed = self._run_unit(unit, transformed_session, apply_corrections)
+                logger.debug(f'Applied transformation {unit.name}')
+
+        return stat
+
+    def _execute_pipeline(self, tasks_list, session, apply_corrections) -> {}:
+        """
+        Starts a thread that calls 'execute_tasks' for every task in the list. This ensures that the tasks are ran
+        efficiently and independently of each other.
+
+        :param tasks_list: List of tasks to execute.
+        :param session: Session object containing the data to process.
+        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
+        :return: Measures obtained from the tasks.
+        """
+        stat = {}
+        with ThreadPoolExecutor() as executor:
+            futures = {executor.submit(self._execute_tasks, task, session, apply_corrections) for task in tasks_list}
+
+            for future in futures:
+                try:
+                    stat.update((future.result()))
+                except Exception as e:
+                    logger.error(f"Error measuring {future}", e, "(9e7a1763)")
+                    raise Exception(f"Error measuring {future}", e, "(9e7a1763)")
+
+        return stat
+
     def run_all(self, in_files: [], apply_corrections) -> {}:
         """
-        For a given list of text input, get the execution graph and
-        run every available measures and transformation in the right dependency order.
+        Executes every pipeline defined on every file.
 
-        :param in_files: Array of source texts to analyze
+        :param in_files: Array of source files to analyze
         :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
-        :return: All possible measures in a multi index dataframe i.e: All 'discourse' measure are grouped in a 'discourse' column
+        :return: Dictionary of all measures calculated for each file.
         """
-        stats = {}
+        measures = {}
         # For the provided input type (file extension for now), get all the runnable pipelines
         runable_pl = self._find_pipelines(in_files[0])
 
         for pipeline in runable_pl:
-            execution_graph = self._get_execution_graph(runable_pl)
+            tasks_list = self._extract_tasks(pipeline)
+            reader = self._find_reader(pipeline)
             for file in in_files:
-                data = None
-                for e in execution_graph:
-                    u = self._get_unit(e)
-                    if u.utype == UnitType.READER:
-                        data = self._run_unit(u, file)
-                        logger.debug(f'Used reader {u.name} on {file}')
-                    elif u.utype == UnitType.MEASURE:
-                        stats.update(self._run_unit(u, data))
-                        logger.debug(f'Measured {u.name}')
-                    else:
-                        data = self._run_unit(u, data, apply_corrections)
-                        logger.debug(f'Applied transformation {u.name}')
+                session = self._run_unit(reader, file)
+                stat = self._execute_pipeline(tasks_list, session, apply_corrections)
 
-        return stats
+                filename = Path(file).stem
+                measures.update({filename: stat})
+
+        return measures
 
     def run_measure(self, in_files: [], measures: [], apply_corrections=True) -> {}:
         """
         Get the result of a given list of measures applied to a list of inputs.
 
-        :param in_files: Array of source texts to analyze
-        :param measures: list of measure to calculate
+        :param in_files: Array of files to analyze.
+        :param measures: List of measure to calculate.
         :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
-        :return: All measures results in a dataframe
+        :return: Dictionary containing measures fo reach file.
         """
-        stats = {}
-        execution_graph = self._get_execution_graph([measures])
+        m = {}
+        tasks_list = self._extract_tasks(measures)
 
         for file in in_files:
             reader = self._find_reader(file)
-            data = self._run_unit(reader, file)
+            session = self._run_unit(reader, file)
 
-            for e in execution_graph:
-                u = self._get_unit(e)
-                if u.utype == UnitType.MEASURE:
-                    stats.update(self._run_unit(u, data))
-                elif u.utype == UnitType.TRANSFORM:
-                    data = self._run_unit(u, data, apply_corrections)
-                else:
-                    logger.warning(f"Unit {u.name} is not of type 'measure' or 'transform'. (fe0efed9)")
+            stat = self._execute_pipeline(tasks_list, session, apply_corrections)
 
-        return stats
+            filename = Path(file).stem
+            m.update({filename: stat})
+
+        return m
