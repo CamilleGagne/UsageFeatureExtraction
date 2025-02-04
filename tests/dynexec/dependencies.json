@@ -1,60 +1,87 @@
 {
   "pipelines": [
-     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech"],
-    ["text", "lexicon"]
+     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity"],
+     ["text", "lexicon"]
   ],
   "transformations": [
     {
       "name": "normalize",
-      "description": "Put a capital letter at the start of a sentence",
-      "call": "usagefeatureextraction.transformations.normalize.Lexicon"
+      "description": "Removes the '0' character found at the start of French transcriptions.",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.normalize.Lexicon",
+      "parameters": []
     },
     {
-      "name": "pos_tagging",
-      "description": "POS tagging using Stanza",
-      "call": "usagefeatureextraction.transformations.nlp.Postagging"
+      "name": "postagging",
+      "description": "Extracts POS tagging using Stanza and returns a Stanza document.",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.Postagging",
+      "parameters": ["postagging_corrections:bool"]
     }
   ],
   "measures": [
      {
       "name": "disfluencies",
-      "description": "Measures pertaining to repetitions made by the participant",
-      "call":  "usagefeatureextraction.measures.lexical.Disfluencies"
+      "description": "Number of repetitions and retracing made by the participant.",
+      "dependencies":[],
+      "call":  "usagefeatureextraction.measures.lexical.Disfluencies",
+      "parameters": []
+    },
+     {
+      "name": "lexical_diversity",
+      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
+      "dependencies":[],
+      "call": "usagefeatureextraction.measures.lexical.Diversity",
+      "parameters": []
     },
     {
       "name": "errors",
-      "description": "Measures pertaining to errors made by the participant",
-      "call":  "usagefeatureextraction.measures.lexical.Errors"
+      "description": "Measures pertaining to errors made by the participant.",
+      "dependencies":[],
+      "call":  "usagefeatureextraction.measures.lexical.Errors",
+      "parameters": []
     },
     {
       "name": "expressions",
-      "description": "Measures pertaining to expressions",
-      "call":  "usagefeatureextraction.measures.discourse.Expressions"
+      "description": "Number of expressions found in the text according to expressions.json.",
+      "dependencies":[],
+      "call":  "usagefeatureextraction.measures.discourse.Expressions",
+      "parameters": []
     },
      {
       "name": "fragments",
-      "description": "Measures pertaining incomplete words and sentences",
-      "call":  "usagefeatureextraction.measures.lexical.Fragments"
+      "description": "Measures of incomplete words, sentences and interjections according to interjections.json.",
+      "dependencies":[],
+      "call":  "usagefeatureextraction.measures.lexical.Fragments",
+      "parameters": []
     },
      {
       "name": "lexicon",
-      "description": "Measures pertaining incomplete words and sentences",
-      "call":  "usagefeatureextraction.measures.lexical.Lexicon"
+      "description": "Measures pertaining to the number of words and their types, such as close-class or pronouns.",
+      "dependencies": ["normalize"],
+      "call":  "usagefeatureextraction.measures.lexical.Lexicon",
+      "parameters": []
     },
       {
       "name": "pauses",
-      "description": "Measures pertaining to pauses",
-      "call":  "usagefeatureextraction.measures.discourse.Pauses"
+      "description": "Measures of the different types of pauses.",
+      "dependencies":[],
+      "call":  "usagefeatureextraction.measures.discourse.Pauses",
+      "parameters": []
     },
      {
-      "name": "postagging",
-      "description": "POS frequency and ratio",
-      "call":  "usagefeatureextraction.measures.morphosyntax.Postagging"
+      "name": "pos_distribution",
+      "description": "Frequency and ratio of POS previously extracted.",
+      "dependencies":["postagging::postagging_corrections:True"],
+      "call":  "usagefeatureextraction.measures.morphosyntax.Distribution",
+      "parameters": []
     },
     {
       "name": "speech",
-      "description": "Measures pertaining to the participant's speech",
-      "call":  "usagefeatureextraction.measures.discourse.Speech"
+      "description": "Measures pertaining to the participant's speech, such as the duration and the number of false-starts.",
+      "dependencies":[],
+      "call":  "usagefeatureextraction.measures.discourse.Speech",
+      "parameters": []
     }
   ],
   "sources": [
@@ -62,13 +89,15 @@
       "name": "cha",
       "description": "CHAT formatted transcription file",
       "extension": ".cha|.chat",
-      "call": "usagefeatureextraction.srcreader.chareader.ChaReader"
+      "call": "usagefeatureextraction.srcreader.chareader.ChaReader",
+      "parameters": []
     },
     {
       "name": "text",
       "description": "Text formatted transcription file",
       "extension": ".txt",
-      "call": "usagefeatureextraction.srcreader.textreader.TextReader"
+      "call": "usagefeatureextraction.srcreader.textreader.TextReader",
+      "parameters": []
     }
   ]
 }

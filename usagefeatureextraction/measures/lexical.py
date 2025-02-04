@@ -1,20 +1,27 @@
 from abc import ABC
-
+from collections import Counter
+import math
 import noisy_speech_eval as nse
+
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils
+import log_config
+
+logger = log_config.setup_logger()
 
 
 class Disfluencies(MeasureInterface, ABC):
 
     def calculate(self, data, config: {}) -> {}:
-        nb_repetitions = Disfluencies._count_repetitions(data)
-        nb_retracing = data.count_retraced_sequences()
+        measures = {
+            'nb_repetitions': Disfluencies._count_repetitions(data),
+            'nb_retracing': data.count_retraced_sequences()
+        }
 
-        return {'nb_repetitions': nb_repetitions, 'nb_retracing': nb_retracing}
+        return measures
 
     @staticmethod
-    def _count_repetitions(data):
+    def _count_repetitions(data) -> int:
         nb_repetitions = 0
         for ut in data.utterances:
             for marker in ut.markers:
@@ -23,36 +30,142 @@ class Disfluencies(MeasureInterface, ABC):
 
         return nb_repetitions
 
+
+class Diversity(MeasureInterface, ABC):
+    def __init__(self, data):
+        self.words = [word.text for utt in data.utterances for word in utt.verbatim_tokens if
+                      word.token_type == nse.TokenType.WORD]
+        self.word_frequencies = Counter(self.words)
+        self.word_count = data.count_words()
+        self.vocabulary_size = len(self.word_frequencies)
+
+        if self.word_count <= 0 or self.vocabulary_size <= 0:
+            logger.error("Could not retrieve word count or vocabulary size (cdf29cc8)")
+            raise Exception("Word_count and vocabulary_size must be greater than 0 (cdf29cc8)")
+
+    def calculate(self, data, config: {}) -> {}:
+        diversity = Diversity(data)
+        hapax_legomena, hapax_dislegomena = diversity._calculate_hapax()
+
+        measures = {
+            "brunet_index": diversity._calculate_brunet_index(),
+            "entropy": diversity._calculate_entropy(),
+            "hapax_legomena": hapax_legomena,
+            "hapax_dislegomena": hapax_dislegomena,
+            "honore_r": diversity._calculate_honore_r(hapax_legomena),
+            "sichel_s": diversity._calculate_sichel_s(hapax_legomena),
+            "ttr": diversity._calculate_ttr(hapax_legomena),
+            "yule_k": diversity._calculate_yule_k()
+        }
+
+        return measures
+
+    def _calculate_hapax(self) -> {}:
+        """
+        hapax_legomena: Words that appear only once.
+        hapax_dislegomena: Words that appear twice.
+        """
+        hapax_legomena = 0
+        hapax_dislegomena = 0
+        for (lemma, count) in self.word_frequencies.items():
+            if count == 1:
+                hapax_legomena += 1
+            if count == 2:
+                hapax_dislegomena += 1
+
+        return hapax_legomena, hapax_dislegomena
+
+    def _calculate_brunet_index(self):
+        """
+        Measure of lexical richness that uses the number of words and the size of the vocabulary
+
+        :return: Brunet's Index
+        """
+        return round(self.word_count ** self.vocabulary_size ** (-0.172), 3)
+
+    def _calculate_honore_r(self, hapax_legomena):
+        """
+        Measure of lexical richness/lexical diversity that uses the total number of unique words,
+        the size of the vocabulary and the number of words that occur only once in the text.
+
+        :param hapax_legomena: Words that appear only once.
+        :return: Honore R
+        """
+
+        numerator = math.log(self.word_count)
+        denominator = 1 - (hapax_legomena / self.vocabulary_size)
+
+        if denominator > 0:
+            return round(100 * (numerator / denominator), 3)
+
+    def _calculate_ttr(self, hapax_legomena):
+        """
+        Type Token Ratio is a measure of lexical diversity that uses the total number of unique words
+        and the total number of words in the text.
+        :param hapax_legomena: Words that appear only once.
+        :return: TTR
+        """
+        return round(hapax_legomena / self.vocabulary_size, 3)
+
+    def _calculate_yule_k(self):
+        """
+        Measure of vocabulary richness that uses the frequency of words in the text.
+        :returns: Yule's measure
+        """
+        values = self.word_frequencies.values()
+        n = sum(values)
+        n2 = sum([i ** 2 for i in values])
+
+        if n > 0:
+            return round(10000 * ((n2 - n) / (n ** 2)) - (1 / n), 3)
+
+    def _calculate_sichel_s(self, hapax_dislegomena):
+        """
+        Measure of lexical richness that uses the number of words that appear twice.
+
+        :param hapax_dislegomena: Number of words that appear twice
+        :return: Sichel's S
+        """
+        return round(hapax_dislegomena / self.vocabulary_size, 3)
+
+    def _calculate_entropy(self):
+        """
+        Measure of randomness in a text that uses the frequency distribution of words.
+
+        :return: Shannon's entropy
+        """
+        return round(-sum(
+            count / self.vocabulary_size * math.log(count / self.vocabulary_size, 2) for count in
+            self.word_frequencies.values()), 3)
+
+
 class Errors(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        abandoned_utterances = data.count_abandoned_utterances()
-        agrammatic_utterances = data.count_agrammatic_utterances()
-        disfluency_errors = data.count_dysfluency_errors()
-        generic_errors = data.count_generic_errors()
-        neologism = data.count_neologisms()
-        phonological_errors = data.count_phonological_errors()
-        semantic_errors = data.count_semantic_errors()
-        morphological_errors = data.count_morphological_errors()
+        measures = {
+            "agrammatic_utterances": data.count_agrammatic_utterances(),
+            "disfluency_errors": data.count_dysfluency_errors(),
+            "generic_errors": data.count_generic_errors(),
+            "neologism": data.count_neologisms(),
+            "phonological_errors": data.count_phonological_errors(),
+            "semantic_errors": data.count_semantic_errors(),
+            "morphological_errors": data.count_morphological_errors(),
+        }
 
-
-        return {'abandoned_utterances': abandoned_utterances, 'agrammatic_utterances': agrammatic_utterances,
-                'disfluency_errors':disfluency_errors, 'generic_errors': generic_errors,"neologism":neologism,
-                'phonological_errors':phonological_errors, 'semantic_errors':semantic_errors,
-                'morphological_errors':morphological_errors}
+        return measures
 
 
 class Fragments(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        nb_incomplete_words = Fragments._count_incomplete_words(data)
-        nb_incomplete_sentences = data.count_abandoned_utterances()
-        nb_interjections = Fragments._count_interjections(data, config)
+        measures = {
+            "nb_incomplete_words": Fragments._count_incomplete_words(data),
+            "nb_incomplete_sentences": data.count_abandoned_utterances(),
+            "nb_interjections": Fragments._count_interjections(data, config)
+        }
 
-        return {'number_incomplete_words': nb_incomplete_words, 'number_incomplete_sentences': nb_incomplete_sentences,
-                'number_interjections': nb_interjections}
+        return measures
 
-    #TODO: & tout seul n'est pas pris en charge et devrait l'etre
     @staticmethod
-    def _count_incomplete_words(data):
+    def _count_incomplete_words(data) -> int:
         nb_incomplete_words = 0
         for ut in data.utterances:
             for t in ut.tokens:
@@ -61,11 +174,10 @@ class Fragments(MeasureInterface, ABC):
 
         return nb_incomplete_words
 
-    # TODO: implementer Communicators dans NSE (interjection est maintenant communicator)
     @staticmethod
-    def _count_interjections(data, config):
+    def _count_interjections(data, config) -> int:
         nb_interjections = 0
-        interjections_list = utils.get_list_items(config, 'interjections.cfg')
+        interjections_list = utils.get_list_items(config, 'interjections.json')
 
         for ut in data.utterances:
             for t in ut.tokens:
@@ -77,80 +189,16 @@ class Fragments(MeasureInterface, ABC):
 
         return nb_interjections
 
+
 class Lexicon(MeasureInterface, ABC):
-    #TODO: Ajouter une mesure du ratio
     def calculate(self, data, config: {}) -> {}:
-        #count synonyms
-        closed_class_words = data.count_closed_class_words()  #NSE's pos tag
-        #MLU : in the session in morphemes. (Tokens that have a part of speech tag)
-        #Revisions, fillers, and unintelligible utterances excluded.
-        mean_length_utterance = data.mean_length_of_utterance()
-        nouns = data.count_nouns()
-        open_class_words = data.count_open_class_words() #NSE's pos tag
-        pronouns = data.count_pronouns()
-        #count of utterance terminators in the session. Ex : +..., +..?, +!? etc.
-        terminator_count = data.count_utterance_terminators()
-        word_count = data.count_words() #word tokens only
-        words_per_minute = data.words_per_minute()
+        measures = {
+            "closed_class_words": data.count_closed_class_words(),
+            "nouns": data.count_nouns(),
+            "open_class_words": data.count_open_class_words(),
+            "pronouns": data.count_pronouns(),
+            "terminator_count": data.count_utterance_terminators(),
+            "word_count": data.count_words(),
+        }
 
-        return {'closed_class_words': closed_class_words,'mean_length_utterance': mean_length_utterance, 'nouns': nouns,
-                'open_class_words': open_class_words,'pronouns': pronouns,  'terminator_count': terminator_count,
-                'word_count': word_count, 'words_per_minute': words_per_minute}
-
-
-'''
-#TODO: Integrees dans #24
-    @staticmethod
-    def _calculate_hapax(self):
-        hapax_legomena = 0
-        hapax_dislegomena = 0
-        lemmas_counts = Counter(lemmas)
-        for (lemma, count) in lemmas_counts.items():
-            ## HAPAX LEGOMENA : Number of lemmas mentioned only once
-            if count == 1:
-                hapax_legomena += 1
-                ## HAPAX DISLEGOMENA : Number of lemmas mentioned exactly twice
-            if count == 2:
-                hapax_dislegomena += 1
-
-    @staticmethod
-    def _calculate_brunet_index(word_count):
-        from collections import Counter
-        lemmas_counts = Counter(lemmas)
-        vocab_size = len(lemmas_counts)
-
-        brunet_index = 0
-        if word_count > 0 and vocab_size > 0:
-            brunet_index = word_count ** vocab_size ** (-0.172)
-
-    @staticmethod
-    def _calculate_honore_r(word_count):
-        honore_r_statistics = 0
-        if word_count > 0 and vocab_size > 0 and (1 - (hapax_legomena / vocab_size) > 0):
-            honore_r_statistics = (100 * math.log(word_count)) / (1 - (hapax_legomena / vocab_size))
-
-
-    @staticmethod
-    def _calculate_ttr():
-        if vocab_size > 0:
-            ttr = hapax_legomena / vocab_size
-
-    @staticmethod
-    def _calculate_yule():
-        words_count = Counter(words)
-        n = sum(words_count.values())
-        n2 = sum([i ** 2 for i in words_count.values()])
-        if n > 0:
-            yule_k = 10000 * ((n2 - n) / (n ** 2)) - (1 / n)
-
-    @staticmethod
-    def _calculate_sichel_s():
-        if vocab_size > 0:
-            sichel_s = hapax_dislegomena / vocab_size
-
-    @staticmethod
-    def _calculate_entropy(words):
-        words_count = Counter(words)
-        if words> 0:
-            entropy = -sum(count / words * math.log(count / words, 2) for count in 
-'''
+        return measures

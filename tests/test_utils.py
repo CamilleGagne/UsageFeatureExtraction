@@ -1,7 +1,28 @@
-import usagefeatureextraction.srcreader.textreader as tr
-import noisy_speech_eval as nse
+import os
+from unittest.mock import patch
 
-#Transforms strings in session object for testing
-def make_session_object(text, language):
-    utterances, session_metadata = tr.create_session_object(text, None)
-    return nse.Session("test_file", utterances, session_metadata, language)
+from usagefeatureextraction import utils
+
+
+def test_get_list_items():
+    test_base_path = os.path.abspath("language_configurations")
+
+    with patch("os.path.abspath", return_value=test_base_path):
+        lang_config = {"lang": "en"}
+        list_name = "interjections.json"
+        list_items = utils.get_list_items(lang_config, list_name)
+
+        assert list_items == ['um', 'uhhuh', 'uhm', 'uh', 'mhm', 'oh']
+
+
+def test_get_list_items_no_file_exists():
+    test_base_path = os.path.abspath("language_configurations")
+
+    with patch("os.path.abspath", return_value=test_base_path):
+        lang_config = {"lang": "en"}
+        list_name = "inexistante.cfg"
+
+        list_items = utils.get_list_items(lang_config, list_name)
+
+        assert list_items == []
+

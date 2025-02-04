@@ -1,6 +1,7 @@
 import re
-from stanza import Pipeline, Document
 import log_config
+
+from stanza import Pipeline, Document
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
 
 logger = log_config.setup_logger()
@@ -18,14 +19,17 @@ class Postagging(TransformationInterface):
 
             doc = nlp(text)
             doc.lang = lang
-            return self._adjust_pos_tags(doc, config)
+            if config.get("postagging_corrections"):
+                return Postagging._adjust_pos_tags(doc, config)
+            return doc
         except Exception as e:
-            logger.error("Error while doing POS tagging: ", e)
+            logger.error('Error while doing POS tagging: ', e, '(898a40e0)')
+            raise Exception('Error while doing POS tagging (898a40e0)')
 
     @staticmethod
     def _adjust_pos_tags(document, config) -> Document:
         if config and config['lang'] == 'en':
-            adjustment_count = 0  #Not used anymore, but may be useful?
+            adjustment_count = 0  # Not used anymore, but may be useful?
 
             for sentence in document.sentences:
                 for idx, word in enumerate(sentence.words):
@@ -51,12 +55,10 @@ class Postagging(TransformationInterface):
                             sentence.words[idx - 1].feats = 'Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin'
                             adjustment_count += 2
 
-                    # TODO: Make sure we are using DementiaBank
-                    # Should this be fragment?
                     # We don't incorporate the word "throat", because in DementiaBank
                     # it is a mark of participants clearing their throats
                     if word.text == 'throat':
-                        #remove word throat from sentence
+                        # remove word throat from sentence
                         sentence.text = sentence.text.replace("throat", '')
                         del sentence.words[idx]
 

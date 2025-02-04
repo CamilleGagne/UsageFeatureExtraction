@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+"""
+CE FICHIER DEVRAIT ETRE IMPLEMENTE EN TANT QUE TACHE DANS LE PIPELINE. VOIR TICKER #31.
+"""
 
 """
 The :mod:`src.multilingual-phonetic-measures` implements a multilingual tool that calculates phonetic metrics from audio signals.
@@ -9,10 +12,10 @@ It is mainly used to add more information when comes to modeling and analyzing p
 Tool parameters
 ----------
 audio_corpus_path: path to the folder containing audio files (.mp3 or .wav)
-features_output_path (optionnal): file path for the extracted measures in a .csv file (e.g.: out/pos-distribution-measures.csv
+features_output_path (optionnal): file path for the extracted measures in a .csv file (e.g.: test_out_data/pos-distribution-measures.csv
 verbose (optionnal): for debugging purpose
 
-This module is part of the work on a multilingual approach for extracting measures out of transcriptions and audios 
+This module is part of the work on a multilingual approach for extracting measures test_out_data of transcriptions and audios
 for evaluating and monitor patient's linguistic/phonetic functions.
 """
 
@@ -39,7 +42,7 @@ import log_config
 logger = log_config.setup_logger()
 # Constants
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
-PHONETIC_FEATURES_EXPORT_PATH = DIRECTORY + '/out/ExtractedFeatures/phonetic_features.csv'
+PHONETIC_FEATURES_EXPORT_PATH = DIRECTORY + '/test_out_data/ExtractedFeatures/phonetic_features.csv'
 PHONETIC_FEATURES = ["idParticipant", "interviewNumber",
                "mean_1", "mean_2", "mean_3", "mean_4", "mean_5", "mean_6", "mean_7", "mean_8",
                "mean_9", "mean_10", "mean_11", "mean_12", "mean_13",
@@ -88,7 +91,7 @@ def process_corpus(audio_corpus_path):
 
     phonetics_matrix = []
     # TODO: Eventuellement ajouter une fonctionalite pour seulement extraire texte dans non identifier
-    category = ['control', 'dementia', 'nonidentifier']
+    category = ['control', 'dementia', 'nonidentifie']
 
     for c in category:
         audio_dir = os.path.join(audio_corpus_path, c, 'audios')

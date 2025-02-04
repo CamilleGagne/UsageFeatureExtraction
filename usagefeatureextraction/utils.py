@@ -1,33 +1,44 @@
-import os, stanza
+from os import path
+import json
+import stanza
+
 import log_config
 
 logger = log_config.setup_logger()
 
-#Retourne une liste des expressions, interjections ou synonymes
+
 def get_list_items(config, list_name):
-    base_path = os.path.abspath("../language_configurations")
+    """
+    For a given list of either expressions, interjection or synonyms,
+    return all items.
+
+   :param config: Language of the file
+   :param list_name: Name of the list to retrieve. List is either expression, interjection or synonyms and is in language_configurations
+   :return: All items in the list
+   """
+    base_path = path.abspath("../language_configurations")
     language = config["lang"] if config and config["lang"] is not None else "en"
-    file_path = os.path.join(base_path, language, list_name)
+    file_path = path.join(base_path, language, list_name)
 
-    item_list = []
+    if path.exists(file_path):
+        file = open(file_path)
+        data = json.load(file)
 
-    if os.path.exists(file_path):
-        f = open(file_path, "r")
-
-        for item in list(f):
-            item = item.rstrip("\n\r")
-            item_list.append(item)
-
-        f.close()
-        return item_list
+        return data[list_name[:-5]]
     else:
-        logger.error(f"No file found for {file_path}")
+        logger.error(f"No file found for {file_path} (1f376892)")
         return []
 
+
 def download_stanza_models():
+    """
+    Download Stanza models in English and French. Should only be run once when installing the library.
+    """
     try:
         stanza.download(lang='en')
         stanza.download(lang='fr')
-        print("Downloaded English and French models.")
+        logger.info("Downloaded English and French models.")
     except Exception as e:
-        logger.error("Error downloading models: ", e)
+        logger.error("Error downloading models: ", e, "(8c2fce0a)")
+        raise e
+

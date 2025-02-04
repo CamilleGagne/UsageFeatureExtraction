@@ -1,24 +1,28 @@
-import os, re
-
 import noisy_speech_eval as nse
+import os
+import re
+
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
+import log_config
+
+logger = log_config.setup_logger()
 
 
 class TextReader(SourceReaderInterface):
 
-    def read(self, path: str, config: {}):
+    def read(self, path: str, config: {}) -> nse.Session:
         if not os.path.exists(path):
-            raise FileNotFoundError()
+            logger.error(f"Could not find file {path} (3abe0708)")
+            raise FileNotFoundError(f"Could not find file {path} (3abe0708)")
 
         with open(path, "r", encoding="UTF-8") as f:
             text_utterances = f.readlines()
         f.close()
 
         language = {config['lang']} if config['lang'] else {'en'}
-        #TODO: definir "text_file"
-        utterances, session_metadata = create_session_object(text_utterances, path)
 
-        session = nse.Session("text_file", utterances, session_metadata, language)
+        utterances, session_metadata = create_session_object(text_utterances, path)
+        session = nse.Session(path[:-4], utterances, session_metadata, language)
 
         return session
 
@@ -47,7 +51,6 @@ def create_session_object(text, path) -> tuple:
 
 
 def tokenize(current_token):
-
     pause = re.match(r"\((\.+)\)", current_token)
     if pause:
         # Pause type is determined by the number of dots
@@ -58,7 +61,7 @@ def tokenize(current_token):
         elif len(pause.group(1)) == 3:
             return nse.Pause(current_token, nse.PauseType.LONG)
         else:
-            raise ValueError("Pause length is invalid: " + current_token)
+            raise ValueError("Pause length is invalid: " + current_token + " (55f37725)")
 
     # remove parentheses
     text = current_token.replace("(", "").replace(")", "")

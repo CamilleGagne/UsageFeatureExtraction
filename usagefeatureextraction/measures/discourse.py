@@ -5,41 +5,46 @@ from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils
 
 
-#TODO: en chat, les expressions sont &=, mais presentement l'info n'est pas conservee par nse
-#Les expressions indiquent des sons non-linguistiques tels que tousser, rire ou bailler. Elles permettent
-# aussi d'indiquer quand une personne crie ou chuchote et englobent des onomatopées comme 'urh' et huh'.
 class Expressions(MeasureInterface, ABC):
+    """
+    Les expressions indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
+    Elles permettent aussi d'indiquer quand une personne crie ou chuchote et englobent des
+    onomatopées comme 'urh' et huh'.
+    """
+
     def calculate(self, data, config: {}) -> {}:
-        nb_expressions = 0
-        expressions_list = utils.get_list_items(config, 'expressions.cfg')
+        measures = {"nb_expressions": 0}
+        expressions_list = utils.get_list_items(config, 'expressions.json')
 
         for ut in data.utterances:
             for t in ut.tokens:
                 if t.text in expressions_list:
-                    nb_expressions += 1
+                    measures["nb_expressions"] += 1
 
-        return {'number_expressions': nb_expressions}
+        return measures
 
 
 class Pauses(MeasureInterface, ABC):
 
     def calculate(self, data, config: {}) -> {}:
-        #ie: filler words like "um", "uh", "er", etc.
-        filled_pauses = data.count_filled_pauses()
-        pause_types = Pauses._calculate_pause_types(data)
-        #syllable pauses: ie: rhi^noceros
-        syllable_pauses = data.count_syllable_pauses()
-        unfilled_pauses = data.count_unfilled_pauses()
+        """
+        Filler words are onomatopoeias such as "um", "uh", "er", etc.
+        """
+        measures = {
+            "filled_pauses": data.count_filled_pauses(),
+            "pause_types": Pauses._calculate_pause_types(data),
+            "syllable_pauses": data.count_syllable_pauses(),
+            "unfilled_pauses": data.count_unfilled_pauses(),
+        }
 
-        return {'filled_pauses': filled_pauses, 'long_pauses': pause_types['long_pauses'],
-                'medium_pauses': pause_types['medium_pauses'], 'short_pauses': pause_types['short_pauses'],
-                'total_pauses': pause_types['total_pauses'], 'syllable_pauses': syllable_pauses,
-                'unfilled_pauses': unfilled_pauses, }
+        return measures
 
-    #total_time_duration_pause = durée totale des pauses ayant un timestamp et non un marqueur
-    #total_duration_time = nombre total de pauses ayant un timestamp et non un marqueur
     @staticmethod
-    def _calculate_pause_types(data):
+    def _calculate_pause_types(data) -> {}:
+        """
+        total_time_duration_pause = durée totale des pauses ayant un timestamp et non un marqueur de pause.
+        total_duration_time = nombre total de pauses ayant un timestamp et non un marqueur de pause.
+        """
         pause_types = {
             'short_pauses': 0,
             'medium_pauses': 0,
@@ -68,12 +73,15 @@ class Pauses(MeasureInterface, ABC):
 
 class Speech(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        duration = data.duration()
-        empty_speech = data.count_empty_speech()
-        false_start = data.count_false_starts()
-        jargon = data.count_jargon()
-        overlaps = data.count_overlaps()
-        unintelligible_sequence = data.count_unintelligible_sequences()
+        measures = {
+            "duration": data.duration(),
+            "empty_speech": data.count_empty_speech(),
+            "false_start": data.count_false_starts(),
+            "jargon": data.count_jargon(),
+            "mean_length_utterance": data.mean_length_of_utterance(),
+            "overlaps": data.count_overlaps(),
+            "unintelligible_sequence": data.count_unintelligible_sequences(),
+            "words_per_minute": data.words_per_minute()
+        }
 
-        return {'duration': duration, 'empty_speech': empty_speech, 'false_start': false_start,
-                'jargon': jargon, 'overlaps': overlaps, 'unintelligible_sequence': unintelligible_sequence}
+        return measures

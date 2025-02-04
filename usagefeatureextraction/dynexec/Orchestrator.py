@@ -1,8 +1,10 @@
-import json
-from os import path
-from pydoc import locate
-from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from enum import Enum
+from os import path
+from pathlib import Path
+from pydoc import locate
+import copy
+import json
 
 import log_config
 
@@ -21,10 +23,9 @@ class Unit:
         self.description = json["description"]
         self.call = json["call"]
         self.utype = unit_type
-        if "extension" in json:
-            self.extension = json["extension"]
-        else:
-            self.extension = ""
+        self.extension = json["extension"] if "extension" in json else []
+        self.dependencies = json["dependencies"] if "dependencies" in json else []
+        self.parameters = json["parameters"] if "parameters" in json else []
         self.exec = None
 
 
@@ -32,7 +33,8 @@ class Orchestrator:
 
     def __init__(self, depend_file: str, config: {}):
         if not path.exists(depend_file):
-            raise Exception(f"{depend_file} is not found!")
+            logger.error(f"{depend_file} is not found! (75bfd75f)")
+            raise FileNotFoundError(f"{depend_file} is not found! (75bfd75f)")
 
         self.config = config
         raw = json.load(open(depend_file, "r", encoding="UTF-8"))
@@ -58,7 +60,8 @@ class Orchestrator:
                 u = Unit(t, UnitType.MEASURE)
                 self.measures[u.name] = u
         else:
-            raise Exception("Invalid pipeline configuration")
+            logger.error("Invalid pipeline configuration (fcdf1771)")
+            raise Exception("Invalid pipeline configuration (fcdf1771)")
 
     @staticmethod
     def _validate(config) -> bool:
@@ -70,73 +73,116 @@ class Orchestrator:
             - Source code should be accessible for all units
 
         :param config: A json object with the units and pipeline configuration
-        :return: True if everything checks out
+        :return: True if everything checks test_out_data
         """
         return True
 
-    def run_all(self, in_files: []) -> {}:
+    def _update_config(self, parameter):
         """
-        For a given list of text input, run every available measures.
-
-        :param in_files: Array of source texts to analyze
-        :return: All possible measures in a dict
+        Adds the parameters for each unit. If user defined a value in config, overwrite the default value.
+        :param parameter: Parameter to add to config or to extract if user passed a value.
         """
-        stats = {}
-        reader_ext = Path(in_files[0]).suffix
+        param = parameter.split(":")
 
-        # For the provided input type (file extension for now), get all the runnable pipelines
-        runable_pl = self._find_pipelines(in_files[0])
+        if param[0] not in self.config:
+            val = param[1].lower() == 'true'
+            self.config.update({param[0]: val})
 
-        # Get the execution graph and run it, or run each pipeline
-        for p in runable_pl:
-            # Instantiate the units of this pipeline
-            ex_pipeline = []
-            ex_measures = []
-            ex_readers = []
+    def _extract_dependencies_and_update(self, unit, dependencies_list):
+        """
+        Recursive function that extracts the dependencies from a unit.
+        :param unit: Unit from which to extract dependencies.
+        :param dependencies_list: Dependencies list to update
+        """
+        for dependency in unit.dependencies:
+            dependency = dependency.split("::")
+            item = self._get_unit(dependency[0])
+            dependencies_list.append(item)
 
-            for punit in p:
-                u = self._get_unit(punit)
-                if u.utype == UnitType.MEASURE:
-                    ex_measures.append(u)
-                elif u.utype == UnitType.READER:
-                    ex_readers.append(u)
-                else:
-                    ex_pipeline.append(u)
+            if len(dependency) > 1:
+                self._update_config(dependency[1])
 
-            for file in in_files:
-                # Find the correct reader and run it
-                #data = self._run_unit(ex_pipeline[0], file)
-                data = self._run_unit([u for u in ex_readers if reader_ext in u.extension][0], file)
+            if item.dependencies:
+                self._extract_dependencies_and_update(item, dependencies_list)
 
-                # Run all transformations
-                for u in ex_pipeline[1:]:
-                    data = self._run_unit(u, data)
+    def _get_dependencies_and_update_config(self, unit) -> []:
+        """
+        Extract nested dependencies of a unit and updates configurations with parameters.
+        :param unit: Unit which has dependencies.
+        :return: List of all units that include all the nested dependencies.
+        """
+        dependencies_list = [unit]
+        self._extract_dependencies_and_update(unit, dependencies_list)
 
-                # Get all measures
-                for m in ex_measures:
-                    stats.update(self._run_unit(m, data))
+        # Return reversed list so units are in execution order
+        return dependencies_list[::-1]
 
-        return stats
+    def _extract_tasks(self, pipeline) -> []:
+        """
+        Creates a list of tasks to execute to complete the pipeline. Each task contains the Unit(s) to run and their
+        dependencies in execution order. They are independent of each other.
+
+        :param pipeline: List of tasks to run
+        :return: List of tasks containing a list of Units.
+        """
+        tasks = []
+        for punit in pipeline:
+            u = self._get_unit(punit)
+            if u.dependencies:
+                tasks.append(self._get_dependencies_and_update_config(u))
+            else:
+                tasks.append([u])
+
+        return tasks
 
     def _find_pipelines(self, file_path: str) -> []:
         """
         Find all the pipeline for which there is one reader that supports the required file extension.
-        :param file_path: File to process, on ly the extension is used
-        :return: Selecte pipelines
+
+        :param file_path: File to process, only the extension is used
+        :return: Selected pipelines
         """
         if not path.isfile(file_path):
-            logger.error(f"Input file {file_path} is not a file, pipeline processing cancelled.")
-            return []
+            logger.error(f"Input file {file_path} is not a file type (d834a866)")
+            raise FileNotFoundError(f"Input file {file_path} is not a file type (d834a866)")
 
         ext = Path(file_path).suffix
 
-        return [p for p in self.pipelines for u in p if u in self.sources and ext in self.sources[u].extension.split("|")]
+        return [p for p in self.pipelines for u in p if
+                u in self.sources and ext in self.sources[u].extension.split("|")]
+
+    def _find_reader(self, file_info: str | list) -> Unit:
+        """
+        Find the appropriate reader either from a file type or from a pipeline.
+
+        :param file_info: File path to read or pipeline
+        :return: Reader Unit
+        """
+        reader = ""
+        # Find reader in a pipeline
+        if isinstance(file_info, list):
+            if "cha" in file_info:
+                reader = self._get_unit("cha")
+            elif "txt" in file_info:
+                reader = self._get_unit("text")
+        elif path.isfile(file_info):
+            ext = Path(file_info).suffix
+
+            for source in self.sources.values():
+                if ext in source.extension.split("|"):
+                    reader = self._get_unit(source.name)
+        else:
+            # Find reader using file type
+            logger.error(f"Input file {file_info} is not a file type or a pipeline (e424286e)")
+            raise FileNotFoundError(f"Input file {file_info} is not a file type (e424286e)")
+
+        return reader
 
     def _get_unit(self, unit_name: str) -> Unit:
         """
         Find the target unit and instantiate it, if needed
-        :param unit_name:
-        :return:
+        :param unit_name: Name of unit.
+        :return: Unit instance
         """
         unit = (self.sources | self.transformations | self.measures)[unit_name]
         if not unit.exec:
@@ -152,16 +198,95 @@ class Orchestrator:
         elif u.utype == UnitType.MEASURE:
             return getattr(u.exec, "calculate")(None, data_in, self.config)
 
-    def run_measure(self, in_files: [], measures:[]) -> {}:
+    def _execute_tasks(self, task, session) -> {}:
+        """
+        Loops through all the units in the task to perform the transformations needed (if applicable) and take a measurement.
+
+        :param task: List of units to run in order to execute the task.
+        :param session: Session object containing the data.
+        :return: Measures obtained through the task.
+        """
+        stat = {}
+        for unit in task:
+            if not isinstance(unit, Unit):
+                logger.error(f"Unit {unit} is not a unit (6070e2eb)")
+                return {}
+
+            data = getattr(session, 'transformed', session)
+
+            if unit.utype == UnitType.MEASURE:
+                stat.update(self._run_unit(unit, data))
+                logger.debug(f'Measured {unit.name}')
+            elif unit.utype == UnitType.TRANSFORM:
+                transformed_session = copy.deepcopy(data)
+                session.transformed = self._run_unit(unit, transformed_session)
+                logger.debug(f'Applied transformation {unit.name}')
+
+        return stat
+
+    def _execute_pipeline(self, tasks_list, session) -> {}:
+        """
+        Starts a thread that calls 'execute_tasks' for every task in the list. This ensures that the tasks are ran
+        efficiently and independently of each other.
+
+        :param tasks_list: List of tasks to execute.
+        :param session: Session object containing the data to process.
+        :return: Measures obtained from the tasks.
+        """
+        stat = {}
+        with ThreadPoolExecutor() as executor:
+            futures = {executor.submit(self._execute_tasks, task, session) for task in tasks_list}
+
+            for future in futures:
+                try:
+                    stat.update((future.result()))
+                except Exception as e:
+                    logger.error(f"Error measuring {future}", e, "(9e7a1763)")
+                    raise Exception(f"Error measuring {future}", e, "(9e7a1763)")
+
+        return stat
+
+    def run_all(self, in_files: []) -> {}:
+        """
+        Executes every pipeline defined on every file.
+
+        :param in_files: Array of source files to analyze
+        :return: Dictionary of all measures calculated for each file.
+        """
+        measures = {}
+        # For the provided input type (file extension for now), get all the runnable pipelines
+        runable_pl = self._find_pipelines(in_files[0])
+
+        for pipeline in runable_pl:
+            tasks_list = self._extract_tasks(pipeline)
+            reader = self._find_reader(pipeline)
+            for file in in_files:
+                session = self._run_unit(reader, file)
+                stat = self._execute_pipeline(tasks_list, session)
+
+                filename = Path(file).stem
+                measures.update({filename: stat})
+
+        return measures
+
+    def run_measure(self, in_files: [], measures: []) -> {}:
         """
         Get the result of a given list of measures applied to a list of inputs.
 
-        :param in_files: Array of source texts to analyze
-        :param measures: list of measure to calculate
-        :return: All measure's results
+        :param in_files: Array of files to analyze.
+        :param measures: List of measure to calculate.
+        :return: Dictionary containing measures fo reach file.
         """
-        # Find the provided measures in the pipeline definitions
+        m = {}
+        tasks_list = self._extract_tasks(measures)
 
-        # Get the execution graph and run it, of simply run each pipeline
+        for file in in_files:
+            reader = self._find_reader(file)
+            session = self._run_unit(reader, file)
 
-        return {}
+            stat = self._execute_pipeline(tasks_list, session)
+
+            filename = Path(file).stem
+            m.update({filename: stat})
+
+        return m
