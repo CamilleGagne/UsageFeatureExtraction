@@ -1,0 +1,43 @@
+{
+    "pipelines": [
+        []
+    ],
+    "transformations": [
+        {
+            "name": "transformation1",
+            "description": "description1",
+            "dependencies": [],
+            "call": "",
+            "parameters": []
+        },
+        {
+            "name": "transformation2",
+            "description": "description2",
+            "dependencies": ["transformation1"],
+            "call": "",
+            "parameters": ["param_one:bool"]
+        }
+    ],
+    "measures": [
+        {
+            "name": "measure1",
+            "description": "Description3",
+            "dependencies": ["transformation2::param_one:True"],
+            "call": ""
+        },
+        {
+            "name": "measure2",
+            "description": "Description4",
+            "dependencies": [],
+            "call": ""
+        }
+    ],
+    "sources": [
+        {
+            "name": "cha",
+            "description": "CHAT formatted transcription file",
+            "extension": ".cha|.chat",
+            "call": ""
+        }
+    ]
+}

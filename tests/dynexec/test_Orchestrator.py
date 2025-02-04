@@ -105,54 +105,8 @@ def test_find_reader_from_pipeline_text():
     assert reader.name == 'text'
 
 
-"""
-============ TESTS DEPENDENCIES AND PARAMETERS ============
-On mock le fichier de dépendance ainsi qu l'unité qui sera passée à la fonction qu'on test afin d'éviter qu'un
-changement au fichier de dépendance ne soit la cause d'un test qui ne fonctionnerait pas.
-"""
-mock_dependencies = {
-    "pipelines": [
-        []
-    ],
-    "transformations": [
-        {
-            "name": "transformation1",
-            "description": "description1",
-            "dependencies": [],
-            "call": "",
-            "parameters": []
-        },
-        {
-            "name": "transformation2",
-            "description": "description2",
-            "dependencies": ["transformation1"],
-            "call": "",
-            "parameters": []
-        }
-    ],
-    "measures": [
-        {
-            "name": "measure1",
-            "description": "Description3",
-            "dependencies": ["transformation2::param_one:True"],
-            "call": ""
-        },
-        {
-            "name": "measure2",
-            "description": "Description4",
-            "dependencies": [],
-            "call": ""
-        },
-    ],
-    "sources": [
-        {
-            "name": "cha",
-            "description": "CHAT formatted transcription file",
-            "extension": ".cha|.chat",
-            "call": ""
-        },
-    ],
-}
+# ============ TESTS DEPENDENCIES AND PARAMETERS ============
+
 unit = Unit({
     "name": "measure1",
     "description": "Description3",
@@ -160,51 +114,36 @@ unit = Unit({
     "call": "",
     "parameters": []
 }, UnitType.MEASURE)
+parameters_path = os.path.join(current_dir, 'test_parameters.json')
 
 
 def test_get_dependencies_and_update_config_no_params():
-    mock_raw_json = json.dumps(mock_dependencies)
-    mock_depend_file = "mock_dependencies.json"
-    mock_config = {"lang": "fr"}
+    config = {"lang": "en"}
+    orch = Orchestrator(parameters_path, config)
+    dependencies = orch._get_dependencies_and_update_config(unit)
 
-    with patch("os.path.exists", return_value=True), \
-            patch("builtins.open", mock_open(read_data=mock_raw_json)), \
-            patch("json.load", return_value=mock_dependencies):
-        # DÉBUT DU TEST
-        orch = Orchestrator(mock_depend_file, mock_config)
-        dependencies = orch._get_dependencies_and_update_config(unit)
-
-        # Validate the behavior
-        assert dependencies is not None
-        assert mock_config is not None
-        assert mock_config['param_one'] is True
-        assert len(mock_config) == 2
-        assert isinstance(dependencies, list)
-        assert dependencies[0].name == "transformation1"
-        assert dependencies[1].name == "transformation2"
-        assert dependencies[2].name == "measure1"
-        assert all(isinstance(item, Unit) for item in dependencies)
+    assert dependencies is not None
+    assert config is not None
+    assert config['param_one'] is True
+    assert len(config) == 2
+    assert isinstance(dependencies, list)
+    assert dependencies[0].name == "transformation1"
+    assert dependencies[1].name == "transformation2"
+    assert dependencies[2].name == "measure1"
+    assert all(isinstance(item, Unit) for item in dependencies)
 
 
 def test_get_dependencies_and_update_config_with_params():
-    mock_raw_json = json.dumps(mock_dependencies)
-    mock_depend_file = "mock_dependencies.json"
-    mock_config = {"lang": "fr", "param_one":False}
+    config = {"lang": "en", "param_one": False}
+    orch = Orchestrator(parameters_path, config)
+    dependencies = orch._get_dependencies_and_update_config(unit)
 
-    with patch("os.path.exists", return_value=True), \
-            patch("builtins.open", mock_open(read_data=mock_raw_json)), \
-            patch("json.load", return_value=mock_dependencies):
-        # DÉBUT DU TEST
-        orch = Orchestrator(mock_depend_file, mock_config)
-        dependencies = orch._get_dependencies_and_update_config(unit)
-
-        # Validate the behavior
-        assert dependencies is not None
-        assert mock_config is not None
-        assert mock_config['param_one'] is False
-        assert len(mock_config) == 2
-        assert isinstance(dependencies, list)
-        assert dependencies[0].name == "transformation1"
-        assert dependencies[1].name == "transformation2"
-        assert dependencies[2].name == "measure1"
-        assert all(isinstance(item, Unit) for item in dependencies)
+    assert dependencies is not None
+    assert config is not None
+    assert config['param_one'] is False
+    assert len(config) == 2
+    assert isinstance(dependencies, list)
+    assert dependencies[0].name == "transformation1"
+    assert dependencies[1].name == "transformation2"
+    assert dependencies[2].name == "measure1"
+    assert all(isinstance(item, Unit) for item in dependencies)
