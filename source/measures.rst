@@ -18,7 +18,7 @@ Les mesures suivantes permettent d'observer les expressions utilisées.
    * - **Mesure**
      - **Description**
    * - nb_expressions
-     - | Indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
+     -  Indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
         Les expressions sont entrées par l'usager dans le fichier expressions.json
 
 Pauses
@@ -27,7 +27,6 @@ Les mesures suivantes permettent d'observer des caractéristiques qui se rapport
 Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
 
 .. list-table::
-   :header-rows: 1
 
    * - **Mesure**
      - **Description**
@@ -117,12 +116,12 @@ Cette section permet de calculer la richesse et la diversité lexicale. Elle fai
      - Nombre de mots qui apparaissent deux fois dans la session.
    * - honore_r
      - | Mesure qui utilise le nombre de mots, la taille du vocabulaire et le nombre
-       | d'hapax legomena.
+        d'hapax legomena.
    * - sichel_s
      - Mesure qui utilise le nombre d'hapax dislegomena
    * - ttr
      - | Type Token Ratio: mesure qui utilise la taille du vocabulaire et le nombre total
-       | de mots dans le texte.
+        de mots dans le texte.
    * - yule_k
      - Mesure qui utilise la fréquence des mots dans le texte.
 

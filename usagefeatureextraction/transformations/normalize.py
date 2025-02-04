@@ -6,7 +6,7 @@ from usagefeatureextraction.dynexec.TransformationInterface import Transformatio
 
 class Lexicon(TransformationInterface):
 
-    def execute(self, data, config: {}, correction) -> Session:
+    def execute(self, data, config: {}) -> Session:
 
         if config.get("lang") == 'fr':
             data = Lexicon._remove_leading_zero(data)

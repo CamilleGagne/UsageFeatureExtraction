@@ -11,8 +11,17 @@ Postagging
 Un modèle Stanza est appliqué à l'objet session en fonction de la langue passée dans le paramètre de configuration.
 Si aucun langage n'est explicitement passé, le code utilisera l'anglais par défaut.
 
-Le paramètre 'correction' permet d'indiquer si certaines corrections pré-déterminées doivent être apportées
-aux résultats obtenus des modèles. Par défaut, le code applique les corrections.
+.. list-table::
+   :header-rows: 1
+
+   * - **Paramètres**
+     - **Description**
+     - **Défaut**
+   * - postagging_corrections
+     -  | Indique si certaines corrections pré-déterminées doivent être apportées
+        | aux résultats obtenus par le modèle.
+     - True
+
 
 
 Normalize

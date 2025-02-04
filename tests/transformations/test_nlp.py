@@ -9,13 +9,16 @@ nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 
 def test_execute_nlp_en():
     data = th.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
-    doc = nlp.Postagging().execute(data, {'lang': 'en'})
+    with patch('usagefeatureextraction.transformations.nlp.Postagging._adjust_pos_tags',
+               wraps=nlp.Postagging._adjust_pos_tags) as mock_postagging:
+        doc = nlp.Postagging().execute(data, {'lang': 'en', "postagging_corrections": True})
 
     assert isinstance(doc, Document)
     assert doc.num_words == 11
     assert doc.num_tokens == 11
     assert len(doc.sentences) == 1
     assert doc.lang == 'en'
+    mock_postagging.assert_called()
 
 
 def test_execute_nlp_no_correction():
@@ -23,7 +26,7 @@ def test_execute_nlp_no_correction():
 
     with patch('usagefeatureextraction.transformations.nlp.Postagging._adjust_pos_tags',
                wraps=nlp.Postagging._adjust_pos_tags) as mock_postagging:
-        doc = nlp.Postagging().execute(data, {}, False)
+        doc = nlp.Postagging().execute(data, {'lang': 'en', "postagging_corrections": False})
 
         # Assert that _adjust_pos_tags was not called
         mock_postagging.assert_not_called()

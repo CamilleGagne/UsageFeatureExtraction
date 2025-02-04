@@ -28,9 +28,11 @@ La librairie fonctionne à l'aide de pipelines pouvant effectuer des transformat
 
 Créer un pipeline
 ===================
-Usage Feature Extraction utilise un orchestrateur permettant d'exécuter plusieurs tâches en tenant compte les dépendances que certaines tâches peuvent avoir. Par exemple, la mesure *pos_distribution*
+Usage Feature Extraction utilise un orchestrateur permettant d'exécuter plusieurs tâches en tenant compte des dépendances que certaines tâches peuvent avoir. Par exemple, la mesure *pos_distribution*
 nécessite que la transformation *postagging* ait eu lieu avant de pouvoir être calculée. Les tâches disponibles
-sont indiquées dans le fichier **dependencies.json**, utilisé par l'orchestrateur.
+sont indiquées dans le fichier **dependencies.json**, utilisé par l'orchestrateur. Certaines tâches, telle que *postagging*, peuvent
+avoir des paramètres permettant à l'utilisateur d'indiquer un comportement. La valeur de ces paramètres peut être ajoutée dans le fichier de
+configuration.
 
 
 .. note::
@@ -46,12 +48,13 @@ contenant le fichier *dependencies.json* et **file_path** fait référence au ch
 
 Run_all
 ~~~~~~~~
-Run_all permet d'exécuter toutes les mesures présentes dans le fichier de dépendances.
+Run_all permet d'exécuter toutes les mesures présentes dans le fichier de dépendances. L'exemple ci-bas indique la valeur du
+paramètre "postagging_corrections".
 
 .. code-block:: python
 
-  orch = Orchestrator(path, {"lang": "en"})
-  data = orch.run_all([file_path], apply_corrections=True)
+  orch = Orchestrator(path, {"lang": "en", "postagging_corrections" : False})
+  data = orch.run_all([file_path])
 
 
 Run_measures
@@ -63,6 +66,6 @@ au fichier.
 .. code-block:: python
 
      orch = Orchestrator(path, {"lang": "fr"})
-     data = orch.run_measure([file_path], ["measure1", "measure2",], apply_corrections=True)
+     data = orch.run_measure([file_path], ["measure1", "measure2",])
 
 

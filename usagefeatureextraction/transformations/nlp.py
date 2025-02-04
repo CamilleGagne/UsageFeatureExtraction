@@ -9,7 +9,7 @@ logger = log_config.setup_logger()
 
 class Postagging(TransformationInterface):
 
-    def execute(self, data, config: {}, correction=True) -> Document:
+    def execute(self, data, config: {}) -> Document:
         try:
             lang = config["lang"] if config else 'en'
             nlp = Pipeline(lang=lang, processors='tokenize,pos', download_method=None)
@@ -19,7 +19,7 @@ class Postagging(TransformationInterface):
 
             doc = nlp(text)
             doc.lang = lang
-            if correction:
+            if config.get("postagging_corrections"):
                 return Postagging._adjust_pos_tags(doc, config)
             return doc
         except Exception as e:

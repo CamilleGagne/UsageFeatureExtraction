@@ -23,14 +23,9 @@ class Unit:
         self.description = json["description"]
         self.call = json["call"]
         self.utype = unit_type
-        if "extension" in json:
-            self.extension = json["extension"]
-        else:
-            self.extension = ""
-        if "dependencies" in json:
-            self.dependencies = json["dependencies"]
-        else:
-            self.dependencies = []
+        self.extension = json["extension"] if "extension" in json else []
+        self.dependencies = json["dependencies"] if "dependencies" in json else []
+        self.parameters = json["parameters"] if "parameters" in json else []
         self.exec = None
 
 
@@ -82,27 +77,47 @@ class Orchestrator:
         """
         return True
 
-    def _extract_dependencies(self, unit) -> []:
+    def _update_config(self, parameter):
         """
-        Extract nested dependencies of a unit using recursion.
+        Adds the parameters for each unit. If user defined a value in config, overwrite the default value.
+        :param parameter: Parameter to add to config or to extract if user passed a value.
+        """
+        param = parameter.split(":")
 
+        if param[0] not in self.config:
+            val = param[1].lower() == 'true'
+            self.config.update({param[0]: val})
+
+    def _extract_dependencies_and_update(self, unit, dependencies_list):
+        """
+        Recursive function that extracts the dependencies from a unit.
+        :param unit: Unit from which to extract dependencies.
+        :param dependencies_list: Dependencies list to update
+        """
+        for dependency in unit.dependencies:
+            dependency = dependency.split("::")
+            item = self._get_unit(dependency[0])
+            dependencies_list.append(item)
+
+            if len(dependency) > 1:
+                self._update_config(dependency[1])
+
+            if item.dependencies:
+                self._extract_dependencies_and_update(item, dependencies_list)
+
+    def _get_dependencies_and_update_config(self, unit) -> []:
+        """
+        Extract nested dependencies of a unit and updates configurations with parameters.
         :param unit: Unit which has dependencies.
         :return: List of all units that include all the nested dependencies.
         """
-        dependencies = [unit]
+        dependencies_list = [unit]
+        self._extract_dependencies_and_update(unit, dependencies_list)
 
-        def extract(unit):
-            for d in unit.dependencies:
-                item = self._get_unit(d)
-                dependencies.append(item)
-                if item.dependencies:
-                    extract(item)
-
-        extract(unit)
         # Return reversed list so units are in execution order
-        return dependencies[::-1]
+        return dependencies_list[::-1]
 
-    def _extract_tasks(self, pipeline) -> list:
+    def _extract_tasks(self, pipeline) -> []:
         """
         Creates a list of tasks to execute to complete the pipeline. Each task contains the Unit(s) to run and their
         dependencies in execution order. They are independent of each other.
@@ -114,7 +129,7 @@ class Orchestrator:
         for punit in pipeline:
             u = self._get_unit(punit)
             if u.dependencies:
-                tasks.append(self._extract_dependencies(u))
+                tasks.append(self._get_dependencies_and_update_config(u))
             else:
                 tasks.append([u])
 
@@ -175,21 +190,20 @@ class Orchestrator:
 
         return unit
 
-    def _run_unit(self, u: Unit, data_in, apply_corrections=True):
+    def _run_unit(self, u: Unit, data_in):
         if u.utype == UnitType.READER:
             return getattr(u.exec, "read")(None, data_in, self.config)
         elif u.utype == UnitType.TRANSFORM:
-            return getattr(u.exec, "execute")(None, data_in, self.config, apply_corrections)
+            return getattr(u.exec, "execute")(None, data_in, self.config)
         elif u.utype == UnitType.MEASURE:
             return getattr(u.exec, "calculate")(None, data_in, self.config)
 
-    def _execute_tasks(self, task, session, apply_corrections) -> {}:
+    def _execute_tasks(self, task, session) -> {}:
         """
         Loops through all the units in the task to perform the transformations needed (if applicable) and take a measurement.
 
         :param task: List of units to run in order to execute the task.
         :param session: Session object containing the data.
-        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
         :return: Measures obtained through the task.
         """
         stat = {}
@@ -205,24 +219,23 @@ class Orchestrator:
                 logger.debug(f'Measured {unit.name}')
             elif unit.utype == UnitType.TRANSFORM:
                 transformed_session = copy.deepcopy(data)
-                session.transformed = self._run_unit(unit, transformed_session, apply_corrections)
+                session.transformed = self._run_unit(unit, transformed_session)
                 logger.debug(f'Applied transformation {unit.name}')
 
         return stat
 
-    def _execute_pipeline(self, tasks_list, session, apply_corrections) -> {}:
+    def _execute_pipeline(self, tasks_list, session) -> {}:
         """
         Starts a thread that calls 'execute_tasks' for every task in the list. This ensures that the tasks are ran
         efficiently and independently of each other.
 
         :param tasks_list: List of tasks to execute.
         :param session: Session object containing the data to process.
-        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
         :return: Measures obtained from the tasks.
         """
         stat = {}
         with ThreadPoolExecutor() as executor:
-            futures = {executor.submit(self._execute_tasks, task, session, apply_corrections) for task in tasks_list}
+            futures = {executor.submit(self._execute_tasks, task, session) for task in tasks_list}
 
             for future in futures:
                 try:
@@ -233,12 +246,11 @@ class Orchestrator:
 
         return stat
 
-    def run_all(self, in_files: [], apply_corrections) -> {}:
+    def run_all(self, in_files: []) -> {}:
         """
         Executes every pipeline defined on every file.
 
         :param in_files: Array of source files to analyze
-        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
         :return: Dictionary of all measures calculated for each file.
         """
         measures = {}
@@ -250,20 +262,19 @@ class Orchestrator:
             reader = self._find_reader(pipeline)
             for file in in_files:
                 session = self._run_unit(reader, file)
-                stat = self._execute_pipeline(tasks_list, session, apply_corrections)
+                stat = self._execute_pipeline(tasks_list, session)
 
                 filename = Path(file).stem
                 measures.update({filename: stat})
 
         return measures
 
-    def run_measure(self, in_files: [], measures: [], apply_corrections=True) -> {}:
+    def run_measure(self, in_files: [], measures: []) -> {}:
         """
         Get the result of a given list of measures applied to a list of inputs.
 
         :param in_files: Array of files to analyze.
         :param measures: List of measure to calculate.
-        :param apply_corrections: Boolean indicating if corrections made in transformation should be applied or not.
         :return: Dictionary containing measures fo reach file.
         """
         m = {}
@@ -273,7 +284,7 @@ class Orchestrator:
             reader = self._find_reader(file)
             session = self._run_unit(reader, file)
 
-            stat = self._execute_pipeline(tasks_list, session, apply_corrections)
+            stat = self._execute_pipeline(tasks_list, session)
 
             filename = Path(file).stem
             m.update({filename: stat})

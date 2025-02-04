@@ -12,13 +12,12 @@ class TransformationInterface(metaclass=abc.ABCMeta):
                 NotImplemented)
 
     @abc.abstractmethod
-    def execute(self, text: str, config: {}, corrections: bool) -> Union[Document, Session]:
+    def execute(self, text: str, config: {}) -> Union[Document, Session]:
         """
         Execute the transformation on the input text object considering the provided config and output a
         new transformed text
         :param text: Input text
         :param config: Contextual config values
-        :param corrections: Boolean indicating if corrections should be applied. Default value is True.
         :return: A new text object
         """
         raise NotImplementedError
