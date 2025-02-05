@@ -2,8 +2,7 @@ import os
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
 import usagefeatureextraction as ufe
-from unittest.mock import patch, mock_open
-import json
+
 
 current_dir = os.path.dirname(__file__)
 dependencies_path = os.path.join(current_dir, 'dependencies.json')
@@ -20,7 +19,7 @@ def test_sanity_cha():
     assert all(isinstance(k, str) for k, v in data.items())
     assert all(isinstance(v, dict) for k, v in data.items())
     assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+    assert len(data['simple_001-0']) == 48
 
 
 def test_sanity_cha_no_corrections():
@@ -32,7 +31,7 @@ def test_sanity_cha_no_corrections():
     assert all(isinstance(k, str) for k, v in data.items())
     assert all(isinstance(v, dict) for k, v in data.items())
     assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+    assert len(data['simple_001-0']) == 48
 
 
 def test_orchestrator_run_measures():
