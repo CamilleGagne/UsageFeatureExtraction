@@ -85,14 +85,17 @@ def test_pauses_calculate():
         mock_data.count_unfilled_pauses.assert_called_once()
         mock_calculate_pause_types.assert_called_once_with(mock_data)
 
-
+#TODO: check that we can add same label (aux twice for example)
 def test_pauses_calculate_pause_types():
     data = nse.Session.from_chat(TEST_DATA_PATH + 'simple_001-0.cha')
     pause_types = discourse.Pauses._calculate_pause_types(data)
-    assert pause_types['short_pauses'] == 1
-    assert pause_types['medium_pauses'] == 1
-    assert pause_types['long_pauses'] == 1
-    assert pause_types['total_pauses'] == 3
+    assert pause_types['SHORT_pauses']['number'] == 1
+    assert pause_types['SHORT_pauses']['SAT_MARKER'] == 1
+    assert pause_types['MEDIUM_pauses']['number'] == 1
+    assert pause_types['MEDIUM_pauses']['aux'] == 1
+    assert pause_types['LONG_pauses']['number'] == 1
+    assert pause_types['LONG_pauses']['part'] == 1
+    assert pause_types['total_pauses']['number'] == 3
 
 
 # ============ TESTS EXPRESSIONS ============

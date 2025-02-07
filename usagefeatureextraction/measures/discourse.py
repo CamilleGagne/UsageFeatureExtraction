@@ -75,7 +75,8 @@ class Reflexiveness(MeasureInterface):
             grouped_corefs[c['index']].append(c)
 
         for group in grouped_corefs.values():
-            ref_idx = next((i for i, g in enumerate(group) if g.get("is_representative") and g.get("pos") is not "DET"), None)
+            ref_idx = next((i for i, g in enumerate(group) if g.get("is_representative") and g.get("pos") is not "DET"),
+                           None)
 
             if ref_idx is not None:
                 for idx, item in enumerate(group):
@@ -111,6 +112,7 @@ class Expressions(MeasureInterface, ABC):
 
 class Pauses(MeasureInterface, ABC):
 
+    #TODO: check which type of words and clause the pause is in front of. 
     def calculate(self, data, config: {}) -> {}:
         """
         Filler words are onomatopoeias such as "um", "uh", "er", etc.
@@ -128,30 +130,31 @@ class Pauses(MeasureInterface, ABC):
     def _calculate_pause_types(data) -> {}:
         """
         total_time_duration_pause = durée totale des pauses ayant un timestamp et non un marqueur de pause.
-        total_duration_time = nombre total de pauses ayant un timestamp et non un marqueur de pause.
         """
         pause_types = {
-            'short_pauses': 0,
-            'medium_pauses': 0,
-            'long_pauses': 0,
+            'SHORT_pauses': {'number': 0},
+            'MEDIUM_pauses': {'number': 0},
+            'LONG_pauses': {'number': 0},
             'total_time_duration_pauses': 0,
-            'total_duration_pauses': 0,
-            'total_pauses': 0
+            'DURATION_pauses': {'number': 0},
+            'total_pauses': {'number': 0}
         }
 
         for ut in data.utterances:
-            for t in ut.tokens:
-                if t.token_type == nse.TokenType.PAUSE:
-                    pause_types['total_pauses'] += 1
-                    if t.pause_type == nse.PauseType.SHORT:
-                        pause_types['short_pauses'] += 1
-                    elif t.pause_type == nse.PauseType.MEDIUM:
-                        pause_types['medium_pauses'] += 1
-                    elif t.pause_type == nse.PauseType.LONG:
-                        pause_types['long_pauses'] += 1
-                    elif t.pause_type == nse.PauseType.DURATION:
-                        pause_types['total_time_duration_pauses'] += 1
-                        pause_types['total_duration_pauses'] += t.duration
+            for idx, t in enumerate(ut.tokens):
+                if t.token_type.name == 'PAUSE':
+                    pause_types['total_pauses']['number'] += 1
+                    pause_types[t.pause_type.name + '_pauses']['number'] += 1
+                    if t.pause_type.name == 'DURATION':
+                        #Todo: test if this work with an example
+                        pause_types['total_time_duration_pauses'] += t.pause_type.value
+
+                    next_item = ut.tokens[idx + 1].pos.value if ut.tokens[idx + 1].token_type.name == 'WORD' \
+                        else ut.tokens[idx + 1].token_type.name
+                    if pause_types[t.pause_type.name + '_pauses'].get(next_item):
+                        pause_types[t.pause_type.name + '_pauses'][next_item] += 1
+                    else:
+                        pause_types[t.pause_type.name + '_pauses'].update({next_item: 1})
 
         return pause_types
 
