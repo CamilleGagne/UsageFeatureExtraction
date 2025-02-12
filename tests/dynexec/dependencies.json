@@ -19,7 +19,7 @@
     },
     {
       "name": "postagging",
-      "description": "Extracts POS tagging using Stanza and returns a Stanza document.",
+      "description": "Extracts POS tagging using Stanza.",
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.nlp.Postagging",
       "parameters": ["postagging_corrections:bool"]

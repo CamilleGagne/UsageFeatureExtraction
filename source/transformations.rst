@@ -4,12 +4,13 @@ Transformations
 
 Nlp
 ------
-Cette classe de transformation prend en entrée un objet Session et retourne un Document Stanza.
 
 Postagging
 ~~~~~~~~~~~
-Un modèle Stanza est appliqué à l'objet session en fonction de la langue passée dans le paramètre de configuration.
-Si aucun langage n'est explicitement passé, le code utilisera l'anglais par défaut.
+Un modèle Stanza est appliqué à l'objet Session en fonction de la langue passée dans le paramètre de configuration.
+Si aucune langue n'est explicitement passée, le code utilisera l'anglais par défaut. Les POS tags obtenus sont ensuite
+ajoutés à l'objet session, dans la propriété token.pos. Si cette propriété avait déjà une valeur, celle-ci est écrasée
+par l'étiquette provenant du modèle Stanza. La valeur d'origine des pos est conservée dans la propriété tokens.original_pos.
 
 .. list-table::
    :header-rows: 1

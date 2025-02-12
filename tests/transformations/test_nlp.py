@@ -1,24 +1,19 @@
-from stanza import Document, Pipeline
 from unittest.mock import patch
+from noisy_speech_eval import Session
 
 import usagefeatureextraction.transformations.nlp as nlp
 import tests.test_helpers as th
 
-nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 
-
-def test_execute_nlp_en():
+def test_execute_nlp_en_with_corrections():
     data = th.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
     with patch('usagefeatureextraction.transformations.nlp.Postagging._adjust_pos_tags',
                wraps=nlp.Postagging._adjust_pos_tags) as mock_postagging:
         doc = nlp.Postagging().execute(data, {'lang': 'en', "postagging_corrections": True})
 
-    assert isinstance(doc, Document)
-    assert doc.num_words == 11
-    assert doc.num_tokens == 11
-    assert len(doc.sentences) == 1
-    assert doc.lang == 'en'
-    mock_postagging.assert_called()
+        assert isinstance(doc, Session)
+        assert all(vt.pos is not None for utt in doc.utterances for vt in utt.verbatim_tokens)
+        mock_postagging.assert_called()
 
 
 def test_execute_nlp_no_correction():
@@ -36,40 +31,29 @@ def test_execute_nlp_fr():
     data = th.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
     doc = nlp.Postagging().execute(data, {'lang': 'fr'})
 
-    assert isinstance(doc, Document)
-    assert doc.num_words == 9
-    assert doc.num_tokens == 9
-    assert len(doc.sentences) == 1
-    assert doc.lang == 'fr'
+    assert isinstance(doc, Session)
+    assert all(vt.pos is not None for utt in doc.utterances for vt in utt.verbatim_tokens)
 
 
 def test_execute_nlp_no_language():
     data = th.make_session_object(["Il y a un enfant sur un banc."], {'fr'})
     doc = nlp.Postagging().execute(data, {})
 
-    assert isinstance(doc, Document)
-    assert doc.num_words == 9
-    assert doc.num_tokens == 9
-    assert len(doc.sentences) == 1
-    assert doc.lang == 'en'
+    assert isinstance(doc, Session)
+    assert all(vt.pos is not None for utt in doc.utterances for vt in utt.verbatim_tokens)
 
 
 def test_adjust_pos_tags():
-    document = nlp_en("The woman's singing on the way home. They're walking that way throat.")
-    adj_document = nlp.Postagging._adjust_pos_tags(document, {'lang': 'en'})
+    data = th.make_session_object(["The woman's singing on the way home. They're walking that way throat."], {'en'})
+    doc = nlp.Postagging().execute(data, {'lang': 'en', "postagging_corrections": False})
+    adj_document = nlp.Postagging._adjust_pos_tags(doc, {'lang': 'en'})
 
-    assert adj_document.sentences[0].words[3].lemma == "sing"
-    assert adj_document.sentences[0].words[3].upos == 'VERB'
-    assert adj_document.sentences[0].words[3].feats == 'Tense=Pres|VerbForm=Part'
-
-    assert adj_document.sentences[0].words[2].lemma == "be"
-    assert adj_document.sentences[0].words[2].upos == 'AUX'
-    assert adj_document.sentences[0].words[2].feats == 'Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin'
-
-    assert adj_document.sentences[1].words[1].lemma == 'be'
-    assert adj_document.sentences[1].words[1].upos == 'AUX'
-    assert len(adj_document.sentences[1].words) == 6
-    assert "throat" not in adj_document.sentences[1].text
+    assert adj_document is not None
+    assert isinstance(adj_document, Session)
+    assert adj_document.utterances[0].verbatim_tokens[3].pos == 'PART'
+    assert adj_document.utterances[0].verbatim_tokens[12].pos == 'AUX'
+    assert all(token.text != "throat" for utt in doc.utterances for token in utt.tokens)
+    assert all(vt.text != "throat" for utt in doc.utterances for vt in utt.verbatim_tokens)
 
 
 '''
@@ -90,5 +74,4 @@ def test_execute_coreference():
     data = th.make_session_object(["The woman, she is washing the dishes. They are getting cookies."], {'en'})
     doc = nlp.Coreferences().execute(data, {'lang': 'en'})
 
-    assert isinstance(doc, Document)
     assert all(word.coref_chains is not None for sentence in doc.sentences for word in sentence.words)

@@ -1,7 +1,5 @@
 import abc
-from typing import Union
 from noisy_speech_eval import Session
-from stanza import Document
 
 
 class TransformationInterface(metaclass=abc.ABCMeta):
@@ -12,7 +10,7 @@ class TransformationInterface(metaclass=abc.ABCMeta):
                 NotImplemented)
 
     @abc.abstractmethod
-    def execute(self, text: str, config: {}) -> Union[Document, Session]:
+    def execute(self, text: str, config: {}) -> Session:
         """
         Execute the transformation on the input text object considering the provided config and output a
         new transformed text
