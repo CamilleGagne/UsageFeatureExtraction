@@ -1,3 +1,4 @@
+from noisy_speech_eval.modules import chat_file_parser as cfp
 import noisy_speech_eval as nse
 import os
 import re
@@ -37,9 +38,7 @@ def create_session_object(text, path) -> tuple:
         while proto_tokens:
 
             current_token = proto_tokens.pop(0)
-
-            #TODO: devrait utiliser nse.modules.chat_file_parser._tokenize(current_token), mais inaccessible
-            token = tokenize(current_token)
+            token = cfp._tokenize(current_token)
 
             if token:
                 utterance_tokens.append(token)
@@ -49,24 +48,3 @@ def create_session_object(text, path) -> tuple:
 
     return utterances, session_metadata
 
-
-def tokenize(current_token):
-    pause = re.match(r"\((\.+)\)", current_token)
-    if pause:
-        # Pause type is determined by the number of dots
-        if len(pause.group(1)) == 1:
-            return nse.Pause(current_token, nse.PauseType.SHORT)
-        elif len(pause.group(1)) == 2:
-            return nse.Pause(current_token, nse.PauseType.MEDIUM)
-        elif len(pause.group(1)) == 3:
-            return nse.Pause(current_token, nse.PauseType.LONG)
-        else:
-            raise ValueError("Pause length is invalid: " + current_token + " (55f37725)")
-
-    # remove parentheses
-    text = current_token.replace("(", "").replace(")", "")
-    # Punctuation
-    if re.match(r'[,.?!]', text):
-        return nse.Token(text, nse.types.TokenType.PUNCTUATION)
-
-    return nse.Word(text, nse.types.WordType.NORMAL)

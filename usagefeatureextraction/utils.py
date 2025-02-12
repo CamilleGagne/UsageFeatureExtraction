@@ -42,3 +42,13 @@ def download_stanza_models():
         logger.error("Error downloading models: ", e, "(8c2fce0a)")
         raise e
 
+
+def extract_sentences_from_session(data):
+    text = []
+    for utt in data:
+        sentences = []
+        for token in utt.verbatim_tokens:
+            sentences.append(token.text)
+
+        text.append(sentences)
+    return text
