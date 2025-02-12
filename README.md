@@ -44,9 +44,12 @@ start build/html/index.html      # Windows
 ```
 
 
-#### Contributeurs
+### Contributeurs
  Laboratoire d'ingénierie Cognitive et Sémantique (LiNCS), http://lincs.etsmtl.ca, École de technologie supérieure (ÉTS)
 
 - **[Frédéric Abiven, 2020]** 
 - **[Laura Hernandez,2018]** 
 
+### Troubleshooting
+
+- Régler un problème de 'empty test suite' dans [PyCharm](https://www.jetbrains.com/help/pycharm/testing-frameworks.html). 

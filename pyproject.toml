@@ -15,7 +15,7 @@ pylangacq = "~0.19.1"
 scipy = "~1.14.1"
 stanza = "~1.9.2"
 torch = "~2.2.2"
-noisy-speech-eval = {version = "~0.2.0", source = "noisyeval"}
+noisy_speech_eval = {version = "~0.3.0", source = "noisyeval"}
 
 [tool.poetry.group.phonetic.dependencies]
 pyspellchecker = "~0.8.1"
@@ -33,7 +33,7 @@ sphinx-rtd-theme = "3.0.2"
 
 [[tool.poetry.source]]
 name = "noisyeval"
-url = "http://gitlab-ce.logti.etsmtl.ca/api/v4/projects/6104/packages/pypi/simple/"
+url = "http://lincs-spock.ens.ad.etsmtl.ca:3141/nse/stable/+simple/"
 priority = "explicit"
 
 [tool.poetry.scripts]
