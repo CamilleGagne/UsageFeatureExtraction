@@ -52,3 +52,11 @@ def extract_sentences_from_session(data):
 
         text.append(sentences)
     return text
+
+
+def get_stanza_document(processor, data, config):
+    lang = config["lang"] if config else 'en'
+    text = extract_sentences_from_session(data)
+    nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)
+
+    return nlp(text)

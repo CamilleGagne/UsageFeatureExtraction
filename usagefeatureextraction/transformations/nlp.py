@@ -12,11 +12,7 @@ class Postagging(TransformationInterface):
 
     def execute(self, data, config: {}) -> Session:
         try:
-            lang = config["lang"] if config else 'en'
-            text = utils.extract_sentences_from_session(data)
-
-            nlp = Pipeline(lang=lang, processors='tokenize,pos', tokenize_pretokenized=True, download_method=None)
-            doc = nlp(text)
+            doc = utils.get_stanza_document('tokenize, pos', data, config)
 
             # Merge info form tagger in session object
             for utt, sentence in zip(data.utterances, doc.sentences):
@@ -71,17 +67,15 @@ class Dependencies(TransformationInterface):
         except Exception as e:
             logger.error('Error while doing dependency parsing', e, '(de68082a)')
             raise Exception('Error while doing dependency parsing (de68082a)')
+
 '''
 
-class Coreferences(TransformationInterface):
-    def execute(self, data, config: {}, correction=True) -> Document:
-        try:
-            lang = config["lang"] if config else 'en'
-            nlp = Pipeline("en", processors="tokenize,pos,coref", download_method=None)
-            text = utils.extract_text_from_session_objects(data)
 
-            doc = nlp(text)
-            doc.lang = lang
+class Coreferences(TransformationInterface):
+    def execute(self, data, config: {}) -> Session:
+        try:
+            doc = utils.get_stanza_document('tokenize, pos, coref', data, config)
+
             return doc
         except Exception as e:
             logger.error('Error while doing dependency parsing', e, '(de68082a)')
