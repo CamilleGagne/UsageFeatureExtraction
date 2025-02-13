@@ -76,7 +76,16 @@ class Coreferences(TransformationInterface):
         try:
             doc = utils.get_stanza_document('tokenize, pos, coref', data, config)
 
-            return doc
+            #Merge coref chain to words in session
+            for utt, sentence in zip(data.utterances, doc.sentences):
+                for token, word in zip(utt.tokens, sentence.words):
+                    if token.text == word.text:
+                        #TODO: redundant code with tokenize, pos and adding pos to session. We need to add tokenize and
+                        #pos as a dependency and check here if it was already done. If so, don't do it again.
+                        token.pos = word.pos
+                        token.coref_chains = word.coref_chains
+
+            return data
         except Exception as e:
-            logger.error('Error while doing dependency parsing', e, '(de68082a)')
-            raise Exception('Error while doing dependency parsing (de68082a)')
+            logger.error('Error while doing coreference parsing', e, '(de68082a)')
+            raise Exception('Error while doing coreference parsing (de68082a)')

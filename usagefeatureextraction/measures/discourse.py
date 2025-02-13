@@ -1,14 +1,13 @@
 from abc import ABC
 from collections import Counter, defaultdict
-import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils
 
 
 class Reflexiveness(MeasureInterface):
-    def calculate(self, document, config: {}) -> {}:
-        coref_list = self._extract_coref_chains(document)
+    def calculate(self, data, config: {}) -> {}:
+        coref_list = self._extract_coref_chains(data)
         anaphoras, cataphoras = self._calculate_endophoras(coref_list)
 
         measures = {
@@ -20,22 +19,22 @@ class Reflexiveness(MeasureInterface):
         return measures
 
     @staticmethod
-    def _extract_coref_chains(doc) -> []:
+    def _extract_coref_chains(data) -> []:
         """
-        Stanza attaches coreferences to the document at the word level. It's inconvenient to access and manipulate,
+        We get the coreferents from the tagger at the word level. It's inconvenient to access and manipulate,
         so we create a list of all coref_chains objects as json and append the index of the word and sentence it belongs to.
-       :param doc: Stanza document containing coreferences
-       :return: List of coreference chains with word id
+       :param data: Session object containing coreferences from Stanza.
+       :return: List of coreference chains with token id
         """
         coref_list = []
-        for sentence in doc.sentences:
-            for word in sentence.words:
-                for c in word.coref_chains:
+        for utt_idx, utt in enumerate(data.utterances):
+            for token_idx, token in enumerate(utt.tokens):
+                for c in token.coref_chains:
                     coref = c.to_json()
-                    coref['word'] = word.text
-                    coref['pos'] = word.pos
-                    coref['word_idx'] = word.id - 1
-                    coref['sentence_idx'] = sentence.index
+                    coref['word'] = token.text
+                    coref['pos'] = token.pos
+                    coref['token_idx'] = token_idx
+                    coref['utterance_idx'] = utt_idx
                     coref_list.append(coref)
 
         return coref_list
@@ -75,7 +74,8 @@ class Reflexiveness(MeasureInterface):
             grouped_corefs[c['index']].append(c)
 
         for group in grouped_corefs.values():
-            ref_idx = next((i for i, g in enumerate(group) if g.get("is_representative") and g.get("pos") is not "DET"),
+            # Find index of referent. For example, index 1 in the sequence 'The woman, she...' because woman is the referent.
+            ref_idx = next((i for i, g in enumerate(group) if g.get("is_representative") and g.get("pos") != "DET"),
                            None)
 
             if ref_idx is not None:
@@ -83,7 +83,7 @@ class Reflexiveness(MeasureInterface):
                     if item.get('pos') == 'PRON':
                         if idx < ref_idx:
                             nb_cataphoras += 1
-                        else:
+                        elif idx > ref_idx:
                             nb_anaphoras += 1
             else:
                 raise Exception
@@ -112,7 +112,6 @@ class Expressions(MeasureInterface, ABC):
 
 class Pauses(MeasureInterface, ABC):
 
-    #TODO: check which type of words and clause the pause is in front of. 
     def calculate(self, data, config: {}) -> {}:
         """
         Filler words are onomatopoeias such as "um", "uh", "er", etc.
@@ -131,7 +130,8 @@ class Pauses(MeasureInterface, ABC):
         """
         total_time_duration_pause = durée totale des pauses ayant un timestamp et non un marqueur de pause.
         """
-        pause_types = {
+        # TODO: Add which type of clause the pause is in front of.
+        pauses = {
             'SHORT_pauses': {'number': 0},
             'MEDIUM_pauses': {'number': 0},
             'LONG_pauses': {'number': 0},
@@ -143,20 +143,25 @@ class Pauses(MeasureInterface, ABC):
         for ut in data.utterances:
             for idx, t in enumerate(ut.tokens):
                 if t.token_type.name == 'PAUSE':
-                    pause_types['total_pauses']['number'] += 1
-                    pause_types[t.pause_type.name + '_pauses']['number'] += 1
+                    pauses['total_pauses']['number'] += 1
+                    pauses[t.pause_type.name + '_pauses']['number'] += 1
                     if t.pause_type.name == 'DURATION':
-                        #Todo: test if this work with an example
-                        pause_types['total_time_duration_pauses'] += t.pause_type.value
+                        #Todo: test if this works with an example
+                        pauses['total_time_duration_pauses'] += t.pause_type.value
 
-                    next_item = ut.tokens[idx + 1].pos.value if ut.tokens[idx + 1].token_type.name == 'WORD' \
+                    next_item = ut.tokens[idx + 1].pos if ut.tokens[idx + 1].token_type.name == 'WORD' \
                         else ut.tokens[idx + 1].token_type.name
-                    if pause_types[t.pause_type.name + '_pauses'].get(next_item):
-                        pause_types[t.pause_type.name + '_pauses'][next_item] += 1
-                    else:
-                        pause_types[t.pause_type.name + '_pauses'].update({next_item: 1})
 
-        return pause_types
+                    if pauses[t.pause_type.name + '_pauses'].get(next_item):
+                        pauses[t.pause_type.name + '_pauses'][next_item] += 1
+                    else:
+                        pauses[t.pause_type.name + '_pauses'].update({next_item: 1})
+
+                    #Indicated sentence starts with a pause. No need for end of sentence as that would be tailing off.
+                    if idx == 0:
+                        pauses[t.pause_type.name + '_pauses'].update({"Beg_of_sentence": 1})
+
+        return pauses
 
 
 class Speech(MeasureInterface, ABC):

@@ -70,9 +70,10 @@ def test_execute_dependencies_en():
 
 '''
 
+
 def test_execute_coreference():
     data = th.make_session_object(["The woman, she is washing the dishes. They are getting cookies."], {'en'})
-    doc = nlp.Coreferences().execute(data, {'lang': 'en'})
+    data = nlp.Coreferences().execute(data, {'lang': 'en'})
 
-    assert doc is not None
-    #assert all(word.coref_chains is not None for sentence in doc.sentences for word in sentence.words)
+    assert isinstance(data, Session)
+    assert all(tokens.coref_chains is not None for utt in data.utterances for tokens in utt.tokens)
