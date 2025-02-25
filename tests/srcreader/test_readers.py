@@ -7,37 +7,38 @@ from usagefeatureextraction.srcreader.textreader import TextReader
 current_dir = os.path.dirname(__file__)
 TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 
+class TestChaReader:
+    def test_chareader(self):
+        reader = ChaReader()
+        content = reader.read(TEST_DATA_PATH + "simple_001-0.cha", {})
 
-def test_chareader():
-    reader = ChaReader()
-    content = reader.read(TEST_DATA_PATH + "simple_001-0.cha", {})
-
-    assert content
-    assert len(content.participants) == 1
-    for val in content.participants:
-        assert val.code == 'PAR'
-
-
-def test_chareader_no_file():
-    reader = ChaReader()
-    path = TEST_DATA_PATH + "simple_999-9.cha"
-    with pytest.raises(FileNotFoundError) as excinfo:
-        content = reader.read(path, {})
-
-    assert str(excinfo.value) == f"Could not find file {path} (fa0a7fb9)"
+        assert content
+        assert len(content.participants) == 1
+        for val in content.participants:
+            assert val.code == 'PAR'
 
 
-def test_textreader():
-    reader = TextReader()
-    content = reader.read(TEST_DATA_PATH + "simple_text.txt", {"lang": "en"})
+    def test_chareader_no_file(self):
+        reader = ChaReader()
+        path = TEST_DATA_PATH + "simple_999-9.cha"
+        with pytest.raises(FileNotFoundError) as excinfo:
+            content = reader.read(path, {})
 
-    assert content
+        assert str(excinfo.value) == f"Could not find file {path} (fa0a7fb9)"
 
 
-def test_textreader_no_file():
-    reader = TextReader()
-    path = TEST_DATA_PATH + "simple_nofile.txt"
-    with pytest.raises(FileNotFoundError) as excinfo:
-        content = reader.read(path, {"lang": "en"})
+class TestTextReader:
+    def test_textreader(self):
+        reader = TextReader()
+        content = reader.read(TEST_DATA_PATH + "simple_text.txt", {"lang": "en"})
 
-    assert str(excinfo.value) == f"Could not find file {path} (3abe0708)"
+        assert content
+
+
+    def test_textreader_no_file(self):
+        reader = TextReader()
+        path = TEST_DATA_PATH + "simple_nofile.txt"
+        with pytest.raises(FileNotFoundError) as excinfo:
+            content = reader.read(path, {"lang": "en"})
+
+        assert str(excinfo.value) == f"Could not find file {path} (3abe0708)"

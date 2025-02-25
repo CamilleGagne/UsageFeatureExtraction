@@ -3,7 +3,6 @@ import os
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
 import usagefeatureextraction as ufe
 
-
 current_dir = os.path.dirname(__file__)
 dependencies_path = os.path.join(current_dir, 'dependencies.json')
 
