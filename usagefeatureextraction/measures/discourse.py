@@ -1,5 +1,6 @@
 from abc import ABC
 from collections import Counter, defaultdict
+import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils

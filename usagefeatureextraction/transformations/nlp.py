@@ -1,6 +1,7 @@
 from noisy_speech_eval import Session
 from stanza import Pipeline
 
+from stanza import Pipeline, Document
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
 from usagefeatureextraction import utils
 import log_config

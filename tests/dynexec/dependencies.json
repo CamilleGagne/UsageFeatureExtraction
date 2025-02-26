@@ -17,6 +17,12 @@
       "call": "usagefeatureextraction.transformations.nlp.Coreferences"
     },
     {
+      "name": "coreference",
+      "description": "Coreference extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
+    },
+    {
       "name": "normalize",
       "description": "Removes the '0' character found at the start of French transcriptions.",
       "dependencies":[],
@@ -32,6 +38,12 @@
     }
   ],
   "measures": [
+     {
+      "name": "reflexiveness",
+      "description": "Measures missing referent and different types of coreferences",
+      "dependencies":["coreference"],
+      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
+    },
      {
       "name": "disfluencies",
       "description": "Number of repetitions and retracing made by the participant.",
