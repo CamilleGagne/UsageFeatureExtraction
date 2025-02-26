@@ -1,9 +1,9 @@
 import usagefeatureextraction.srcreader.textreader as tr
 import noisy_speech_eval as nse
-from stanza import Pipeline
+from stanza import Pipeline, Document
 
 
-def make_session_object(text, language):
+def make_session_object(text, language) -> nse.Session:
     """
     Function that transforms a text input into a session object. Used to create test data.
 
@@ -15,7 +15,7 @@ def make_session_object(text, language):
     return nse.Session("test_file", utterances, session_metadata, language)
 
 
-def make_stanza_document(text, language):
+def make_stanza_document(text, language) -> Document:
     """
      Function that transforms a text input into a Stanza document. Used to create test data.
 

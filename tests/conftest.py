@@ -1,7 +1,7 @@
 import builtins
 
 '''
-Pytest ne montre pas les 'print statement' par default. La fonction suivante nous permet d'utiliser 'print'
+Pytest ne montre pas les 'print statements' par defaut. La fonction suivante nous permet d'utiliser 'print'
 dans les tests et de voir un output dans le terminal
 '''
 
