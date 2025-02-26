@@ -7,6 +7,7 @@ from usagefeatureextraction.srcreader.textreader import TextReader
 current_dir = os.path.dirname(__file__)
 TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 
+
 class TestChaReader:
     def test_chareader(self):
         reader = ChaReader()
@@ -16,7 +17,6 @@ class TestChaReader:
         assert len(content.participants) == 1
         for val in content.participants:
             assert val.code == 'PAR'
-
 
     def test_chareader_no_file(self):
         reader = ChaReader()
@@ -33,7 +33,6 @@ class TestTextReader:
         content = reader.read(TEST_DATA_PATH + "simple_text.txt", {"lang": "en"})
 
         assert content
-
 
     def test_textreader_no_file(self):
         reader = TextReader()
