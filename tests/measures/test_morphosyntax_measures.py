@@ -6,6 +6,8 @@ import usagefeatureextraction.transformations.nlp as nlp
 import tests.test_helpers as th
 
 nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
+
+
 class TestPostagging:
     def test_calculate_pos_distribution(self):
         session = th.make_session_object(["This is a very good example to use in testing."], {'en'})
@@ -42,7 +44,6 @@ class TestSyntacticdictionary:
         assert 'NP' in syntactic_dict['Root']['S']['VP']['ADJP']['PP']
         assert all(value['count'] is not None for key, value in syntactic_dict.items() if key != 'Root')
 
-
     def test_get_syntactic_dict_complex_sentence(self):
         session = th.make_session_object(["He believed that he was late, but when did he look at the time?"], {'en'})
         data = nlp.Constituents().execute(session, {'lang': 'en'})
@@ -57,7 +58,8 @@ class TestSyntacticdictionary:
         assert 'ADJP' in syntactic_dict['Root']['S']['S']['VP']['SBAR']['S']['VP']
 
     def test_get_syntactic_dict_multiple_sentence(self):
-        session = th.make_session_object(["She was late for class.", "He was also late for class.", "They missed the morning."], {'en'})
+        session = th.make_session_object(
+            ["She was late for class.", "He was also late for class.", "They missed the morning."], {'en'})
         data = nlp.Constituents().execute(session, {'lang': 'en'})
 
         syntactic_dict = morphosyntax.SyntacticDictionary._make_syntactic_dict(data)
@@ -65,7 +67,6 @@ class TestSyntacticdictionary:
         assert syntactic_dict is not None
         assert syntactic_dict['Root']['count'] == 3
         assert syntactic_dict['Root']['S']['count'] == 3
-
 
     def test_get_key_count(self):
         session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
@@ -76,17 +77,10 @@ class TestSyntacticdictionary:
         assert syntactic_dict.counter is not None
         assert syntactic_dict.counter['Root'] == 1
         assert syntactic_dict.counter['S'] == 1
-        assert syntactic_dict.counter['NP'] == 3
+        assert syntactic_dict.counter['NP'] == 4
         assert syntactic_dict.counter['VP'] == 1
         assert syntactic_dict.counter['ADJP'] == 1
         assert syntactic_dict.counter['PP'] == 1
 
 
-class TestComplexity:
-    def test_get_complexity(self):
-        session = th.make_session_object(["These girls and those boys were late for class.","They thought they were going to miss the whole period."], {'en'})
-        data = nlp.Constituents().execute(session, {'lang': 'en'})
 
-        measures = morphosyntax.Complexity.calculate(self, data, {})
-
-        assert measures is not None

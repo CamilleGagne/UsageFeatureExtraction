@@ -32,7 +32,7 @@ def create_session_object(text, path) -> tuple:
     session_metadata = {'participants': [], 'date': "", 'file_path': path, 'ages': "", 'languages': ""}
     utterances = []
     for u in text:
-        proto_tokens = re.split(r'(\W+)', u)
+        proto_tokens = re.split(r"([^\w']+)", u)
         proto_tokens = [proto_tokens.strip() for proto_tokens in proto_tokens]
         utterance_tokens = []
         while proto_tokens:

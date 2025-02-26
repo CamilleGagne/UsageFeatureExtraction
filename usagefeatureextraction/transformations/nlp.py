@@ -16,9 +16,9 @@ class Postagging(TransformationInterface):
 
             # Merge info form tagger in session object
             for utt, sentence in zip(data.utterances, doc.sentences):
-                for token, word in zip(utt.tokens, sentence.words):
-                    if token.text == word.text:
-                        token.pos = word.pos
+                for v_token, word in zip(utt.verbatim_tokens, sentence.words):
+                    if v_token.text == word.text:
+                        v_token.pos = word.pos
 
             if config.get("postagging_corrections"):
                 return Postagging._adjust_pos_tags(data, config)
@@ -44,9 +44,9 @@ class Postagging(TransformationInterface):
                             word.pos = "VERB"
                             utt.verbatim_tokens[idx - 1].pos = 'AUX'
 
-                    # We don't incorporate the word "throat", because in DementiaBank
-                    # it is a mark of participants clearing their throats
-                    utt.tokens = [word for word in utt.tokens for utt in data.utterances if word.text != 'throat']
+                # We don't incorporate the word "throat", because in DementiaBank
+                # it is a mark of participants clearing their throats
+                utt.tokens = [word for word in utt.tokens if word.text != 'throat']
 
         return data
 
@@ -78,14 +78,28 @@ class Coreferences(TransformationInterface):
 
             #Merge coref chain to words in session
             for utt, sentence in zip(data.utterances, doc.sentences):
-                for token, word in zip(utt.tokens, sentence.words):
-                    if token.text == word.text:
+                for v_token, word in zip(utt.tokens, sentence.words):
+                    if v_token.text == word.text:
                         #TODO: redundant code with tokenize, pos and adding pos to session. We need to add tokenize and
                         #pos as a dependency and check here if it was already done. If so, don't do it again.
-                        token.pos = word.pos
-                        token.coref_chains = word.coref_chains
+                        v_token.pos = word.pos
+                        v_token.coref_chains = word.coref_chains
 
             return data
         except Exception as e:
             logger.error('Error while doing coreference parsing', e, '(de68082a)')
             raise Exception('Error while doing coreference parsing (de68082a)')
+
+
+class Constituents(TransformationInterface):
+    def execute(self, data, config: {}) -> Session:
+        try:
+            doc = utils.get_stanza_document('tokenize, pos, constituency', data, config)
+
+            for utt, sentence in zip(data.utterances, doc.sentences):
+                utt.constituents = sentence.constituency
+
+            return data
+        except Exception as e:
+            logger.error('Error while getting constituents', e, '(86e4c5f4)')
+            raise Exception('Error while getting constituents (86e4c5f4)')

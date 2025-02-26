@@ -4,6 +4,12 @@
      ["text", "lexicon"]
   ],
   "transformations": [
+     {
+      "name": "constituents",
+      "description": "Constituent extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.Constituents"
+    },
     {
       "name": "coreference",
       "description": "Coreference extraction using Stanza",
@@ -27,23 +33,10 @@
   ],
   "measures": [
      {
-      "name": "reflexiveness",
-      "description": "Measures missing referent and different types of coreferences",
-      "dependencies":["coreference"],
-      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
-    },
-     {
       "name": "disfluencies",
       "description": "Number of repetitions and retracing made by the participant.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies",
-      "parameters": []
-    },
-     {
-      "name": "lexical_diversity",
-      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
-      "dependencies":[],
-      "call": "usagefeatureextraction.measures.lexical.Diversity",
       "parameters": []
     },
     {
@@ -65,6 +58,13 @@
       "description": "Measures of incomplete words, sentences and interjections according to interjections.json.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Fragments",
+      "parameters": []
+    },
+    {
+      "name": "lexical_diversity",
+      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
+      "dependencies":[],
+      "call": "usagefeatureextraction.measures.lexical.Diversity",
       "parameters": []
     },
      {
@@ -89,10 +89,23 @@
       "parameters": []
     },
     {
+      "name": "reflexiveness",
+      "description": "Measures missing referent and different types of coreferences",
+      "dependencies":["coreference"],
+      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
+    },
+    {
       "name": "speech",
       "description": "Measures pertaining to the participant's speech, such as the duration and the number of false-starts.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Speech",
+      "parameters": []
+    },
+    {
+      "name": "syntactic_complexity",
+      "description": "",
+      "dependencies":["constituents"],
+      "call":"usagefeatureextraction.measures.morphosyntax.Complexity",
       "parameters": []
     }
   ],

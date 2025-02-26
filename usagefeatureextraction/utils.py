@@ -6,6 +6,9 @@ import log_config
 
 logger = log_config.setup_logger()
 
+#https://catalog.ldc.upenn.edu/docs/LDC99T42/prsguid1.pdf
+CLAUSE_LABELS = ["NP", "VP", "SBAR", "PP", "ADJP", "S", "ADVP", "SINV", "SBARQ", "SQ", "WHADVP", "FRAG"]
+
 
 def get_list_items(config, list_name):
     """
