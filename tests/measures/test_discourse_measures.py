@@ -31,7 +31,7 @@ def test_pauses_calculate():
 
 
 def test_pauses_calculate_pause_types():
-    data = nse.Session.from_chat(TEST_DATA_PATH + 'simple_001-0.cha')
+    data = nse.Session.from_chat(TEST_DATA_PATH + 'cha_files/simple_001-0.cha')
     pause_types = discourse.Pauses._calculate_pause_types(data)
     assert pause_types['short_pauses'] == 1
     assert pause_types['medium_pauses'] == 1

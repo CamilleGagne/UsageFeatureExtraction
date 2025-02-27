@@ -326,3 +326,4 @@ fabric.properties
 /DementiaBank/
 /out/
 /build/
+/tests/test_data/actual_data/

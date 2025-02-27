@@ -12,7 +12,7 @@ TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 
 # ============ TESTS DISFLUENCIES ============
 def test_disfluencies_count_repetitions():
-    data = nse.Session.from_chat(TEST_DATA_PATH + 'simple_001-0.cha')
+    data = nse.Session.from_chat(TEST_DATA_PATH + 'cha_files/simple_001-0.cha')
     nb_repetitions = lexical.Disfluencies._count_repetitions(data)
     assert nb_repetitions == 0
 

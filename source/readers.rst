@@ -1,3 +1,5 @@
+.. _readers:
+
 Readers
 ==========
 Usage Feature Extraction accepte deux types de fichier:

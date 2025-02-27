@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from enum import Enum
-from os import path
+from os import path, listdir
+from os.path import isfile, join
 from pathlib import Path
 from pydoc import locate
 import copy
@@ -9,6 +10,8 @@ import json
 import log_config
 
 logger = log_config.setup_logger()
+
+DEPENDENCY_FILE = path.join(path.dirname(__file__), 'dependencies.json')
 
 
 class UnitType(Enum):
@@ -31,18 +34,26 @@ class Unit:
 
 class Orchestrator:
 
-    def __init__(self, depend_file: str, config: {}):
-        if not path.exists(depend_file):
-            logger.error(f"{depend_file} is not found! (75bfd75f)")
-            raise FileNotFoundError(f"{depend_file} is not found! (75bfd75f)")
-
+    def __init__(self, config: {}, pipelines=None):
         self.config = config
-        raw = json.load(open(depend_file, "r", encoding="UTF-8"))
+
+        #Read dependency file
+        raw = json.load(open(DEPENDENCY_FILE, "r", encoding="UTF-8"))
+
+        #If user made their own pipelines
+        if pipelines:
+            if not path.exists(pipelines):
+                logger.error(f"{pipelines} is not found! (75bfd75f)")
+                raise FileNotFoundError(f"{pipelines} is not found! (75bfd75f)")
+            self.pipeline_raw = json.load(open(pipelines, "r", encoding="UTF-8"))["pipelines"]
+        else:
+            self.pipeline_raw = raw["pipelines"]
+
         if self._validate(raw):
             self.deps = raw
 
             self.pipelines = []
-            for p in raw["pipelines"]:
+            for p in self.pipeline_raw:
                 self.pipelines.append(p)
 
             self.sources = {}
@@ -158,13 +169,15 @@ class Orchestrator:
         :param file_info: File path to read or pipeline
         :return: Reader Unit
         """
-        reader = ""
         # Find reader in a pipeline
         if isinstance(file_info, list):
-            if "cha" in file_info:
-                reader = self._get_unit("cha")
-            elif "txt" in file_info:
-                reader = self._get_unit("text")
+            for k in self.sources.keys():
+                if k in file_info:
+                    reader = self._get_unit(k)
+                    break
+            else:
+                logger.error(f"No reader found in pipeline (cd8e6066)")
+                raise Exception(f"No reader found in pipeline (cd8e6066)")
         elif path.isfile(file_info):
             ext = Path(file_info).suffix
 
@@ -246,14 +259,15 @@ class Orchestrator:
 
         return stat
 
-    def run_all(self, in_files: []) -> {}:
+    def run_all(self, files: list[str] | str) -> {}:
         """
         Executes every pipeline defined on every file.
 
-        :param in_files: Array of source files to analyze
+        :param files: Array of source files to analyze or path containing the source files.
         :return: Dictionary of all measures calculated for each file.
         """
         measures = {}
+        in_files = self._retrieve_file_list(files)
         # For the provided input type (file extension for now), get all the runnable pipelines
         runable_pl = self._find_pipelines(in_files[0])
 
@@ -265,28 +279,39 @@ class Orchestrator:
                 stat = self._execute_pipeline(tasks_list, session)
 
                 filename = Path(file).stem
-                measures.update({filename: stat})
+                if filename in measures:
+                    measures[filename].update(stat)
+                else:
+                    measures.update({filename: stat})
 
         return measures
 
-    def run_measure(self, in_files: [], measures: []) -> {}:
+    def run_measures(self, files: list[str] | str, measures: []) -> {}:
         """
         Get the result of a given list of measures applied to a list of inputs.
 
-        :param in_files: Array of files to analyze.
+        :param files: Array of files to analyze or path containing the source files.
         :param measures: List of measure to calculate.
         :return: Dictionary containing measures fo reach file.
         """
         m = {}
         tasks_list = self._extract_tasks(measures)
+        in_files = self._retrieve_file_list(files)
 
         for file in in_files:
             reader = self._find_reader(file)
             session = self._run_unit(reader, file)
-
             stat = self._execute_pipeline(tasks_list, session)
 
             filename = Path(file).stem
             m.update({filename: stat})
 
         return m
+
+    @staticmethod
+    def _retrieve_file_list(files: []) -> []:
+        if isinstance(files, str):
+            if path.isdir(files):
+                return [join(files, f) for f in listdir(files) if path.isfile(join(files, f))]
+        else:
+            return files
