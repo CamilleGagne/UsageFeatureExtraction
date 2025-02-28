@@ -5,15 +5,11 @@ Extraction des caractéristiques et des mesures pour UsAge.
 ### Installation
 
 - Utiliser un environnement virtuel (venv ou autre) avec Python 3.12
-- Créer un dossier appelé 'DementiaBank' à la racine du projet contenant 3 dossiers: control, dementia, nonidentifie.
-- Ajouter les données appropriées dans chaque fichier. Les fichiers devraient être encodés en UTF-8.
-
-
-#### Pour un environnement de développement
 - Installer [Poetry](https://python-poetry.org/docs/main/#installation)
 - Configurer les accès du repo de noisy-speech-eval avec le token actif.
   - Créer un [Personal Access Token (PAT)](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) dans GitLab
   - Dans la commande ci-bas, remplacer '< password >' par la valeur du PAT 
+
 ```
 poetry config http-basic.noisyeval __TOKEN__ <password>
 ```

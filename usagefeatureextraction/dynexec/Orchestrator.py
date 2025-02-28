@@ -275,14 +275,17 @@ class Orchestrator:
             tasks_list = self._extract_tasks(pipeline)
             reader = self._find_reader(pipeline)
             for file in in_files:
-                session = self._run_unit(reader, file)
-                stat = self._execute_pipeline(tasks_list, session)
+                try:
+                    session = self._run_unit(reader, file)
+                    stat = self._execute_pipeline(tasks_list, session)
 
-                filename = Path(file).stem
-                if filename in measures:
-                    measures[filename].update(stat)
-                else:
-                    measures.update({filename: stat})
+                    filename = Path(file).stem
+                    if filename in measures:
+                        measures[filename].update(stat)
+                    else:
+                        measures.update({filename: stat})
+                except RuntimeError as e:
+                    logger.error(str(e))
 
         return measures
 

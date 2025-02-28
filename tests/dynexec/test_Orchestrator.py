@@ -20,7 +20,18 @@ def test_sanity_cha_file_list():
     assert data['simple_001-0'] is not None
     assert len(data['simple_001-0']) == 39
 
-def test_sanity_cha_custom_pipeline_file():
+def test_cha_broken_file():
+    path1 = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+    path2 = TEST_DATA_PATH + "cha_files/broken_001-0.cha"
+    data = ORCH_EN.run_all([path1,path2])
+
+    assert isinstance(data, dict)
+    assert len(data) == 1
+    assert "broken_001-0" not in data
+    assert data['simple_001-0'] is not None
+    assert len(data['simple_001-0']) == 39
+
+def test_cha_custom_pipeline_file():
     path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
     dependencies_path = os.path.join(current_dir, 'custom_pipeline.json')
     orch = Orchestrator({"lang": "en"}, dependencies_path)
@@ -32,7 +43,7 @@ def test_sanity_cha_custom_pipeline_file():
     assert data['simple_001-0'] is not None
     assert len(data['simple_001-0']) == 30
 
-def test_sanity_cha_directory():
+def test_cha_with_directory():
     path = TEST_DATA_PATH + 'cha_files'
     data = ORCH_EN.run_all(path)
 
@@ -45,7 +56,7 @@ def test_sanity_cha_directory():
     assert data['simple_002-0'] is not None
     assert len(data['simple_002-0']) == 39
 
-def test_sanity_cha_no_corrections():
+def test_cha_no_corrections():
     path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
     ORCH_EN.config = {"lang": "en", "postagging_corrections": False}
     data = ORCH_EN.run_all([path])
