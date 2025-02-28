@@ -1,182 +1,187 @@
-import os
+from os import path
+from unittest.mock import patch
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
-import usagefeatureextraction as ufe
-from unittest.mock import patch, MagicMock
-import json
+from usagefeatureextraction.transformations.nlp import Postagging
 
-current_dir = os.path.dirname(__file__)
-TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
-ORCH_EN = Orchestrator({"lang": "en"})
+CURRENT_DIR = path.dirname(__file__)
+TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
 
 
-def test_sanity_cha_file_list():
-    path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    data = ORCH_EN.run_all([path])
+class TestPipelines:
+    orch = Orchestrator({"lang": "en"})
 
-    assert isinstance(data, dict)
-    assert all(isinstance(k, str) for k, v in data.items())
-    assert all(isinstance(v, dict) for k, v in data.items())
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+    def test_run_specific_pipeline(self):
+        path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        data = self.orch.run_pipeline([path], ["FullPipeline"])
 
-def test_cha_broken_file():
-    path1 = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    path2 = TEST_DATA_PATH + "cha_files/broken_001-0.cha"
-    data = ORCH_EN.run_all([path1,path2])
+        assert isinstance(data, dict)
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 39
 
-    assert isinstance(data, dict)
-    assert len(data) == 1
-    assert "broken_001-0" not in data
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+    def test_run_all_pipelines(self):
+        file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE", path.join(CURRENT_DIR, 'test_dependencies.json')):
+            data = self.orch.run_pipeline([file_path])
 
-def test_cha_custom_pipeline_file():
-    path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    dependencies_path = os.path.join(current_dir, 'custom_pipeline.json')
-    orch = Orchestrator({"lang": "en"}, dependencies_path)
-    data = orch.run_all([path])
+        assert isinstance(data, dict)
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 39
 
-    assert isinstance(data, dict)
-    assert all(isinstance(k, str) for k, v in data.items())
-    assert all(isinstance(v, dict) for k, v in data.items())
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 30
+    def test_cha_custom_pipeline_file(self):
+        file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        dependencies_path = path.join(CURRENT_DIR, 'custom_pipeline.json')
+        orch = Orchestrator({"lang": "en"}, dependencies_path)
+        data = orch.run_pipeline([file_path])
 
-def test_cha_with_directory():
-    path = TEST_DATA_PATH + 'cha_files'
-    data = ORCH_EN.run_all(path)
+        assert isinstance(data, dict)
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 30
 
-    assert isinstance(data, dict)
-    assert len(data) == 2
-    assert all(isinstance(k, str) for k, v in data.items())
-    assert all(isinstance(v, dict) for k, v in data.items())
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
-    assert data['simple_002-0'] is not None
-    assert len(data['simple_002-0']) == 39
+    def test_pipeline_with_modification(self):
+        file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        self.orch.config = {"lang": "en", "postagging_corrections": False}
 
-def test_cha_no_corrections():
-    path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    ORCH_EN.config = {"lang": "en", "postagging_corrections": False}
-    data = ORCH_EN.run_all([path])
+        with patch.object(Postagging, '_adjust_pos_tags', wraps=Postagging._adjust_pos_tags) as mock_method:
+            data = self.orch.run_pipeline([file_path])
+            mock_method.assert_not_called()
 
-    assert isinstance(data, dict)
-    assert all(isinstance(k, str) for k, v in data.items())
-    assert all(isinstance(v, dict) for k, v in data.items())
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+        assert isinstance(data, dict)
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 39
 
 
-def test_orchestrator_run_measures():
-    path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    data = ORCH_EN.run_measures([path], ["disfluencies", "errors", "pos_distribution"])
+class TestFilesHandling:
+    orch = Orchestrator({"lang": "en"})
 
-    assert isinstance(data, dict)
-    assert len(data) == 1
-    assert all(isinstance(k, str) for k, v in data.items())
-    assert all(isinstance(v, dict) for k, v in data.items())
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 13
+    def test_cha_broken_file(self):
+        path1 = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        path2 = TEST_DATA_PATH + "cha_files/broken_001-0.cha"
+        data = self.orch.run_pipeline([path1, path2])
 
+        assert isinstance(data, dict)
+        assert len(data) == 1
+        assert "broken_001-0" not in data
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 39
 
-def test_orchestrator_run_measures_no_corrections():
-    path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    ORCH_EN.config = {"lang": "en", "postagging_corrections": False}
-    data = ORCH_EN.run_measures([path], ["disfluencies", "errors"])
+    def test_cha_with_directory(self):
+        path = TEST_DATA_PATH + 'cha_files'
+        data = self.orch.run_pipeline(path)
 
-    assert len(data) == 1
-    assert all(isinstance(k, str) for k, v in data.items())
-    assert all(isinstance(v, dict) for k, v in data.items())
-    assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 9
-
-
-def test_extract_tasks():
-    tasks_list = ORCH_EN._extract_tasks(["cha", "lexicon", "pos_distribution"])
-
-    assert tasks_list is not None
-    assert isinstance(tasks_list, list)
-    assert all(isinstance(item, list) for item in tasks_list)
-    assert len(tasks_list) == 3
-    assert len(tasks_list[0]) == 1
-    assert len(tasks_list[1]) == 2
-    assert len(tasks_list[2]) == 2
+        assert isinstance(data, dict)
+        assert len(data) == 2
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 39
+        assert data['simple_002-0'] is not None
+        assert len(data['simple_002-0']) == 39
 
 
-def test_find_reader_cha():
-    path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-    reader = ORCH_EN._find_reader(path)
+class TestMeasures:
+    orch = Orchestrator({"lang": "en"})
 
-    assert isinstance(reader, ufe.dynexec.Orchestrator.Unit)
-    assert reader.utype.name == 'READER'
-    assert reader.name == 'cha'
+    def test_orchestrator_run_measures(self):
+        path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        data = self.orch.run_measures([path], ["disfluencies", "errors", "pos_distribution"])
 
+        assert isinstance(data, dict)
+        assert len(data) == 1
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 13
 
-def test_find_reader_from_pipeline_cha():
-    reader = ORCH_EN._find_reader(['cha', 'pos_tagging'])
+    def test_measures_with_modification(self):
+        path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        self.orch.config = {"lang": "en", "postagging_corrections": False}
 
-    assert isinstance(reader, ufe.dynexec.Orchestrator.Unit)
-    assert reader.utype.name == 'READER'
-    assert reader.name == 'cha'
+        with patch.object(Postagging, '_adjust_pos_tags', wraps=Postagging._adjust_pos_tags) as mock_method:
+            data = self.orch.run_measures([path], ["disfluencies", "errors", "pos_distribution"])
+            mock_method.assert_not_called()
 
-
-def test_find_reader_text():
-    path = TEST_DATA_PATH + "text_files/simple_text.txt"
-    reader = ORCH_EN._find_reader(path)
-
-    assert isinstance(reader, ufe.dynexec.Orchestrator.Unit)
-    assert reader.utype.name == 'READER'
-    assert reader.name == 'text'
-
-
-def test_find_reader_from_pipeline_text():
-    reader = ORCH_EN._find_reader(['text', 'lexicon', 'errors'])
-
-    assert isinstance(reader, ufe.dynexec.Orchestrator.Unit)
-    assert reader.utype.name == 'READER'
-    assert reader.name == 'text'
+        assert isinstance(data, dict)
+        assert len(data) == 1
+        assert all(isinstance(k, str) for k, v in data.items())
+        assert all(isinstance(v, dict) for k, v in data.items())
+        assert data['simple_001-0'] is not None
+        assert len(data['simple_001-0']) == 13
 
 
-# ============ TESTS DEPENDENCIES AND PARAMETERS ============
+class TestOrchestratorUtils:
+    orch = Orchestrator({"lang": "en"})
 
-unit = Unit({
-    "name": "measure1",
-    "description": "Description3",
-    "dependencies": ["transformation2::param_one:True"],
-    "call": "",
-    "parameters": []
-}, UnitType.MEASURE)
-parameters_path = os.path.join(current_dir, 'test_parameters.json')
+    unit = Unit({
+        "name": "measure1",
+        "description": "Description3",
+        "dependencies": ["transformation2::param_one:True"],
+        "call": "",
+        "parameters": []
+    }, UnitType.MEASURE)
+    parameters_path = path.join(CURRENT_DIR, 'test_parameters.json')
 
+    def test_get_dependencies_and_update_config_no_params(self):
+        with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE", self.parameters_path):
+            orch = Orchestrator({"lang": "en"})
+            dependencies = orch._get_dependencies_and_update_config(self.unit)
 
-def test_get_dependencies_and_update_config_no_params():
-    with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE", parameters_path):
-        orch = Orchestrator({"lang": "en"})
-        dependencies = orch._get_dependencies_and_update_config(unit)
+        assert dependencies is not None
+        assert orch.config is not None
+        assert orch.config['param_one'] is True
+        assert len(orch.config) == 2
+        assert isinstance(dependencies, list)
+        assert dependencies[0].name == "transformation1"
+        assert dependencies[1].name == "transformation2"
+        assert dependencies[2].name == "measure1"
+        assert all(isinstance(item, Unit) for item in dependencies)
 
-    assert dependencies is not None
-    assert orch.config is not None
-    assert orch.config['param_one'] is True
-    assert len(orch.config) == 2
-    assert isinstance(dependencies, list)
-    assert dependencies[0].name == "transformation1"
-    assert dependencies[1].name == "transformation2"
-    assert dependencies[2].name == "measure1"
-    assert all(isinstance(item, Unit) for item in dependencies)
+    def test_get_dependencies_and_update_config_with_params(self):
+        with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE", self.parameters_path):
+            orch = Orchestrator({"lang": "en", "param_one": False})
+            dependencies = orch._get_dependencies_and_update_config(self.unit)
 
+        assert dependencies is not None
+        assert orch.config is not None
+        assert orch.config['param_one'] is False
+        assert len(orch.config) == 2
+        assert isinstance(dependencies, list)
+        assert dependencies[0].name == "transformation1"
+        assert dependencies[1].name == "transformation2"
+        assert dependencies[2].name == "measure1"
+        assert all(isinstance(item, Unit) for item in dependencies)
 
-def test_get_dependencies_and_update_config_with_params():
-    with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE", parameters_path):
-        orch = Orchestrator({"lang": "en", "param_one": False})
-        dependencies = orch._get_dependencies_and_update_config(unit)
+    def test_extract_tasks(self):
+        tasks_list = self.orch._extract_tasks(["cha", "lexicon", "pos_distribution"])
 
-    assert dependencies is not None
-    assert orch.config is not None
-    assert orch.config['param_one'] is False
-    assert len(orch.config) == 2
-    assert isinstance(dependencies, list)
-    assert dependencies[0].name == "transformation1"
-    assert dependencies[1].name == "transformation2"
-    assert dependencies[2].name == "measure1"
-    assert all(isinstance(item, Unit) for item in dependencies)
+        assert tasks_list is not None
+        assert isinstance(tasks_list, list)
+        assert all(isinstance(item, list) for item in tasks_list)
+        assert len(tasks_list) == 3
+        assert len(tasks_list[0]) == 1
+        assert len(tasks_list[1]) == 2
+        assert len(tasks_list[2]) == 2
+
+    def test_find_reader_cha(self):
+        path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
+        reader = self.orch._find_reader(path)
+
+        assert isinstance(reader, Unit)
+        assert reader.utype.name == 'READER'
+        assert reader.name == 'cha'
+
+    def test_find_reader_text(self):
+        path = TEST_DATA_PATH + "text_files/simple_text.txt"
+        reader = self.orch._find_reader(path)
+
+        assert isinstance(reader, Unit)
+        assert reader.utype.name == 'READER'
+        assert reader.name == 'text'

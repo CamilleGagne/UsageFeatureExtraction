@@ -1,7 +1,9 @@
 {
   "pipelines": [
-     ["cha", "lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity"],
-     ["text", "lexicon"]
+    { "name": "FullPipeline",
+      "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
+      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity"]
+    }
   ],
   "transformations": [
     {

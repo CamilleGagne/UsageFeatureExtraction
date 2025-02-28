@@ -36,6 +36,7 @@ class Orchestrator:
 
     def __init__(self, config: {}, pipelines=None):
         self.config = config
+        self.stats = {}
 
         #Read dependency file
         raw = json.load(open(DEPENDENCY_FILE, "r", encoding="UTF-8"))
@@ -146,50 +147,23 @@ class Orchestrator:
 
         return tasks
 
-    def _find_pipelines(self, file_path: str) -> []:
+    def _find_reader(self, file_info: str) -> Unit:
         """
-        Find all the pipeline for which there is one reader that supports the required file extension.
+        Find the appropriate reader for a given file type.
 
-        :param file_path: File to process, only the extension is used
-        :return: Selected pipelines
-        """
-        if not path.isfile(file_path):
-            logger.error(f"Input file {file_path} is not a file type (d834a866)")
-            raise FileNotFoundError(f"Input file {file_path} is not a file type (d834a866)")
-
-        ext = Path(file_path).suffix
-
-        return [p for p in self.pipelines for u in p if
-                u in self.sources and ext in self.sources[u].extension.split("|")]
-
-    def _find_reader(self, file_info: str | list) -> Unit:
-        """
-        Find the appropriate reader either from a file type or from a pipeline.
-
-        :param file_info: File path to read or pipeline
+        :param file_info: File path to read
         :return: Reader Unit
         """
-        # Find reader in a pipeline
-        if isinstance(file_info, list):
-            for k in self.sources.keys():
-                if k in file_info:
-                    reader = self._get_unit(k)
-                    break
-            else:
-                logger.error(f"No reader found in pipeline (cd8e6066)")
-                raise Exception(f"No reader found in pipeline (cd8e6066)")
-        elif path.isfile(file_info):
+        if path.isfile(file_info):
             ext = Path(file_info).suffix
 
             for source in self.sources.values():
                 if ext in source.extension.split("|"):
-                    reader = self._get_unit(source.name)
+                    return self._get_unit(source.name)
         else:
             # Find reader using file type
             logger.error(f"Input file {file_info} is not a file type or a pipeline (e424286e)")
             raise FileNotFoundError(f"Input file {file_info} is not a file type (e424286e)")
-
-        return reader
 
     def _get_unit(self, unit_name: str) -> Unit:
         """
@@ -259,35 +233,60 @@ class Orchestrator:
 
         return stat
 
-    def run_all(self, files: list[str] | str) -> {}:
+    def _execute_measures(self, in_files, tasks):
         """
-        Executes every pipeline defined on every file.
+        Executes specific measures for all the files provided.
+        :param in_files: List of input files.
+        :param tasks: List of tasks.
+        """
+        for file in in_files:
+            try:
+                reader = self._find_reader(file)
+                session = self._run_unit(reader, file)
+                stat = self._execute_pipeline(tasks, session)
+
+                filename = Path(file).stem
+                if filename in self.stats:
+                    self.stats[filename].update(stat)
+                else:
+                    self.stats.update({filename: stat})
+            except RuntimeError as e:
+                logger.error(str(e))
+
+    @staticmethod
+    def _retrieve_file_list(files: list[str] | str) -> []:
+        """
+        Retrieves file paths from a list.
+        :param files: List of files or directory containing files to extract
+        :returns: List of file paths.
+        """
+        if isinstance(files, str):
+            if path.isdir(files):
+                return [join(files, f) for f in listdir(files) if path.isfile(join(files, f))]
+        else:
+            return files
+
+    def run_pipeline(self, files: list[str] | str, pipeline_names: list[str] | None = None) -> {}:
+        """
+        Executes the pipelines passed in pipeline_names. If no name is provided, the function executes every pipeline.
 
         :param files: Array of source files to analyze or path containing the source files.
+        :param pipeline_names: Names of the pipelines to execute.
         :return: Dictionary of all measures calculated for each file.
         """
-        measures = {}
         in_files = self._retrieve_file_list(files)
-        # For the provided input type (file extension for now), get all the runnable pipelines
-        runable_pl = self._find_pipelines(in_files[0])
+        if pipeline_names is None:
+            pipeline_names = [p["name"] for p in self.pipelines]
 
-        for pipeline in runable_pl:
-            tasks_list = self._extract_tasks(pipeline)
-            reader = self._find_reader(pipeline)
-            for file in in_files:
+        for pipeline in self.pipelines:
+            if pipeline['name'] in pipeline_names:
+                tasks_list = self._extract_tasks(pipeline['measures'])
                 try:
-                    session = self._run_unit(reader, file)
-                    stat = self._execute_pipeline(tasks_list, session)
-
-                    filename = Path(file).stem
-                    if filename in measures:
-                        measures[filename].update(stat)
-                    else:
-                        measures.update({filename: stat})
+                    self._execute_measures(in_files, tasks_list)
                 except RuntimeError as e:
                     logger.error(str(e))
 
-        return measures
+        return self.stats
 
     def run_measures(self, files: list[str] | str, measures: []) -> {}:
         """
@@ -297,24 +296,10 @@ class Orchestrator:
         :param measures: List of measure to calculate.
         :return: Dictionary containing measures fo reach file.
         """
-        m = {}
         tasks_list = self._extract_tasks(measures)
         in_files = self._retrieve_file_list(files)
+        self._execute_measures(in_files, tasks_list)
 
-        for file in in_files:
-            reader = self._find_reader(file)
-            session = self._run_unit(reader, file)
-            stat = self._execute_pipeline(tasks_list, session)
+        return self.stats
 
-            filename = Path(file).stem
-            m.update({filename: stat})
 
-        return m
-
-    @staticmethod
-    def _retrieve_file_list(files: []) -> []:
-        if isinstance(files, str):
-            if path.isdir(files):
-                return [join(files, f) for f in listdir(files) if path.isfile(join(files, f))]
-        else:
-            return files
