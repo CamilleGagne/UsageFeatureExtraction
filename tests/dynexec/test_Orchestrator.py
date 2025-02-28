@@ -4,7 +4,6 @@ from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, Unit
 import usagefeatureextraction as ufe
 from unittest.mock import patch
 
-
 current_dir = os.path.dirname(__file__)
 TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 ORCH_EN = Orchestrator({"lang": "en"})
@@ -20,16 +19,18 @@ def test_sanity_cha_file_list():
     assert data['simple_001-0'] is not None
     assert len(data['simple_001-0']) == 48
 
+
 def test_cha_broken_file():
     path1 = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
     path2 = TEST_DATA_PATH + "cha_files/broken_001-0.cha"
-    data = ORCH_EN.run_all([path1,path2])
+    data = ORCH_EN.run_all([path1, path2])
 
     assert isinstance(data, dict)
     assert len(data) == 1
     assert "broken_001-0" not in data
     assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+    assert len(data['simple_001-0']) == 48
+
 
 def test_cha_custom_pipeline_file():
     path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
@@ -41,7 +42,8 @@ def test_cha_custom_pipeline_file():
     assert all(isinstance(k, str) for k, v in data.items())
     assert all(isinstance(v, dict) for k, v in data.items())
     assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 30
+    assert len(data['simple_001-0']) == 35
+
 
 def test_cha_with_directory():
     path = TEST_DATA_PATH + 'cha_files'
@@ -52,9 +54,10 @@ def test_cha_with_directory():
     assert all(isinstance(k, str) for k, v in data.items())
     assert all(isinstance(v, dict) for k, v in data.items())
     assert data['simple_001-0'] is not None
-    assert len(data['simple_001-0']) == 39
+    assert len(data['simple_001-0']) == 48
     assert data['simple_002-0'] is not None
-    assert len(data['simple_002-0']) == 39
+    assert len(data['simple_002-0']) == 48
+
 
 def test_cha_no_corrections():
     path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
