@@ -6,7 +6,6 @@ import log_config
 
 logger = log_config.setup_logger()
 
-
 def get_list_items(config, list_name):
     """
     For a given list of either expressions, interjection or synonyms,
@@ -16,7 +15,7 @@ def get_list_items(config, list_name):
    :param list_name: Name of the list to retrieve. List is either expression, interjection or synonyms and is in language_configurations
    :return: All items in the list
    """
-    base_path = path.abspath("../language_configurations")
+    base_path = path.join(path.dirname(path.abspath(__file__)), "language_configurations")
     language = config["lang"] if config and config["lang"] is not None else "en"
     file_path = path.join(base_path, language, list_name)
 

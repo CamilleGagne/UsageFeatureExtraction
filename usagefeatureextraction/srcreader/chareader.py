@@ -14,5 +14,12 @@ class ChaReader(SourceReaderInterface):
             logger.error(f"Could not find file {path} (fa0a7fb9)")
             raise FileNotFoundError(f"Could not find file {path} (fa0a7fb9)")
 
-        chat = nse.Session.from_chat(path, participants=['PAR'])
-        return chat
+        try:
+            chat = nse.Session.from_chat(path, participants=['PAR'])
+            return chat
+        except Exception as e:
+            error = f"Error reading file {path} in NSE (a649c94e): {str(e)}"
+            logger.debug(error)
+            raise RuntimeError(error) from e
+
+
