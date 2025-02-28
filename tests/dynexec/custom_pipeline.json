@@ -1,0 +1,6 @@
+{
+  "pipelines": [
+     ["cha", "lexicon","pauses", "errors"],
+     ["cha", "fragments", "disfluencies", "normalize", "speech"]
+  ]
+}

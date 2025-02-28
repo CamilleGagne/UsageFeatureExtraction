@@ -1,3 +1,5 @@
+.. _measures:
+
 Measures
 ============
 Les mesures sont calculées à partir du texte donné et des annotations fournies dans le format `CHAT <https://talkbank.org/manuals/CHAT.html>`_.
@@ -27,23 +29,26 @@ Les mesures suivantes permettent d'observer des caractéristiques qui se rapport
 Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
 
 .. list-table::
+   :header-rows: 1
 
    * - **Mesure**
      - **Description**
    * - filled_pauses
      - Nombre de pause contenant un *filler word* "um", "uh", "er"
    * - pauses_types
-     - | Nombre de pauses différentes :
+     - Nombre de pauses différentes :
        - *short*  : (.) selon le format CHAT
        - *medium* : (..) selon le format CHAT
        - *long*   : (...) selon le format CHAT
        - *total_time_duration_pause* : durée totale des pauses ayant un timestamp.
        - *total_duration_time* : nombre total de pauses ayant un timestamp.
-       - *total_pauses*: nombre total de pause calculées
+       - *total_pauses* : nombre total de pause calculées
    * - syllable_pauses
-     - Nombre de pauses entre les syllabes (ex:ex: rhi^noceros)
+     - Nombre de pauses entre les syllabes (ex: ex: rhi^noceros)
    * - unfilled_pauses
      - Nombre de pauses qui ne contiennent aucun son.
+
+
 
 
 

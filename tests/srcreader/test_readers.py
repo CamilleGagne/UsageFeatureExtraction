@@ -11,7 +11,7 @@ TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 class TestChaReader:
     def test_chareader(self):
         reader = ChaReader()
-        content = reader.read(TEST_DATA_PATH + "simple_001-0.cha", {})
+        content = reader.read(TEST_DATA_PATH + "cha_files/simple_001-0.cha", {})
 
         assert content
         assert len(content.participants) == 1
@@ -30,7 +30,7 @@ class TestChaReader:
 class TestTextReader:
     def test_textreader(self):
         reader = TextReader()
-        content = reader.read(TEST_DATA_PATH + "simple_text.txt", {"lang": "en"})
+        content = reader.read(TEST_DATA_PATH + "text_files/simple_text.txt", {"lang": "en"})
 
         assert content
 

@@ -1,6 +1,10 @@
+.. _transformations:
+
 Transformations
 ==================
-
+Certaines mesures nécessitent que des transformations aient été préalablement apportées au fichier. Ces transformations sont
+indiquées dans le fichier **dynexec/dependencies.json** décrivant les mesures disponibles et sont gérées automatiquement par
+Usage Feature Extraction lorsqu'une mesure est demandée.
 
 Nlp
 ------
