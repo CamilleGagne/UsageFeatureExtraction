@@ -19,7 +19,8 @@ La librairie fonctionne à l'aide de pipelines pouvant effectuer des transformat
   :maxdepth: 1
   :caption: Contents:
 
-  pipelines
+  utilisation
+  pipeline
   measures
   transformations
   readers
