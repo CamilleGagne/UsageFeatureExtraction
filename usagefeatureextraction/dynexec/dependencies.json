@@ -1,8 +1,9 @@
 {
   "pipelines": [
-    { "name": "FullPipeline",
+    {
+      "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity"]
+      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity", "reflexiveness"]
     }
   ],
   "transformations": [
@@ -83,6 +84,12 @@
       "dependencies":["postagging::postagging_corrections:True"],
       "call":  "usagefeatureextraction.measures.morphosyntax.Distribution",
       "parameters": []
+    },
+    {
+      "name": "reflexiveness",
+      "description": "Measures missing referent and different types of coreferences",
+      "dependencies":["coreference"],
+      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
     },
     {
       "name": "speech",

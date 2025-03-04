@@ -74,11 +74,11 @@ class Pauses(MeasureInterface, ABC):
 
 class Reflexiveness(MeasureInterface):
     def calculate(self, data, config: {}) -> {}:
-        coref_list = self._extract_coref_chains(data)
-        anaphoras, cataphoras = self._calculate_endophoras(coref_list)
+        coref_list = Reflexiveness._extract_coref_chains(data)
+        anaphoras, cataphoras = Reflexiveness._calculate_endophoras(coref_list)
 
         measures = {
-            "nb_empty_coref": self._calculate_empty_coref(coref_list),
+            "nb_empty_coref": Reflexiveness._calculate_empty_coref(coref_list),
             "nb_anaphoras": anaphoras,
             "nb_cataphoras": cataphoras
         }

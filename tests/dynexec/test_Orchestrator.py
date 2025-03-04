@@ -6,7 +6,7 @@ from usagefeatureextraction.transformations.nlp import Postagging
 
 CURRENT_DIR = path.dirname(__file__)
 TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
-
+SIMPLE_001_COMPLETE_MEASURES = 42
 
 class TestPipelines:
     orch = Orchestrator({"lang": "en"})
@@ -19,7 +19,7 @@ class TestPipelines:
         assert all(isinstance(k, str) for k, v in data.items())
         assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 39
+        assert len(data['simple_001-0']) == SIMPLE_001_COMPLETE_MEASURES
 
     def test_run_all_pipelines(self):
         file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
@@ -30,7 +30,7 @@ class TestPipelines:
         assert all(isinstance(k, str) for k, v in data.items())
         assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 39
+        assert len(data['simple_001-0']) == SIMPLE_001_COMPLETE_MEASURES
 
     def test_cha_custom_pipeline_file(self):
         file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
@@ -56,7 +56,7 @@ class TestPipelines:
         assert all(isinstance(k, str) for k, v in data.items())
         assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 39
+        assert len(data['simple_001-0']) == SIMPLE_001_COMPLETE_MEASURES
 
 
 class TestFilesHandling:
@@ -71,7 +71,7 @@ class TestFilesHandling:
         assert len(data) == 1
         assert "broken_001-0" not in data
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 39
+        assert len(data['simple_001-0']) == SIMPLE_001_COMPLETE_MEASURES
 
     def test_cha_with_directory(self):
         path = TEST_DATA_PATH + 'cha_files'
@@ -82,9 +82,9 @@ class TestFilesHandling:
         assert all(isinstance(k, str) for k, v in data.items())
         assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 39
+        assert len(data['simple_001-0']) == SIMPLE_001_COMPLETE_MEASURES
         assert data['simple_002-0'] is not None
-        assert len(data['simple_002-0']) == 39
+        assert len(data['simple_002-0']) == SIMPLE_001_COMPLETE_MEASURES
 
 
 class TestMeasures:
