@@ -9,9 +9,14 @@ Usage Feature Extraction lorsqu'une mesure est demandée.
 Nlp
 ------
 
+Coréférence
+~~~~~~~~~~~~~
+Les coréférents sont extraits à l'aide de l'outil `Stanza <https://stanfordnlp.github.io/stanza/coref.html>`_.
+
+
 Postagging
 ~~~~~~~~~~~
-Un modèle Stanza est appliqué à l'objet Session en fonction de la langue passée dans le paramètre de configuration.
+Un `modèle Stanza <https://stanfordnlp.github.io/stanza/pos.html>`_ est appliqué à l'objet Session en fonction de la langue passée dans le paramètre de configuration.
 Si aucune langue n'est explicitement passée, le code utilisera l'anglais par défaut. Les POS tags obtenus sont ensuite
 ajoutés à l'objet session, dans la propriété token.pos. Si cette propriété avait déjà une valeur, celle-ci est écrasée
 par l'étiquette provenant du modèle Stanza. La valeur d'origine des pos est conservée dans la propriété tokens.original_pos.

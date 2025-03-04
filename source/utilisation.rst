@@ -1,5 +1,5 @@
 Extraction des données
-=====================
+========================
 Usage Feature Extraction (UFE) utilise un orchestrateur permettant d'exécuter plusieurs tâches dans le but d'obtenir des mesures linguistiques.
 Les mesures disponibles sont décrites dans la section :ref:`measures` et les formats de fichier acceptés sont décrits dans la section :ref:`readers`.
 
