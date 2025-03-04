@@ -56,3 +56,9 @@ def test_adjust_pos_tags():
     assert all(vt.text != "throat" for utt in doc.utterances for vt in utt.verbatim_tokens)
 
 
+def test_execute_coreference():
+    data = th.make_session_object(["The woman, she is washing the dishes.", "They are getting cookies."], {'en'})
+    data = nlp.Coreferences().execute(data, {'lang': 'en'})
+
+    assert isinstance(data, Session)
+    assert all(tokens.coref_chains is not None for utt in data.utterances for tokens in utt.tokens)

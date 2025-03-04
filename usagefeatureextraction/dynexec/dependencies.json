@@ -6,6 +6,12 @@
     }
   ],
   "transformations": [
+      {
+      "name": "coreference",
+      "description": "Coreference extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
+    },
     {
       "name": "normalize",
       "description": "Removes the '0' character found at the start of French transcriptions.",

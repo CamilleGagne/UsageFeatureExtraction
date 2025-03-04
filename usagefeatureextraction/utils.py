@@ -6,6 +6,7 @@ import log_config
 
 logger = log_config.setup_logger()
 
+
 def get_list_items(config, list_name):
     """
     For a given list of either expressions, interjection or synonyms,
@@ -51,3 +52,11 @@ def extract_sentences_from_session(data):
 
         text.append(sentences)
     return text
+
+
+def get_stanza_document(processor, data, config):
+    lang = config["lang"] if config else 'en'
+    text = extract_sentences_from_session(data)
+    nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)
+
+    return nlp(text)
