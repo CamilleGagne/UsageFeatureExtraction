@@ -6,6 +6,10 @@ import log_config
 
 logger = log_config.setup_logger()
 
+#https://catalog.ldc.upenn.edu/docs/LDC99T42/prsguid1.pdf
+CLAUSE_LABELS = ["NP", "VP", "SBAR", "PP", "ADJP", "S", "ADVP", "SINV", "SBARQ", "SQ", "WHADVP", "FRAG"]
+
+
 def get_list_items(config, list_name):
     """
     For a given list of either expressions, interjection or synonyms,
@@ -51,3 +55,27 @@ def extract_sentences_from_session(data):
 
         text.append(sentences)
     return text
+
+
+def get_stanza_document(processor, data, config):
+    lang = config["lang"] if config else 'en'
+    text = extract_sentences_from_session(data)
+    nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)
+
+    return nlp(text)
+
+
+''' FOR  DEPENDENCIES
+def extract_text_from_session_objects(session):
+    """
+    This function returns the text found in verbatim_token as a whole and removes the pauses marker.
+    This is needed to interact with Stanza, which expects strings and not session objects.
+   :param session: Session object from noisy-speech-eval
+   :return: Extracted text from the session object
+    """
+    # Get string of verbatim tokens and remove pauses
+    text = " ".join(ut.verbatim_string() for ut in session.utterances)
+    text = re.sub(r"\(\.+\)", "", text)
+
+    return text
+'''

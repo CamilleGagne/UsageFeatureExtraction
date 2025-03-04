@@ -56,3 +56,24 @@ def test_adjust_pos_tags():
     assert all(vt.text != "throat" for utt in doc.utterances for vt in utt.verbatim_tokens)
 
 
+def test_execute_constituent():
+    data = th.make_session_object(["The woman, she is washing the dishes.", "They are getting cookies."], {'en'})
+    data = nlp.Constituents().execute(data, {'lang': 'en'})
+
+    assert isinstance(data, Session)
+    assert all(utt.constituents is not None for utt in data.utterances)
+
+
+'''
+Not needed for now
+def test_execute_dependencies_en():
+    data = th.make_session_object(["She is washing the dishes."], {'en'})
+    doc = nlp.Dependencies().execute(data, {'lang': 'en'})
+
+    th.pretty_print_dependencies(doc)
+
+    assert isinstance(doc, Document)
+    assert all(word.head is not None for sentence in doc.sentences for word in sentence.words)
+    assert all(word.deprel is not None for sentence in doc.sentences for word in sentence.words)
+
+'''
