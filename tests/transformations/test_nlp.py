@@ -69,13 +69,6 @@ class TestNlp:
     
     '''
 
-    def test_execute_coreference(self):
-        data = th.make_session_object(["The woman, she is washing the dishes.", "They are getting cookies."], {'en'})
-        data = nlp.Coreferences().execute(data, {'lang': 'en'})
-
-        assert isinstance(data, Session)
-        assert all(tokens.coref_chains is not None for utt in data.utterances for tokens in utt.tokens)
-
     def test_execute_constituent(self):
         data = th.make_session_object(["The woman, she is washing the dishes.", "They are getting cookies."], {'en'})
         data = nlp.Constituents().execute(data, {'lang': 'en'})

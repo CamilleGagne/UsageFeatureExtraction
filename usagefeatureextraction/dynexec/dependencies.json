@@ -13,12 +13,6 @@
       "call": "usagefeatureextraction.transformations.nlp.Constituents"
     },
     {
-      "name": "coreference",
-      "description": "Coreference extraction using Stanza",
-      "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
-    },
-    {
       "name": "normalize",
       "description": "Removes the '0' character found at the start of French transcriptions.",
       "dependencies":[],
@@ -89,12 +83,6 @@
       "dependencies":["postagging::postagging_corrections:True"],
       "call":  "usagefeatureextraction.measures.morphosyntax.Distribution",
       "parameters": []
-    },
-    {
-      "name": "reflexiveness",
-      "description": "Measures missing referent and different types of coreferences",
-      "dependencies":["coreference"],
-      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
     },
     {
       "name": "speech",

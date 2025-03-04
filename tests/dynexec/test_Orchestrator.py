@@ -30,7 +30,7 @@ class TestPipelines:
         assert all(isinstance(k, str) for k, v in data.items())
         assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 39
+        assert len(data['simple_001-0']) == 48
 
     def test_cha_custom_pipeline_file(self):
         file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
