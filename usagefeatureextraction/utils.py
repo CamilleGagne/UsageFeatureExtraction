@@ -7,9 +7,6 @@ import log_config
 
 logger = log_config.setup_logger()
 
-#https://catalog.ldc.upenn.edu/docs/LDC99T42/prsguid1.pdf
-CLAUSE_LABELS = ["NP", "VP", "SBAR", "PP", "ADJP", "S", "ADVP", "SINV", "SBARQ", "SQ", "WHADVP", "FRAG"]
-
 
 def download_stanza_models():
     """
@@ -22,20 +19,6 @@ def download_stanza_models():
     except Exception as e:
         logger.error("Error downloading models: ", e, "(8c2fce0a)")
         raise e
-
-
-def extract_text_from_session_objects(session):
-    """
-    This function returns the text found in verbatim_token as a whole and removes the pauses marker.
-    This is needed to interact with Stanza, which expects strings and not session objects.
-   :param session: Session object from noisy-speech-eval
-   :return: Extracted text from the session object
-    """
-    # Get string of verbatim tokens and remove pauses
-    text = " ".join(ut.verbatim_string() for ut in session.utterances)
-    text = re.sub(r"\(\.+\)", "", text)
-
-    return text
 
 
 def extract_sentences_from_session(data):

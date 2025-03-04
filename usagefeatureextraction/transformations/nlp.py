@@ -50,34 +50,3 @@ class Postagging(TransformationInterface):
         return data
 
 
-'''
-Not needed for now
-class Dependencies(TransformationInterface):
-
-    def execute(self, data, config: {}, correction=True) -> Document:
-        try:
-            lang = config["lang"] if config else 'en'
-            nlp = Pipeline(lang=lang, processors='tokenize,mwt,pos,lemma,depparse', download_method=None)
-            text = utils.extract_text_from_session_objects(data)
-
-            doc = nlp(text)
-            doc.lang = lang
-            return doc
-        except Exception as e:
-            logger.error('Error while doing dependency parsing', e, '(de68082a)')
-            raise Exception('Error while doing dependency parsing (de68082a)')
-
-'''
-
-class Constituents(TransformationInterface):
-    def execute(self, data, config: {}) -> Session:
-        try:
-            doc = utils.get_stanza_document('tokenize, pos, constituency', data, config)
-
-            for utt, sentence in zip(data.utterances, doc.sentences):
-                utt.constituents = sentence.constituency
-
-            return data
-        except Exception as e:
-            logger.error('Error while getting constituents', e, '(86e4c5f4)')
-            raise Exception('Error while getting constituents (86e4c5f4)')

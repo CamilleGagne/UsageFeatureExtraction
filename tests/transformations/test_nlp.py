@@ -55,23 +55,4 @@ class TestNlp:
         #assert adj_document.utterances[0].verbatim_tokens[3].pos == 'PART'
         #assert adj_document.utterances[0].verbatim_tokens[12].pos == 'AUX'
 
-    '''
-    Not needed for now
-    def test_execute_dependencies_en():
-        data = th.make_session_object(["She is washing the dishes."], {'en'})
-        doc = nlp.Dependencies().execute(data, {'lang': 'en'})
-    
-        th.pretty_print_dependencies(doc)
-    
-        assert isinstance(doc, Document)
-        assert all(word.head is not None for sentence in doc.sentences for word in sentence.words)
-        assert all(word.deprel is not None for sentence in doc.sentences for word in sentence.words)
-    
-    '''
 
-    def test_execute_constituent(self):
-        data = th.make_session_object(["The woman, she is washing the dishes.", "They are getting cookies."], {'en'})
-        data = nlp.Constituents().execute(data, {'lang': 'en'})
-
-        assert isinstance(data, Session)
-        assert all(utt.constituents is not None for utt in data.utterances)

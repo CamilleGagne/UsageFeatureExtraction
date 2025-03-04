@@ -2,16 +2,10 @@
   "pipelines": [
     { "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity", "pos_distribution"]
+      "measures":["disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
     }
   ],
   "transformations": [
-     {
-      "name": "constituents",
-      "description": "Constituent extraction using Stanza",
-      "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Constituents"
-    },
     {
       "name": "normalize",
       "description": "Removes the '0' character found at the start of French transcriptions.",
@@ -89,13 +83,6 @@
       "description": "Measures pertaining to the participant's speech, such as the duration and the number of false-starts.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Speech",
-      "parameters": []
-    },
-    {
-      "name": "syntactic_complexity",
-      "description": "",
-      "dependencies":["constituents"],
-      "call":"usagefeatureextraction.measures.morphosyntax.Complexity",
       "parameters": []
     }
   ],
