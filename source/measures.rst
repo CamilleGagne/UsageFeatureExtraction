@@ -49,8 +49,8 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
      - Nombre de pauses qui ne contiennent aucun son.
 
 
-Reflexiveness
-~~~~~~~~~~~~~~~
+ReferenceChain
+~~~~~~~~~~~~~~~~~
 Les mesures suivantes permettent d'observer les coréférents utilisés dans le texte.
 
 .. list-table::
@@ -58,12 +58,14 @@ Les mesures suivantes permettent d'observer les coréférents utilisés dans le 
 
    * - **Mesure**
      - **Description**
-   * - nb_empty_coref
+   * - nb_missing_referent
      - Nombre de pronoms sans référent dans la phrase.
    * - nb_anaphoras
      - Nombre de pronoms ayant un référent antérieur.
    * - nb_cataphoras
      - Nombre de pronoms ayant un référent ultérieur.
+   * - mean_coref_length
+     - Longeur moyenne des coreferents en terme de phrase.
 
 
 Speech

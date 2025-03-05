@@ -6,7 +6,8 @@ from usagefeatureextraction.transformations.nlp import Postagging
 
 CURRENT_DIR = path.dirname(__file__)
 TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
-SIMPLE_001_COMPLETE_MEASURES = 42
+SIMPLE_001_COMPLETE_MEASURES = 43
+
 
 class TestPipelines:
     orch = Orchestrator({"lang": "en"})
@@ -23,7 +24,8 @@ class TestPipelines:
 
     def test_run_all_pipelines(self):
         file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
-        with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE", path.join(CURRENT_DIR, 'test_dependencies.json')):
+        with patch("usagefeatureextraction.dynexec.Orchestrator.DEPENDENCY_FILE",
+                   path.join(CURRENT_DIR, 'test_dependencies.json')):
             data = self.orch.run_pipeline([file_path])
 
         assert isinstance(data, dict)

@@ -3,7 +3,7 @@
     {
       "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity", "reflexiveness"]
+      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech", "lexical_diversity", "coreferences"]
     }
   ],
   "transformations": [
@@ -86,10 +86,10 @@
       "parameters": []
     },
     {
-      "name": "reflexiveness",
+      "name": "coreferences",
       "description": "Measures missing referent and different types of coreferences",
       "dependencies":["coreference"],
-      "call":  "usagefeatureextraction.measures.discourse.Reflexiveness"
+      "call":  "usagefeatureextraction.measures.discourse.ReferenceChain"
     },
     {
       "name": "speech",

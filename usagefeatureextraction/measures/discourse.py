@@ -72,17 +72,24 @@ class Pauses(MeasureInterface, ABC):
         return pause_types
 
 
-class Reflexiveness(MeasureInterface):
+class ReferenceChain(MeasureInterface):
+    def __init__(self, data):
+        self.coref_list = ReferenceChain._extract_coref_chains(data)
+        self.grouped_corefs = defaultdict(list)
+
+        for c in self.coref_list:
+            self.grouped_corefs[c['index']].append(c)
+
     def calculate(self, data, config: {}) -> {}:
-        coref_list = Reflexiveness._extract_coref_chains(data)
-        anaphoras, cataphoras = Reflexiveness._calculate_endophoras(coref_list)
+        coreference = ReferenceChain(data)
+        anaphoras, cataphoras = coreference._calculate_endophoras()
 
         measures = {
-            "nb_empty_coref": Reflexiveness._calculate_empty_coref(coref_list),
+            "nb_missing_referent": coreference._calculate_missing_referent(),
             "nb_anaphoras": anaphoras,
-            "nb_cataphoras": cataphoras
+            "nb_cataphoras": cataphoras,
+            "mean_coref_length": coreference._calculate_coref_mean_length()
         }
-
         return measures
 
     @staticmethod
@@ -106,8 +113,7 @@ class Reflexiveness(MeasureInterface):
 
         return coref_list
 
-    @staticmethod
-    def _calculate_empty_coref(corefs) -> int:
+    def _calculate_missing_referent(self) -> int:
         """
         Calculates the number of pronouns that do not have any referent.
         :param corefs: List of coreference chains objects from Stanza.
@@ -115,8 +121,8 @@ class Reflexiveness(MeasureInterface):
         """
         nb_coref = 0
         # List of coreferences appearing only once, meaning they don't have an antecedent.
-        idx_freq = Counter(c['index'] for c in corefs)
-        single_coref = [c for c in corefs if idx_freq[c['index']] == 1]
+        idx_freq = Counter(c['index'] for c in self.coref_list)
+        single_coref = [c for c in self.coref_list if idx_freq[c['index']] == 1]
 
         # Check if word is a pronoun. It's expected that nouns may appear as having no antecedent, so we don't want to
         # count them. e.g: "They want cookies", cookies will show up as having no antecedent, which is not an error.
@@ -126,8 +132,7 @@ class Reflexiveness(MeasureInterface):
 
         return nb_coref
 
-    @staticmethod
-    def _calculate_endophoras(corefs) -> tuple[int, int]:
+    def _calculate_endophoras(self) -> tuple[int, int]:
         """
         Calculates the number of pronouns which have a referent before (anaphoras) and after (cataphoras).
 
@@ -136,11 +141,7 @@ class Reflexiveness(MeasureInterface):
         """
         nb_anaphoras = nb_cataphoras = 0
 
-        grouped_corefs = defaultdict(list)
-        for c in corefs:
-            grouped_corefs[c['index']].append(c)
-
-        for group in grouped_corefs.values():
+        for group in self.grouped_corefs.values():
             # Find index of referent. For example, index 1 in the sequence 'The woman, she...' because woman is the referent.
             ref_idx = next((i for i, g in enumerate(group) if g.get("is_representative") and g.get("pos") != "DET"),
                            None)
@@ -156,6 +157,17 @@ class Reflexiveness(MeasureInterface):
                 raise Exception
 
         return nb_anaphoras, nb_cataphoras
+
+    def _calculate_coref_mean_length(self) -> float:
+        """
+        Calculates the mean length of coreference chains.
+        :returns: Mean length of coreference chains.
+        """
+        coref_dict = {}
+        for k, v in self.grouped_corefs.items():
+            coref_dict.update({k: len([i['utterance_idx'] for i in v if i['pos'] != 'DET'])})
+
+        return sum(coref_dict.values()) / len(coref_dict) if len(coref_dict) > 0 else 0.0
 
 
 class Speech(MeasureInterface, ABC):
