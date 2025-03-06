@@ -21,7 +21,13 @@ def download_stanza_models():
         raise e
 
 
-def extract_sentences_from_session(data):
+def extract_sentences_from_session(data) -> list:
+    """
+    We use Stanza pretokenized pipeline, meaning that we are passing our own segmented utterances. Before calling a
+    Stanza pipeline, we use this function to extract our token and create a list of list of sentences split by tokens.
+    :param data: Session object
+    :returns: List of sentences
+    """
     text = []
     for utt in data:
         sentences = []
@@ -32,7 +38,7 @@ def extract_sentences_from_session(data):
     return text
 
 
-def get_list_items(config, list_name):
+def get_list_items(config, list_name) -> list:
     """
     For a given list of either expressions, interjection or synonyms,
     return all items.
@@ -55,7 +61,7 @@ def get_list_items(config, list_name):
         return []
 
 
-def get_stanza_document(processor, data, config):
+def get_stanza_document(processor, data, config) -> stanza.Document:
     lang = config["lang"] if config else 'en'
     text = extract_sentences_from_session(data)
     nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)

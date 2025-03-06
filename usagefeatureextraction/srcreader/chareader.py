@@ -18,8 +18,8 @@ class ChaReader(SourceReaderInterface):
         try:
             chat = nse.Session.from_chat(path, participants=['PAR'])
 
-            #NSE doesn't split contractions, so tokens like 'They're' are processed as one.
-            #We need to split them and make the contraction a NSE.word
+            # NSE doesn't split contractions, so tokens like 'They're' are processed as one.
+            # We need to split them and make the particle a NSE.word
             for idx, utt in enumerate(chat.utterances):
                 for ix, token in enumerate(utt.tokens):
                     if "'" in token.text:

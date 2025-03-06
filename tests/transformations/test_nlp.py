@@ -5,7 +5,7 @@ import usagefeatureextraction.transformations.nlp as nlp
 import tests.test_helpers as th
 
 
-class TestNlp:
+class TestPostagging:
     def test_execute_nlp_en_with_corrections(self):
         data = th.make_session_object(["sigh I see (...) a woman throat by the sink hmhmm."], {'en'})
         with patch('usagefeatureextraction.transformations.nlp.Postagging._adjust_pos_tags',
@@ -41,18 +41,14 @@ class TestNlp:
         assert all(vt.pos is not None for utt in doc.utterances for vt in utt.verbatim_tokens)
 
     def test_adjust_pos_tags(self):
-        data = th.make_session_object(["The woman's singing on the way home.", "They're walking that way throat."],
-                                      {'en'})
-        doc = nlp.Postagging().execute(data, {'lang': 'en', "postagging_corrections": False})
-        adj_document = nlp.Postagging._adjust_pos_tags(doc, {'lang': 'en'})
+        data = th.make_session_object(["The woman's singing on the way home.", "They're walking that way throat."],{'en'})
+        adj_document = nlp.Postagging().execute(data, {'lang': 'en', "postagging_corrections": True})
 
         assert adj_document is not None
         assert isinstance(adj_document, Session)
-        assert all(token.text != "throat" for utt in doc.utterances for token in utt.tokens)
-        assert all(vt.text != "throat" for utt in doc.utterances for vt in utt.verbatim_tokens)
-
-        #NSE ne separe pas les tokens selon les apostrophes. They're est mis dans un seul token.
-        #assert adj_document.utterances[0].verbatim_tokens[3].pos == 'PART'
-        #assert adj_document.utterances[0].verbatim_tokens[12].pos == 'AUX'
+        assert all(token.text != "throat" for utt in adj_document.utterances for token in utt.tokens)
+        assert all(vt.text != "throat" for utt in adj_document.utterances for vt in utt.verbatim_tokens)
+        assert adj_document.utterances[0].verbatim_tokens[2].pos == 'AUX'
+        assert adj_document.utterances[1].verbatim_tokens[1].pos == 'AUX'
 
 
