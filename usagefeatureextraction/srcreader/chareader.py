@@ -1,5 +1,6 @@
 import os
 import noisy_speech_eval as nse
+from noisy_speech_eval.modules import chat_file_parser as cfp
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
 import log_config
@@ -16,6 +17,17 @@ class ChaReader(SourceReaderInterface):
 
         try:
             chat = nse.Session.from_chat(path, participants=['PAR'])
+
+            #NSE doesn't split contractions, so tokens like 'They're' are processed as one.
+            #We need to split them and make the contraction a NSE.word
+            for idx, utt in enumerate(chat.utterances):
+                for ix, token in enumerate(utt.tokens):
+                    if "'" in token.text:
+                        words = token.text.split("'")
+                        token.text = words[0]
+                        new_token = cfp._tokenize(words[1])
+                        chat.utterances[idx].tokens.insert(ix+1, new_token)
+
             return chat
         except Exception as e:
             error = f"Error reading file {path} in NSE (a649c94e): {str(e)}"
