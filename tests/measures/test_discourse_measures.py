@@ -86,7 +86,7 @@ class TestReferenceChain:
         measures = self.ReferenceChain.calculate(self.data, {'lang': 'en'})
 
         assert measures is not None
-        assert len(measures) == 4
+        assert len(measures) == 7
 
     def test_extract_coref_chains(self):
         session = th.make_session_object(
@@ -116,6 +116,24 @@ class TestReferenceChain:
         assert nb_cataphoras == 1
 
     def test_calculate_coref_mean_length(self):
-        coref_length = discourse.ReferenceChain(self.data)._calculate_coref_mean_length()
+        coref_length = self.ReferenceChain._calculate_coref_mean_length()
 
         assert coref_length == 1.25
+
+    def test_calculate_coreference_ratio(self):
+        coref_ratio = self.ReferenceChain._calculate_coreference_ratio()
+
+        assert coref_ratio is not None
+        assert coref_ratio == 2.0
+
+    def test_calculate_chain_count(self):
+        chain_count = self.ReferenceChain._calculate_chain_count()
+
+        assert chain_count is not None
+        assert chain_count['coref_length_1'] == 3
+        assert chain_count['coref_length_2'] == 1
+
+    def test_calculate_coref_density(self):
+        coref_density = self.ReferenceChain._calculate_coreference_density()
+
+        assert coref_density == 0.667

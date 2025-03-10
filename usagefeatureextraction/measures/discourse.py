@@ -74,11 +74,13 @@ class Pauses(MeasureInterface, ABC):
 
 class ReferenceChain(MeasureInterface):
     def __init__(self, data):
+        self.data = data
         self.coref_list = ReferenceChain._extract_coref_chains(data)
         self.grouped_corefs = defaultdict(list)
 
         for c in self.coref_list:
-            self.grouped_corefs[c['index']].append(c)
+            if c['pos'] != 'DET':
+                self.grouped_corefs[c['index']].append(c)
 
     def calculate(self, data, config: {}) -> {}:
         coreference = ReferenceChain(data)
@@ -88,7 +90,10 @@ class ReferenceChain(MeasureInterface):
             "nb_missing_referent": coreference._calculate_missing_referent(),
             "nb_anaphoras": anaphoras,
             "nb_cataphoras": cataphoras,
-            "mean_coref_length": coreference._calculate_coref_mean_length()
+            "mean_coref_length": coreference._calculate_coref_mean_length(),
+            "coref_ratio": coreference._calculate_coreference_ratio(),
+            "coref_chain_count": coreference._calculate_chain_count(),
+            "coref_density": coreference._calculate_coreference_density()
         }
         return measures
 
@@ -168,6 +173,38 @@ class ReferenceChain(MeasureInterface):
             coref_dict.update({k: len([i['utterance_idx'] for i in v if i['pos'] != 'DET'])})
 
         return sum(coref_dict.values()) / len(coref_dict) if len(coref_dict) > 0 else 0.0
+
+    def _calculate_coreference_ratio(self) -> float:
+        """
+        Calculates the ratio of coreference chain per sentence.
+        """
+
+        dict_by_utt = defaultdict(set)
+        for coref in self.coref_list:
+            dict_by_utt[coref["utterance_idx"]].add(coref["index"])
+
+        result = {k: len(v) for k, v in dict_by_utt.items()}
+
+        return sum(result.values()) / len(result) if len(result) > 0 else 0.0
+
+    def _calculate_chain_count(self) -> {}:
+        """
+        Calculates the number of chain of each length.
+        """
+        chain_count = {}
+        for k, v in self.grouped_corefs.items():
+            key_name = "coref_length_" + str(len(v))
+            chain_count[key_name] = chain_count.get(key_name, 0) + 1
+
+        return chain_count
+
+    def _calculate_coreference_density(self):
+        """
+        Calculates the proportion of words that are part of a coreference chain.
+        """
+        nb_words = self.data.count_words()
+
+        return round(len(self.coref_list) / nb_words, 3)
 
 
 class Speech(MeasureInterface, ABC):

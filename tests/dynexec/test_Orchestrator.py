@@ -6,7 +6,7 @@ from usagefeatureextraction.transformations.nlp import Postagging
 
 CURRENT_DIR = path.dirname(__file__)
 TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
-SIMPLE_001_COMPLETE_MEASURES = 43
+SIMPLE_001_COMPLETE_MEASURES = 46
 
 
 class TestPipelines:
