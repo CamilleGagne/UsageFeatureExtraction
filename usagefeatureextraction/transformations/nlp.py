@@ -1,5 +1,4 @@
 from noisy_speech_eval import Session
-from stanza import Pipeline
 
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
 from usagefeatureextraction import utils
@@ -12,17 +11,13 @@ class Postagging(TransformationInterface):
 
     def execute(self, data, config: {}) -> Session:
         try:
-            lang = config["lang"] if config else 'en'
-            text = utils.extract_sentences_from_session(data)
-
-            nlp = Pipeline(lang=lang, processors='tokenize,pos', tokenize_pretokenized=True, download_method=None)
-            doc = nlp(text)
+            doc = utils.get_stanza_document('tokenize, pos', data, config)
 
             # Merge info form tagger in session object
             for utt, sentence in zip(data.utterances, doc.sentences):
-                for token, word in zip(utt.tokens, sentence.words):
-                    if token.text == word.text:
-                        token.pos = word.pos
+                for v_token, word in zip(utt.verbatim_tokens, sentence.words):
+                    if v_token.text == word.text:
+                        v_token.pos = word.pos
 
             if config.get("postagging_corrections"):
                 return Postagging._adjust_pos_tags(data, config)
@@ -48,9 +43,9 @@ class Postagging(TransformationInterface):
                             word.pos = "VERB"
                             utt.verbatim_tokens[idx - 1].pos = 'AUX'
 
-                    # We don't incorporate the word "throat", because in DementiaBank
-                    # it is a mark of participants clearing their throats
-                    utt.tokens = [word for word in utt.tokens for utt in data.utterances if word.text != 'throat']
+                # We don't incorporate the word "throat", because in DementiaBank
+                # it is a mark of participants clearing their throats
+                utt.tokens = [word for word in utt.tokens if word.text != 'throat']
 
         return data
 

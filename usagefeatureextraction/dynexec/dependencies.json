@@ -2,8 +2,7 @@
   "pipelines": [
     { "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["lexicon","pauses", "errors","expressions","fragments", "disfluencies", "normalize", "speech",
-        "lexical_diversity"]
+      "measures":["disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
     }
   ],
   "transformations": [
@@ -36,13 +35,6 @@
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies",
       "parameters": []
     },
-     {
-      "name": "lexical_diversity",
-      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
-      "dependencies":[],
-      "call": "usagefeatureextraction.measures.lexical.Diversity",
-      "parameters": []
-    },
     {
       "name": "errors",
       "description": "Measures pertaining to errors made by the participant.",
@@ -62,6 +54,13 @@
       "description": "Measures of incomplete words, sentences and interjections according to interjections.json.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Fragments",
+      "parameters": []
+    },
+    {
+      "name": "lexical_diversity",
+      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
+      "dependencies":[],
+      "call": "usagefeatureextraction.measures.lexical.Diversity",
       "parameters": []
     },
      {

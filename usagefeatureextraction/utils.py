@@ -1,5 +1,6 @@
 from os import path
 import json
+import re
 import stanza
 
 import log_config
@@ -8,30 +9,6 @@ logger = log_config.setup_logger()
 
 #https://catalog.ldc.upenn.edu/docs/LDC99T42/prsguid1.pdf
 CLAUSE_LABELS = ["NP", "VP", "SBAR", "PP", "ADJP", "S", "ADVP", "SINV", "SBARQ", "SQ", "WHADVP", "FRAG"]
-
-
-def get_list_items(config, list_name):
-    """
-    For a given list of either expressions, interjection or synonyms,
-    return all items.
-
-   :param config: Language of the file
-   :param list_name: Name of the list to retrieve. List is either expression, interjection or synonyms and is in language_configurations
-   :return: All items in the list
-   """
-    base_path = path.join(path.dirname(path.abspath(__file__)), "language_configurations")
-    language = config["lang"] if config and config["lang"] is not None else "en"
-    file_path = path.join(base_path, language, list_name)
-
-    if path.exists(file_path):
-        file = open(file_path)
-        data = json.load(file)
-
-        return data[list_name[:-5]]
-    else:
-        logger.error(f"No file found for {file_path} (1f376892)")
-        return []
-
 
 def download_stanza_models():
     """
@@ -46,7 +23,13 @@ def download_stanza_models():
         raise e
 
 
-def extract_sentences_from_session(data):
+def extract_sentences_from_session(data) -> list:
+    """
+    We use Stanza pretokenized pipeline, meaning that we are passing our own segmented utterances. Before calling a
+    Stanza pipeline, we use this function to extract our token and create a list of list of sentences split by tokens.
+    :param data: Session object
+    :returns: List of sentences
+    """
     text = []
     for utt in data:
         sentences = []
@@ -57,12 +40,36 @@ def extract_sentences_from_session(data):
     return text
 
 
-def get_stanza_document(processor, data, config):
+def get_list_items(config, list_name) -> list:
+    """
+    For a given list of either expressions, interjection or synonyms,
+    return all items.
+
+   :param config: Language of the file
+   :param list_name: Name of the list to retrieve. List is either expression, interjection or synonyms and is in language_configurations
+   :return: All items in the list
+   """
+    base_path = path.abspath("../language_configurations")
+    language = config["lang"] if config and config["lang"] is not None else "en"
+    file_path = path.join(base_path, language, list_name)
+
+    if path.exists(file_path):
+        file = open(file_path)
+        data = json.load(file)
+
+        return data[list_name[:-5]]
+    else:
+        logger.error(f"No file found for {file_path} (1f376892)")
+        return []
+
+
+def get_stanza_document(processor, data, config) -> stanza.Document:
     lang = config["lang"] if config else 'en'
     text = extract_sentences_from_session(data)
     nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)
 
     return nlp(text)
+
 
 
 ''' FOR  DEPENDENCIES
