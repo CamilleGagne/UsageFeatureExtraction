@@ -66,6 +66,15 @@ Les mesures suivantes permettent d'observer les coréférents utilisés dans le 
      - Nombre de pronoms ayant un référent ultérieur.
    * - mean_coref_length
      - Longeur moyenne des coreferents en terme de phrase.
+   * - coref_ratio
+     - Ratio du nombre de coréférents par phrase.
+   * - coref_chain_count
+     - Mesure de dénombrement de la longeur des chaines.
+   * - coref_density
+     - | Mesure de densité des chaines de coréférents qui calcule
+       | la proportion de mot dans les chaines.
+   * - coref_mean_distance
+     - Longeur moyenne entre les coréférents et leur référents.
 
 
 Speech
