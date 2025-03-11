@@ -99,7 +99,8 @@ class ReferenceChain(MeasureInterface):
             "mean_coref_length": coreference._calculate_coref_mean_length(),
             "coref_ratio": coreference._calculate_coreference_ratio(),
             "coref_chain_count": coreference._calculate_chain_count(),
-            "coref_density": coreference._calculate_coreference_density()
+            "coref_density": coreference._calculate_coreference_density(),
+            "coref_mean_distance": coreference._calculate_coreference_mean_distance()
         }
         return measures
 
@@ -211,6 +212,17 @@ class ReferenceChain(MeasureInterface):
         nb_words = self.data.count_words()
 
         return round(len(self.coref_list) / nb_words, 3)
+
+    def _calculate_coreference_mean_distance(self) -> float:
+        """
+        Calculates the mean distance between a referent and its coreferences.
+        """
+        length = nb_coref = 0
+        for item in self.grouped_corefs.values():
+            nb_coref += len(item)
+            for idx in reversed(range(1, len(item))):
+                length += item[idx]['token_idx'] - item[idx - 1]['token_idx']
+        return round(length / nb_coref, 3) if nb_coref > 0 else 0.0
 
 
 class Speech(MeasureInterface, ABC):

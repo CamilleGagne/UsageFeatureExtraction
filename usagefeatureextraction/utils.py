@@ -13,7 +13,7 @@ def download_stanza_models():
     Download Stanza models in English and French. Should only be run once when installing the library.
     """
     try:
-        stanza.download(lang='en')
+        stanza.download(lang="en", package=None, processors={"coref": "udcoref_xlm-roberta-lora"})
         stanza.download(lang='fr')
         logger.info("Downloaded English and French models.")
     except Exception as e:

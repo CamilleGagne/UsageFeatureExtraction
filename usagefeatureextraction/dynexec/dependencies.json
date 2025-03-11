@@ -3,12 +3,12 @@
     {
       "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["coreference","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
+      "measures":["coreferences","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
     }
   ],
   "transformations": [
       {
-      "name": "coreference",
+      "name": "extract_coreference",
       "description": "Coreference extraction using Stanza",
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.nlp.Coreferences"
@@ -29,6 +29,12 @@
     }
   ],
   "measures": [
+    {
+      "name": "coreferences",
+      "description": "Measures missing referent and different types of coreferences",
+      "dependencies":["extract_coreference"],
+      "call":  "usagefeatureextraction.measures.discourse.ReferenceChain"
+    },
      {
       "name": "disfluencies",
       "description": "Number of repetitions and retracing made by the participant.",
@@ -91,12 +97,6 @@
       "dependencies":["postagging::postagging_corrections:True"],
       "call":  "usagefeatureextraction.measures.morphosyntax.Distribution",
       "parameters": []
-    },
-    {
-      "name": "coreferences",
-      "description": "Measures missing referent and different types of coreferences",
-      "dependencies":["coreference"],
-      "call":  "usagefeatureextraction.measures.discourse.ReferenceChain"
     },
     {
       "name": "speech",

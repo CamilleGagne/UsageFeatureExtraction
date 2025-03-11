@@ -12,6 +12,7 @@ TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 
 class TestPauses:
     def test_pauses_calculate(self):
+        # Test that we call the functions from NSE that allow us to calculate data related to pauses.
         # Mock values
         mock_data = MagicMock()
         mock_data.count_filled_pauses.return_value = 2
@@ -57,7 +58,7 @@ class TestExpressions:
         assert stats["nb_expressions"] == 0
 
 
-class TestSpeech():
+class TestSpeech:
     def test_speech_calculate(self):
         # Mock values
         mock_data = MagicMock()
@@ -90,7 +91,7 @@ class TestReferenceChain:
         measures = self.ReferenceChain.calculate(self.data, {'lang': 'en'})
 
         assert measures is not None
-        assert len(measures) == 7
+        assert len(measures) == 8
 
     def test_extract_coref_chains(self):
         session = th.make_session_object(
@@ -141,3 +142,9 @@ class TestReferenceChain:
         coref_density = self.ReferenceChain._calculate_coreference_density()
 
         assert coref_density == 0.667
+
+    def test_calculate_coref_mean_distance(self):
+        coref_mean_distance = self.ReferenceChain._calculate_coreference_mean_distance()
+
+        assert coref_mean_distance is not None
+        assert coref_mean_distance == 0.4
