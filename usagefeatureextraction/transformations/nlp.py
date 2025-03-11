@@ -43,9 +43,9 @@ class Postagging(TransformationInterface):
                             word.pos = "VERB"
                             utt.verbatim_tokens[idx - 1].pos = 'AUX'
 
-                    # We don't incorporate the word "throat", because in DementiaBank
-                    # it is a mark of participants clearing their throats
-                    utt.tokens = [word for word in utt.tokens if word.text != 'throat']
+                # We don't incorporate the word "throat", because in DementiaBank
+                # it is a mark of participants clearing their throats
+                utt.tokens = [word for word in utt.tokens if word.text != 'throat']
 
         return data
 

@@ -18,8 +18,8 @@ class Lexicon(TransformationInterface):
         """
         In the French transcripts, some words starts with the character '0'. We will remove it
 
-        :param data: The document to modify
-        :returns: The document without leading 0
+        :param data: The session object to modify
+        :returns: The session object without leading 0
         """
         p = re.compile(r'(\b0)([a-zA-ZÀ-ÿ0-9_-])')
         for ut in data.utterances:

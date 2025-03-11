@@ -1,12 +1,12 @@
 from os import path
-from unittest.mock import patch
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
 from usagefeatureextraction.transformations.nlp import Postagging
+from unittest.mock import patch
 
 CURRENT_DIR = path.dirname(__file__)
 TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
-SIMPLE_001_COMPLETE_MEASURES = 46
+SIMPLE_001_COMPLETE_MEASURES = 48
 
 
 class TestPipelines:
@@ -44,7 +44,7 @@ class TestPipelines:
         assert all(isinstance(k, str) for k, v in data.items())
         assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
-        assert len(data['simple_001-0']) == 30
+        assert len(data['simple_001-0']) == 35
 
     def test_pipeline_with_modification(self):
         file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
