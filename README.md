@@ -15,19 +15,12 @@ poetry config http-basic.noisyeval __TOKEN__ <password>
 ```
 
 - Lancer les commandes suivantes à partir de la racine du projet:
-```
-poetry install --with dev
-```
 
-#### Pour un environnement d'exécution seulement
 ```
 poetry install
 poetry run download-stanza-models
 ```
-ou 
-```
-pip install .
-```
+
 ## Documentation
 
 Pour consulter la documentation, entrer les commandes suivantes dans le terminal:

@@ -1,16 +1,23 @@
 {
   "pipelines": [
-    { "name": "FullPipeline",
+    {
+      "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
+      "measures":["coreferences","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
     }
   ],
   "transformations": [
-     {
+    {
       "name": "constituents",
       "description": "Constituent extraction using Stanza",
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.nlp.Constituents"
+    },
+    {
+      "name": "extract_coreference",
+      "description": "Coreference extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
     },
     {
       "name": "normalize",
@@ -28,11 +35,24 @@
     }
   ],
   "measures": [
+    {
+      "name": "coreferences",
+      "description": "Measures missing referent and different types of coreferences",
+      "dependencies":["extract_coreference"],
+      "call":  "usagefeatureextraction.measures.discourse.ReferenceChain"
+    },
      {
       "name": "disfluencies",
       "description": "Number of repetitions and retracing made by the participant.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies",
+      "parameters": []
+    },
+     {
+      "name": "lexical_diversity",
+      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
+      "dependencies":[],
+      "call": "usagefeatureextraction.measures.lexical.Diversity",
       "parameters": []
     },
     {
