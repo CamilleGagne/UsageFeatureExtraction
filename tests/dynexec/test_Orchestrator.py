@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 CURRENT_DIR = path.dirname(__file__)
 TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
-SIMPLE_001_COMPLETE_MEASURES = 56
+SIMPLE_001_COMPLETE_MEASURES = 57
 
 
 class TestPipelines:

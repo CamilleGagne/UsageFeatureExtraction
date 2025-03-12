@@ -59,7 +59,7 @@ class SyntacticDictionary:
         return phrases_dict
 
     @staticmethod
-    def _build_syntactic_dictionary(phrases_dict, children, trace) -> {}:
+    def _build_syntactic_dictionary(phrases_dict, children, trace) -> tuple:
         """
         Recursive function that iterates through a tree (tuple) to create a nested dictionary of phrases and their count
         The function uses utils.CLAUSE_LABELS, a list of all Penn Treebank tags that represent phrases.
@@ -69,12 +69,12 @@ class SyntacticDictionary:
         :trace: List of keys that indicate where we are in the dictionary
         :returns: A dictionary of phrases and their counts
         """
+        punctuation = ".,!?:'"
         for n in children:
+            # Dynamically access a subdictionary based on recursion level
+            access_path = "phrases_dict" + "".join(f"[{repr(key)}]" for key in trace)
+            temp_dict = eval(access_path)
             if n.label in utils.CLAUSE_LABELS:
-                # Dynamically access a subdictionary based on recursion level
-                access_path = "phrases_dict" + "".join(f"[{repr(key)}]" for key in trace)
-                temp_dict = eval(access_path)
-
                 temp_dict.setdefault(n.label, {"count": 0})["count"] += 1
                 trace.append(n.label)
 
@@ -82,22 +82,51 @@ class SyntacticDictionary:
                     phrases_dict, trace = SyntacticDictionary._build_syntactic_dictionary(phrases_dict, n.children,
                                                                                           trace)
                 else:
+                    # Add the number of words in the tree leaves at the last level of the iteration.
+                    if n.label not in punctuation:
+                        temp_dict[n.label]['nb_words'] = temp_dict[n.label].get('nb_words', 0) + 1
                     trace = trace[:-1]
+            # We've reached a tree leaf. Count the number of words.
+            elif n.label not in punctuation:
+                temp_dict['nb_words'] = temp_dict.get('nb_words', 0) + 1
 
         trace = trace[:-1]
         return phrases_dict, trace
 
     @staticmethod
-    def _get_key_count(d, counter):
+    def _get_key_count(d, counter) -> {}:
         """
         Returns the total count for each key in the dictionary, regardless of the dict level.
        :param d: Dictionary that has a key and its count
         """
         for key, value in d.items():
             if isinstance(value, dict):
-                if key in counter:
-                    counter[key] += value['count']
-                else:
-                    counter.update({key: value['count']})
+                counter.setdefault(key, {"nb_items": 0})['nb_items'] += value['count']
+                counter[key]['nb_words'] = counter[key].get('nb_words', 0) + value.get('nb_words', 0)
                 counter = SyntacticDictionary._get_key_count(value, counter)
         return counter
+
+
+class SyntacticComplexity(MeasureInterface):
+    def calculate(self, session, config: {}) -> {}:
+        syntactic_dict = SyntacticDictionary(session)
+
+        measures = {
+            "mean_syntactic_density": SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter)
+        }
+
+        return measures
+
+    @staticmethod
+    def _calculate_mean_syntactic_density(counter) -> {}:
+        """
+        Calculates the mean density of each phrase type.
+        :returns: Mean density dictionary
+        """
+        mean_density = {}
+        for k, v in counter.items():
+            mean = round(v['nb_words'] / v['nb_items'], 3) if v['nb_items'] > 0 else 0
+            mean_density.update({k: mean})
+
+        return mean_density
+

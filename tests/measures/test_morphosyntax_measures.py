@@ -27,21 +27,28 @@ class TestPostagging:
 
 
 class TestSyntacticDictionary:
-    def test_make_syntactic_dict(self):
-        session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
-        data = nlp.Constituents().execute(session, {'lang': 'en'})
+    session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
+    data = nlp.Constituents().execute(session, {'lang': 'en'})
 
-        syntactic_dict = morphosyntax.SyntacticDictionary._make_syntactic_dict(data)
+    def test_make_syntactic_dict(self):
+        syntactic_dict = morphosyntax.SyntacticDictionary._make_syntactic_dict(self.data)
 
         assert syntactic_dict is not None
         assert 'S' in syntactic_dict['Root']
         assert 'NP' in syntactic_dict['Root']['S']
+        assert 'nb_words' not in syntactic_dict['Root']['S']
         assert 'NP' in syntactic_dict['Root']['S']['NP']
+        assert syntactic_dict['Root']['S']['NP']["count"] == 1
         assert syntactic_dict['Root']['S']['NP']['NP']["count"] == 2
+        assert syntactic_dict['Root']['S']['NP']['NP']["nb_words"] == 4
         assert 'VP' in syntactic_dict['Root']['S']
+        assert syntactic_dict['Root']['S']['VP']["nb_words"] == 1
         assert 'ADJP' in syntactic_dict['Root']['S']['VP']
+        assert syntactic_dict['Root']['S']['VP']['ADJP']["nb_words"] == 1
         assert 'PP' in syntactic_dict['Root']['S']['VP']['ADJP']
+        assert syntactic_dict['Root']['S']['VP']['ADJP']['PP']["nb_words"] == 1
         assert 'NP' in syntactic_dict['Root']['S']['VP']['ADJP']['PP']
+        assert syntactic_dict['Root']['S']['VP']['ADJP']['PP']['NP']["nb_words"] == 1
         assert all(value['count'] is not None for key, value in syntactic_dict.items() if key != 'Root')
 
     def test_get_syntactic_dict_complex_sentence(self):
@@ -69,15 +76,31 @@ class TestSyntacticDictionary:
         assert syntactic_dict['Root']['S']['count'] == 3
 
     def test_get_key_count(self):
-        session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
-        data = nlp.Constituents().execute(session, {'lang': 'en'})
-
-        syntactic_dict = morphosyntax.SyntacticDictionary(data)
+        syntactic_dict = morphosyntax.SyntacticDictionary(self.data)
 
         assert syntactic_dict.counter is not None
-        assert syntactic_dict.counter['Root'] == 1
-        assert syntactic_dict.counter['S'] == 1
-        assert syntactic_dict.counter['NP'] == 4
-        assert syntactic_dict.counter['VP'] == 1
-        assert syntactic_dict.counter['ADJP'] == 1
-        assert syntactic_dict.counter['PP'] == 1
+        assert all(v['nb_items'] is not None for k, v in syntactic_dict.counter.items())
+        assert all(v['nb_items'] == 1 for k, v in syntactic_dict.counter.items() if k != 'NP')
+        assert syntactic_dict.counter['NP']['nb_items'] == 4
+        assert all(v['nb_words'] is not None for k, v in syntactic_dict.counter.items())
+        assert syntactic_dict.counter['NP']['nb_words'] == 6
+        assert syntactic_dict.counter['Root']['nb_words'] == 0
+        assert syntactic_dict.counter['S']['nb_words'] == 0
+        assert syntactic_dict.counter['VP']['nb_words'] == 1
+        assert syntactic_dict.counter['ADJP']['nb_words'] == 1
+        assert syntactic_dict.counter['PP']['nb_words'] == 1
+
+
+class TestSyntacticComplexity:
+    session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
+    data = nlp.Constituents().execute(session, {'lang': 'en'})
+    syntactic_dict = morphosyntax.SyntacticDictionary(data)
+
+    def test_calculate_mean_syntactic_density(self):
+        counter = self.syntactic_dict.counter
+        mean_density = morphosyntax.SyntacticComplexity._calculate_mean_syntactic_density(counter)
+
+        assert mean_density is not None
+        assert all(v == 1.0 for k, v in mean_density.items() if k in ["VP", "PP", "ADJP"])
+        assert all(v == 0.0 for k, v in mean_density.items() if k in ["Root", "S"])
+        assert mean_density['NP'] == 1.5

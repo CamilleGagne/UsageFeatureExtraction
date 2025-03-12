@@ -3,7 +3,8 @@
     {
       "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["coreferences","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
+      "measures":["coreferences","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon",
+        "pauses","pos_distribution","speech", "syntactic_complexity"]
     }
   ],
   "transformations": [
@@ -115,7 +116,7 @@
       "name": "syntactic_complexity",
       "description": "",
       "dependencies":["constituents"],
-      "call":"usagefeatureextraction.measures.morphosyntax.Complexity",
+      "call":"usagefeatureextraction.measures.morphosyntax.SyntacticComplexity",
       "parameters": []
     }
   ],

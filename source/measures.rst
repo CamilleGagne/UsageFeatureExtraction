@@ -11,6 +11,7 @@ Voici une liste des mesures disponibles dans Usage:
 
 Discourse
 ---------
+
 Expressions
 ~~~~~~~~~~~
 Les mesures suivantes permettent d'observer les expressions utilisées.
@@ -241,4 +242,12 @@ Distribution
    * - upos_measures
      - Nombre et ratio de chaque marqueur de partie du discours.
 
+Syntactic Complexity
+~~~~~~~~~~~~~~~~~~~~~~
+.. list-table::
+   :header-rows: 1
 
+   * - **Mesure**
+     - **Description**
+   * - mean_syntactic_density
+     - Nombre moyen de mots dans chaque type de phrases.
