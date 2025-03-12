@@ -52,3 +52,9 @@ class TestPostagging:
         assert adj_document.utterances[1].verbatim_tokens[1].pos == 'AUX'
 
 
+def test_execute_coreference():
+    data = th.make_session_object(["The woman, she is washing the dishes.", "They are getting cookies."], {'en'})
+    data = nlp.Coreferences().execute(data, {'lang': 'en'})
+
+    assert isinstance(data, Session)
+    assert all(tokens.coref_chains is not None for utt in data.utterances for tokens in utt.tokens)

@@ -2,6 +2,7 @@ import os
 from unittest.mock import patch, MagicMock
 import usagefeatureextraction.transformations.nlp as nlp
 
+import usagefeatureextraction.transformations.nlp as nlp
 import usagefeatureextraction.measures.discourse as discourse
 import tests.test_helpers as th
 
@@ -11,6 +12,7 @@ TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
 
 class TestPauses:
     def test_pauses_calculate(self):
+        # Test that we call the functions from NSE that allow us to calculate data related to pauses.
         # Mock values
         mock_data = MagicMock()
         mock_data.count_filled_pauses.return_value = 2
@@ -56,7 +58,7 @@ class TestExpressions:
         assert stats["nb_expressions"] == 0
 
 
-class TestSpeech():
+class TestSpeech:
     def test_speech_calculate(self):
         # Mock values
         mock_data = MagicMock()
@@ -77,3 +79,72 @@ class TestSpeech():
         mock_data.count_jargon.assert_called_once()
         mock_data.count_overlaps.assert_called_once()
         mock_data.count_unintelligible_sequences.assert_called_once()
+
+
+class TestReferenceChain:
+    session = th.make_session_object(
+        ["The woman (.), she is washing (...) the dishes.", "They (..) are getting (...) some cookies."], {'en'})
+    data = nlp.Coreferences().execute(session, {'lang': 'en'})
+    ReferenceChain = discourse.ReferenceChain(data)
+
+    def test_coreferences_calculate(self):
+        measures = self.ReferenceChain.calculate(self.data, {'lang': 'en'})
+
+        assert measures is not None
+        assert len(measures) == 8
+
+    def test_extract_coref_chains(self):
+        session = th.make_session_object(
+            ["The woman (.), she is washing (...) the dishes.", "They (..) are getting (...) some cookies."], {'en'})
+        data = nlp.Coreferences().execute(session, {'lang': 'en'})
+        coref_list = discourse.ReferenceChain._extract_coref_chains(data)
+
+        assert coref_list is not None
+        assert all(c['token_idx'] is not None for c in coref_list)
+        assert all(c['utterance_idx'] is not None for c in coref_list)
+
+    def test_calculate_missing_referent(self):
+        nb_coref = self.ReferenceChain._calculate_missing_referent()
+
+        assert nb_coref is not None
+        assert nb_coref == 1
+
+    def test_calculate_endophoras(self):
+        session = th.make_session_object(
+            ["The woman, she is washing the dishes.", "She is using a towel.", "They are getting cookies, the kids."],
+            {'en'})
+        data = nlp.Coreferences().execute(session, {'lang': 'en'})
+        ref_chain = discourse.ReferenceChain(data)
+        nb_anaphoras, nb_cataphoras = ref_chain._calculate_endophoras()
+
+        assert nb_anaphoras == 2
+        assert nb_cataphoras == 1
+
+    def test_calculate_coref_mean_length(self):
+        coref_length = self.ReferenceChain._calculate_coref_mean_length()
+
+        assert coref_length == 1.25
+
+    def test_calculate_coreference_ratio(self):
+        coref_ratio = self.ReferenceChain._calculate_coreference_ratio()
+
+        assert coref_ratio is not None
+        assert coref_ratio == 2.0
+
+    def test_calculate_chain_count(self):
+        chain_count = self.ReferenceChain._calculate_chain_count()
+
+        assert chain_count is not None
+        assert chain_count['coref_length_1'] == 3
+        assert chain_count['coref_length_2'] == 1
+
+    def test_calculate_coref_density(self):
+        coref_density = self.ReferenceChain._calculate_coreference_density()
+
+        assert coref_density == 0.667
+
+    def test_calculate_coref_mean_distance(self):
+        coref_mean_distance = self.ReferenceChain._calculate_coreference_mean_distance()
+
+        assert coref_mean_distance is not None
+        assert coref_mean_distance == 0.4
