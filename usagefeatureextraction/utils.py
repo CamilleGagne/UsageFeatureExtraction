@@ -1,10 +1,8 @@
 from os import path
 import json
-import re
 import stanza
 
-import log_config
-
+from . import log_config
 logger = log_config.setup_logger()
 
 
@@ -47,9 +45,13 @@ def get_list_items(config, list_name) -> list:
    :param list_name: Name of the list to retrieve. List is either expression, interjection or synonyms and is in language_configurations
    :return: All items in the list
    """
-    base_path = path.abspath("../language_configurations")
+    base_path = path.abspath("./language_configurations")
     language = config["lang"] if config and config["lang"] is not None else "en"
     file_path = path.join(base_path, language, list_name)
+
+    if not path.exists(file_path):
+        logger.warning(f"No file found for {file_path}. Using file provided by the library (1f376892)")
+        file_path = path.join(path.dirname(__file__), "language_configurations", language, list_name)
 
     if path.exists(file_path):
         file = open(file_path)
@@ -57,7 +59,7 @@ def get_list_items(config, list_name) -> list:
 
         return data[list_name[:-5]]
     else:
-        logger.error(f"No file found for {file_path} (1f376892)")
+        logger.error(f"Something went wrong while retrieving file {file_path} (3d60ad7d)")
         return []
 
 

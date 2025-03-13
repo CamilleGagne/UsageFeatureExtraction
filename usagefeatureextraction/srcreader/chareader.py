@@ -3,7 +3,7 @@ import noisy_speech_eval as nse
 from noisy_speech_eval.modules import chat_file_parser as cfp
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
-import log_config
+from .. import log_config
 
 logger = log_config.setup_logger()
 
