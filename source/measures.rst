@@ -37,12 +37,12 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
      - Nombre de pause contenant un *filler word* "um", "uh", "er"
    * - pauses_types
      - Nombre de pauses différentes :
-       - *short*  : (.) selon le format CHAT
-       - *medium* : (..) selon le format CHAT
-       - *long*   : (...) selon le format CHAT
-       - *total_time_duration_pause* : durée totale des pauses ayant un timestamp.
-       - *total_duration_time* : nombre total de pauses ayant un timestamp.
-       - *total_pauses* : nombre total de pause calculées
+           - *short*  : (.) selon le format CHAT
+           - *medium* : (..) selon le format CHAT
+           - *long*   : (...) selon le format CHAT
+           - *total_time_duration_pause* : durée totale des pauses ayant un timestamp.
+           - *total_duration_time* : nombre total de pauses ayant un timestamp.
+           - *total_pauses* : nombre total de pause calculées
    * - syllable_pauses
      - Nombre de pauses entre les syllabes (ex: ex: rhi^noceros)
    * - unfilled_pauses

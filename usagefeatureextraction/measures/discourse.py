@@ -2,7 +2,7 @@ from abc import ABC
 from collections import Counter, defaultdict
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-import usagefeatureextraction.utils as utils
+from .. import utils
 
 
 class Expressions(MeasureInterface, ABC):
@@ -114,14 +114,15 @@ class ReferenceChain(MeasureInterface):
         """
         coref_list = []
         for utt_idx, utt in enumerate(data.utterances):
-            for token_idx, token in enumerate(utt.tokens):
-                for c in token.coref_chains:
-                    coref = c.to_json()
-                    coref['word'] = token.text
-                    coref['pos'] = token.pos
-                    coref['token_idx'] = token_idx
-                    coref['utterance_idx'] = utt_idx
-                    coref_list.append(coref)
+            for token_idx, v_token in enumerate(utt.verbatim_tokens):
+                if hasattr(v_token, "coref_chains") and v_token.coref_chains:
+                    for c in v_token.coref_chains:
+                        coref = c.to_json()
+                        coref['word'] = v_token.text
+                        coref['pos'] = v_token.pos
+                        coref['token_idx'] = token_idx
+                        coref['utterance_idx'] = utt_idx
+                        coref_list.append(coref)
 
         return coref_list
 

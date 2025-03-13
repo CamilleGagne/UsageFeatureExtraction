@@ -1,8 +1,7 @@
 from noisy_speech_eval import Session
 
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
-from usagefeatureextraction import utils
-import log_config
+from ..import utils, log_config
 
 logger = log_config.setup_logger()
 
@@ -33,7 +32,7 @@ class Postagging(TransformationInterface):
             for utt in data.utterances:
                 for idx, word in enumerate(utt.verbatim_tokens):
                     # They're walking that way --> 're devrait etre une auxiliaire
-                    if word.text == "re" and word.pos is not "AUX":
+                    if word.text == "re" and word.pos != "AUX":
                         word.pos = "AUX"
 
                     # Erreur de present progressif: ex: The woman's walking home. Le tagger identifie 's comme
