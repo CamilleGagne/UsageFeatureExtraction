@@ -4,8 +4,7 @@ import os
 import re
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
-import log_config
-
+from .. import log_config
 logger = log_config.setup_logger()
 
 

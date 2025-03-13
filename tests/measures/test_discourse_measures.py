@@ -1,6 +1,5 @@
 import os
 from unittest.mock import patch, MagicMock
-import usagefeatureextraction.transformations.nlp as nlp
 
 import usagefeatureextraction.transformations.nlp as nlp
 import usagefeatureextraction.measures.discourse as discourse

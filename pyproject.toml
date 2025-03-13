@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "usagefeatureextraction"
-version = "0.1.1"
+version = "0.2.0"
 description = "Exécution de pipelines d'extraction d'attributs pour la détection précoce de l'Alzheimer"
 authors = ["Camille Gagné <camille.gagne.1@ens.etsmtl.ca>", "Pierre André Ménard <pierre-andre.menard@etsmtl.ca>"]
 readme = "README.md"
@@ -18,6 +18,11 @@ stanza = "~1.9.2"
 torch = "~2.2.2"
 transformers = "4.48.1"
 noisy_speech_eval = {version = "~0.3.0", source = "noisyeval"}
+
+[tool.poetry.group.noisyspeecheval.dependencies]
+jiwer = "~3.1.0"
+matplotlib = "~3.10.0"
+seaborn = "~0.13.2"
 
 [tool.poetry.group.phonetic.dependencies]
 pyspellchecker = "~0.8.1"

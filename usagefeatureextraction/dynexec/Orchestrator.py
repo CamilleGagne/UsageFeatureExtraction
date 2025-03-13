@@ -1,14 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from enum import Enum
 from os import path, listdir
-from os.path import isfile, join
+from os.path import join
 from pathlib import Path
 from pydoc import locate
 import copy
 import json
 
-import log_config
-
+from .. import log_config
 logger = log_config.setup_logger()
 
 DEPENDENCY_FILE = path.join(path.dirname(__file__), 'dependencies.json')
@@ -246,6 +245,7 @@ class Orchestrator:
                 stat = self._execute_pipeline(tasks, session)
 
                 filename = Path(file).stem
+                logger.info(f"Executed measures for file {filename}")
                 if filename in self.stats:
                     self.stats[filename].update(stat)
                 else:

@@ -21,6 +21,7 @@ La librairie fonctionne à l'aide de pipelines pouvant effectuer des transformat
 
   utilisation
   pipeline
+  language_config
   measures
   transformations
   readers

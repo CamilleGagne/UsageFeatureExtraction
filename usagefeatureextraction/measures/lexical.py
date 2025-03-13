@@ -5,7 +5,7 @@ import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 import usagefeatureextraction.utils as utils
-import log_config
+from .. import log_config
 
 logger = log_config.setup_logger()
 
