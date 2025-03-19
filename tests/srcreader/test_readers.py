@@ -3,6 +3,7 @@ import pytest
 
 from usagefeatureextraction.srcreader.chareader import ChaReader
 from usagefeatureextraction.srcreader.textreader import TextReader
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 
 current_dir = os.path.dirname(__file__)
 TEST_DATA_PATH = os.path.join(os.path.dirname(current_dir), "test_data/")
@@ -37,7 +38,7 @@ class TestTextReader:
     def test_textreader_no_file(self):
         reader = TextReader()
         path = TEST_DATA_PATH + "simple_nofile.txt"
-        with pytest.raises(FileNotFoundError) as excinfo:
+        with pytest.raises(UfeExceptions) as excinfo:
             content = reader.read(path, {"lang": "en"})
 
-        assert str(excinfo.value) == f"Could not find file {path} (3abe0708)"
+        assert str(excinfo.value.message) == f"Could not find file {path} (3abe0708)"

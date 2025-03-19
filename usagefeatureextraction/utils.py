@@ -2,11 +2,14 @@ from os import path
 import json
 import stanza
 
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from . import log_config
 logger = log_config.setup_logger()
 
 #https://catalog.ldc.upenn.edu/docs/LDC99T42/prsguid1.pdf
 CLAUSE_LABELS = ["NP", "VP", "SBAR", "PP", "ADJP", "S", "ADVP", "SINV", "SBARQ", "SQ", "WHADVP", "FRAG"]
+EXPRESSIONS_WARNING = INTERJECTIONS_WARNING = SYNONYMS_WARNING = True
+
 
 def download_stanza_models():
     """
@@ -17,8 +20,7 @@ def download_stanza_models():
         stanza.download(lang='fr')
         logger.info("Downloaded English and French models.")
     except Exception as e:
-        logger.error("Error downloading models: ", e, "(8c2fce0a)")
-        raise e
+        raise UfeExceptions(str(e), "Download Stanza Model", "1928")
 
 
 def extract_sentences_from_session(data) -> list:
@@ -28,14 +30,17 @@ def extract_sentences_from_session(data) -> list:
     :param data: Session object
     :returns: List of sentences
     """
-    text = []
-    for utt in data:
-        sentences = []
-        for token in utt.verbatim_tokens:
-            sentences.append(token.text)
+    try:
+        text = []
+        for utt in data:
+            sentences = []
+            for token in utt.verbatim_tokens:
+                sentences.append(token.text)
 
-        text.append(sentences)
-    return text
+            text.append(sentences)
+        return text
+    except Exception as e:
+        raise UfeExceptions(str(e), "Extract Sentence from Session", "e067")
 
 
 def get_list_items(config, list_name) -> list:
@@ -47,30 +52,41 @@ def get_list_items(config, list_name) -> list:
    :param list_name: Name of the list to retrieve. List is either expression, interjection or synonyms and is in language_configurations
    :return: All items in the list
    """
-    base_path = path.abspath("./language_configurations")
-    language = config["lang"] if config and config["lang"] is not None else "en"
-    file_path = path.join(base_path, language, list_name)
+    try:
+        global EXPRESSIONS_WARNING, INTERJECTIONS_WARNING, SYNONYMS_WARNING
 
-    if not path.exists(file_path):
-        logger.warning(f"No file found for {file_path}. Using file provided by the library (1f376892)")
-        file_path = path.join(path.dirname(__file__), "language_configurations", language, list_name)
+        base_path = path.abspath("./language_configurations")
+        language = config["lang"] if config and config["lang"] is not None else "en"
+        file_path = path.join(base_path, language, list_name)
 
-    if path.exists(file_path):
-        file = open(file_path)
-        data = json.load(file)
+        if not path.exists(file_path):
+            if list_name in file_path and globals()[list_name[:-5].upper() + '_WARNING']:
+                logger.warning(f"No file found for {file_path}. Using file provided by the library (1f376892)")
+                globals()[list_name[:-5].upper() + '_WARNING'] = False
+            file_path = path.join(path.dirname(__file__), "language_configurations", language, list_name)
 
-        return data[list_name[:-5]]
-    else:
-        logger.error(f"Something went wrong while retrieving file {file_path} (3d60ad7d)")
-        return []
+        if path.exists(file_path):
+            file = open(file_path)
+            data = json.load(file)
+
+            return data[list_name[:-5]]
+        else:
+            logger.error(f"Something went wrong while retrieving file {file_path} (3d60ad7d)")
+            return []
+    except Exception as e:
+        raise UfeExceptions(str(e), "Get List item", "2195")
 
 
 def get_stanza_document(processor, data, config) -> stanza.Document:
-    lang = config["lang"] if config else 'en'
-    text = extract_sentences_from_session(data)
-    nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)
+    try:
+        lang = config["lang"] if config else 'en'
+        text = extract_sentences_from_session(data)
+        nlp = stanza.Pipeline(lang=lang, processors=processor, tokenize_pretokenized=True, download_method=None)
 
-    return nlp(text)
+        return nlp(text)
+    except Exception as e:
+        raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Get Stanza Document", "4b51")
+
 
 
 

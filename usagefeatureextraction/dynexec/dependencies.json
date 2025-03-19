@@ -49,13 +49,6 @@
       "call":  "usagefeatureextraction.measures.lexical.Disfluencies",
       "parameters": []
     },
-     {
-      "name": "lexical_diversity",
-      "description": "Measures evaluating the lexical diversity of the text, like TTR and Brunet's index.",
-      "dependencies":[],
-      "call": "usagefeatureextraction.measures.lexical.Diversity",
-      "parameters": []
-    },
     {
       "name": "errors",
       "description": "Measures pertaining to errors made by the participant.",

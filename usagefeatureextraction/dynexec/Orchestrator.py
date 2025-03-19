@@ -4,6 +4,7 @@ from os import path, listdir
 from os.path import join
 from pathlib import Path
 from pydoc import locate
+from tabulate import tabulate
 import copy
 import json
 
@@ -11,6 +12,17 @@ from .. import log_config
 logger = log_config.setup_logger()
 
 DEPENDENCY_FILE = path.join(path.dirname(__file__), 'dependencies.json')
+
+
+class UfeExceptions(Exception):
+    def __init__(self, message, location, error_code):
+        self.message = message
+        self.location = location
+        self.error_code = error_code
+        super().__init__(self.message)
+
+    def __str__(self):
+        return f"error in {self.location} : {self.message} (Error Code: {self.error_code}) "
 
 
 class UnitType(Enum):
@@ -227,9 +239,10 @@ class Orchestrator:
                 try:
                     stat.update((future.result()))
                 except Exception as e:
-                    logger.error(f"Error measuring {future}", e, "(9e7a1763)")
-                    raise Exception(f"Error measuring {future}", e, "(9e7a1763)")
-
+                    if isinstance(e, UfeExceptions):
+                        raise
+                    else:
+                        logger.error(f"Error measuring {future}", e, "(9e7a1763)")
         return stat
 
     def _execute_measures(self, in_files, tasks):
@@ -238,20 +251,27 @@ class Orchestrator:
         :param in_files: List of input files.
         :param tasks: List of tasks.
         """
+        errors = {}
         for file in in_files:
+            filename = Path(file).stem
+            if filename.startswith("."):
+                continue
+
             try:
                 reader = self._find_reader(file)
                 session = self._run_unit(reader, file)
                 stat = self._execute_pipeline(tasks, session)
 
-                filename = Path(file).stem
                 logger.info(f"Executed measures for file {filename}")
                 if filename in self.stats:
                     self.stats[filename].update(stat)
                 else:
                     self.stats.update({filename: stat})
-            except RuntimeError as e:
-                logger.error(str(e))
+            except UfeExceptions as e:
+                errors.update({filename: str(e)})
+
+        if len(errors) > 0:
+            logger.error("\n%s", tabulate(errors.items(), tablefmt="plain"))
 
     @staticmethod
     def _retrieve_file_list(files: list[str] | str) -> []:
@@ -283,8 +303,8 @@ class Orchestrator:
                 tasks_list = self._extract_tasks(pipeline['measures'])
                 try:
                     self._execute_measures(in_files, tasks_list)
-                except RuntimeError as e:
-                    logger.error(str(e))
+                except UfeExceptions as e:
+                    logger.error(str(e), "Run pipeline", "948f")
 
         return self.stats
 

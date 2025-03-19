@@ -1,6 +1,7 @@
 from noisy_speech_eval import Session
 
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from ..import utils, log_config
 
 logger = log_config.setup_logger()
@@ -22,8 +23,7 @@ class Postagging(TransformationInterface):
                 return Postagging._adjust_pos_tags(data, config)
             return data
         except Exception as e:
-            logger.error('Error while doing POS tagging: ', e, '(898a40e0)')
-            raise Exception('Error while doing POS tagging (898a40e0)')
+            raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "POS tagging", "272a")
 
     @staticmethod
     def _adjust_pos_tags(data, config) -> Session:
@@ -58,8 +58,7 @@ class Constituents(TransformationInterface):
 
             return data
         except Exception as e:
-            logger.error('Error while getting constituents', e, '(86e4c5f4)')
-            raise Exception('Error while getting constituents (86e4c5f4)')
+            raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Constituents", "08e9")
 
 
 '''
@@ -97,6 +96,5 @@ class Coreferences(TransformationInterface):
 
             return data
         except Exception as e:
-            logger.error('Error while doing coreference parsing', e, '(de68082a)')
-            raise Exception('Error while doing coreference parsing (de68082a)')
+            raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Coreference Parsing", "eb8d")
 

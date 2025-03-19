@@ -4,8 +4,8 @@ import math
 import noisy_speech_eval as nse
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-import usagefeatureextraction.utils as utils
-from .. import log_config
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
+from .. import log_config, utils
 
 logger = log_config.setup_logger()
 
@@ -13,12 +13,15 @@ logger = log_config.setup_logger()
 class Disfluencies(MeasureInterface, ABC):
 
     def calculate(self, data, config: {}) -> {}:
-        measures = {
-            'nb_repetitions': Disfluencies._count_repetitions(data),
-            'nb_retracing': data.count_retraced_sequences()
-        }
+        try:
+            measures = {
+                'nb_repetitions': Disfluencies._count_repetitions(data),
+                'nb_retracing': data.count_retraced_sequences()
+            }
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Disfluencies", "cc50")
 
     @staticmethod
     def _count_repetitions(data) -> int:
@@ -44,21 +47,24 @@ class Diversity(MeasureInterface, ABC):
             raise Exception("Word_count and vocabulary_size must be greater than 0 (cdf29cc8)")
 
     def calculate(self, data, config: {}) -> {}:
-        diversity = Diversity(data)
-        hapax_legomena, hapax_dislegomena = diversity._calculate_hapax()
+        try:
+            diversity = Diversity(data)
+            hapax_legomena, hapax_dislegomena = diversity._calculate_hapax()
 
-        measures = {
-            "brunet_index": diversity._calculate_brunet_index(),
-            "entropy": diversity._calculate_entropy(),
-            "hapax_legomena": hapax_legomena,
-            "hapax_dislegomena": hapax_dislegomena,
-            "honore_r": diversity._calculate_honore_r(hapax_legomena),
-            "sichel_s": diversity._calculate_sichel_s(hapax_legomena),
-            "ttr": diversity._calculate_ttr(hapax_legomena),
-            "yule_k": diversity._calculate_yule_k()
-        }
+            measures = {
+                "brunet_index": diversity._calculate_brunet_index(),
+                "entropy": diversity._calculate_entropy(),
+                "hapax_legomena": hapax_legomena,
+                "hapax_dislegomena": hapax_dislegomena,
+                "honore_r": diversity._calculate_honore_r(hapax_legomena),
+                "sichel_s": diversity._calculate_sichel_s(hapax_legomena),
+                "ttr": diversity._calculate_ttr(hapax_legomena),
+                "yule_k": diversity._calculate_yule_k()
+            }
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Diversity", "01c4")
 
     def _calculate_hapax(self) -> {}:
         """
@@ -141,28 +147,34 @@ class Diversity(MeasureInterface, ABC):
 
 class Errors(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        measures = {
-            "agrammatic_utterances": data.count_agrammatic_utterances(),
-            "disfluency_errors": data.count_dysfluency_errors(),
-            "generic_errors": data.count_generic_errors(),
-            "neologism": data.count_neologisms(),
-            "phonological_errors": data.count_phonological_errors(),
-            "semantic_errors": data.count_semantic_errors(),
-            "morphological_errors": data.count_morphological_errors(),
-        }
+        try:
+            measures = {
+                "agrammatic_utterances": data.count_agrammatic_utterances(),
+                "disfluency_errors": data.count_dysfluency_errors(),
+                "generic_errors": data.count_generic_errors(),
+                "neologism": data.count_neologisms(),
+                "phonological_errors": data.count_phonological_errors(),
+                "semantic_errors": data.count_semantic_errors(),
+                "morphological_errors": data.count_morphological_errors(),
+            }
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Errors", "fcf6")
 
 
 class Fragments(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        measures = {
-            "nb_incomplete_words": Fragments._count_incomplete_words(data),
-            "nb_incomplete_sentences": data.count_abandoned_utterances(),
-            "nb_interjections": Fragments._count_interjections(data, config)
-        }
+        try:
+            measures = {
+                "nb_incomplete_words": Fragments._count_incomplete_words(data),
+                "nb_incomplete_sentences": data.count_abandoned_utterances(),
+                "nb_interjections": Fragments._count_interjections(data, config)
+            }
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Fragments", "bf7d")
 
     @staticmethod
     def _count_incomplete_words(data) -> int:
@@ -192,13 +204,16 @@ class Fragments(MeasureInterface, ABC):
 
 class Lexicon(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        measures = {
-            "closed_class_words": data.count_closed_class_words(),
-            "nouns": data.count_nouns(),
-            "open_class_words": data.count_open_class_words(),
-            "pronouns": data.count_pronouns(),
-            "terminator_count": data.count_utterance_terminators(),
-            "word_count": data.count_words(),
-        }
+        try:
+            measures = {
+                "closed_class_words": data.count_closed_class_words(),
+                "nouns": data.count_nouns(),
+                "open_class_words": data.count_open_class_words(),
+                "pronouns": data.count_pronouns(),
+                "terminator_count": data.count_utterance_terminators(),
+                "word_count": data.count_words(),
+            }
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Lexicon", "a360")
