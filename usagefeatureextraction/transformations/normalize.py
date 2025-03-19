@@ -2,16 +2,20 @@ import re
 from noisy_speech_eval import Session
 
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 
 
 class Lexicon(TransformationInterface):
 
     def execute(self, data, config: {}) -> Session:
 
-        if config.get("lang") == 'fr':
-            data = Lexicon._remove_leading_zero(data)
+        try:
+            if config.get("lang") == 'fr':
+                data = Lexicon._remove_leading_zero(data)
 
-        return data
+            return data
+        except Exception as e:
+            raise UfeExceptions(str(e), "Lexicon", "cd2c")
 
     @staticmethod
     def _remove_leading_zero(data) -> Session:

@@ -2,6 +2,7 @@ from abc import ABC
 from collections import Counter, defaultdict
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from .. import utils
 
 
@@ -13,15 +14,18 @@ class Expressions(MeasureInterface, ABC):
     """
 
     def calculate(self, data, config: {}) -> {}:
-        measures = {"nb_expressions": 0}
-        expressions_list = utils.get_list_items(config, 'expressions.json')
+        try:
+            measures = {"nb_expressions": 0}
+            expressions_list = utils.get_list_items(config, 'expressions.json')
 
-        for ut in data.utterances:
-            for t in ut.tokens:
-                if t.text in expressions_list:
-                    measures["nb_expressions"] += 1
+            for ut in data.utterances:
+                for t in ut.tokens:
+                    if t.text in expressions_list:
+                        measures["nb_expressions"] += 1
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Expressions", "9232")
 
 
 class Pauses(MeasureInterface, ABC):
@@ -30,14 +34,16 @@ class Pauses(MeasureInterface, ABC):
         """
         Filler words are onomatopoeias such as "um", "uh", "er", etc.
         """
-        measures = {
-            "filled_pauses": data.count_filled_pauses(),
-            "syllable_pauses": data.count_syllable_pauses(),
-            "unfilled_pauses": data.count_unfilled_pauses(),
-        }
-        measures.update(Pauses._calculate_pause_types(data))
-
-        return measures
+        try:
+            measures = {
+                "filled_pauses": data.count_filled_pauses(),
+                "syllable_pauses": data.count_syllable_pauses(),
+                "unfilled_pauses": data.count_unfilled_pauses(),
+            }
+            measures.update(Pauses._calculate_pause_types(data))
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Pauses", "f8e2")
 
     @staticmethod
     def _calculate_pause_types(data) -> {}:
@@ -67,9 +73,9 @@ class Pauses(MeasureInterface, ABC):
                         else ut.tokens[idx + 1].token_type.name
 
                     if pauses[t.pause_type.name + '_pauses'].get(next_item):
-                        pauses[t.pause_type.name + '_pauses'][next_item] += 1
+                        pauses[t.pause_type.name + '_pauses'][str(next_item)] += 1
                     else:
-                        pauses[t.pause_type.name + '_pauses'].update({next_item: 1})
+                        pauses[t.pause_type.name + '_pauses'].update({str(next_item): 1})
 
                     #Indicated sentence starts with a pause. No need for end of sentence as that would be tailing off.
                     if idx == 0:
@@ -78,7 +84,7 @@ class Pauses(MeasureInterface, ABC):
         return pauses
 
 
-class ReferenceChain(MeasureInterface):
+class ReferenceChain(MeasureInterface, ABC):
     def __init__(self, data):
         self.data = data
         self.coref_list = ReferenceChain._extract_coref_chains(data)
@@ -89,20 +95,23 @@ class ReferenceChain(MeasureInterface):
                 self.grouped_corefs[c['index']].append(c)
 
     def calculate(self, data, config: {}) -> {}:
-        coreference = ReferenceChain(data)
-        anaphoras, cataphoras = coreference._calculate_endophoras()
+        try:
+            coreference = ReferenceChain(data)
+            anaphoras, cataphoras = coreference._calculate_endophoras()
 
-        measures = {
-            "nb_missing_referent": coreference._calculate_missing_referent(),
-            "nb_anaphoras": anaphoras,
-            "nb_cataphoras": cataphoras,
-            "mean_coref_length": coreference._calculate_coref_mean_length(),
-            "coref_ratio": coreference._calculate_coreference_ratio(),
-            "coref_chain_count": coreference._calculate_chain_count(),
-            "coref_density": coreference._calculate_coreference_density(),
-            "coref_mean_distance": coreference._calculate_coreference_mean_distance()
-        }
-        return measures
+            measures = {
+                "nb_missing_referent": coreference._calculate_missing_referent(),
+                "nb_anaphoras": anaphoras,
+                "nb_cataphoras": cataphoras,
+                "mean_coref_length": coreference._calculate_coref_mean_length(),
+                "coref_ratio": coreference._calculate_coreference_ratio(),
+                "coref_chain_count": coreference._calculate_chain_count(),
+                "coref_density": coreference._calculate_coreference_density(),
+                "coref_mean_distance": coreference._calculate_coreference_mean_distance()
+            }
+            return measures
+        except Exception as e:
+            raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Reference Chain", "714a")
 
     @staticmethod
     def _extract_coref_chains(data) -> []:
@@ -166,8 +175,6 @@ class ReferenceChain(MeasureInterface):
                             nb_cataphoras += 1
                         elif idx > ref_idx:
                             nb_anaphoras += 1
-            else:
-                raise Exception
 
         return nb_anaphoras, nb_cataphoras
 
@@ -228,15 +235,18 @@ class ReferenceChain(MeasureInterface):
 
 class Speech(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
-        measures = {
-            "duration": data.duration(),
-            "empty_speech": data.count_empty_speech(),
-            "false_start": data.count_false_starts(),
-            "jargon": data.count_jargon(),
-            "mean_length_utterance": data.mean_length_of_utterance(),
-            "overlaps": data.count_overlaps(),
-            "unintelligible_sequence": data.count_unintelligible_sequences(),
-            "words_per_minute": data.words_per_minute()
-        }
+        try:
+            measures = {
+                "duration": data.duration(),
+                "empty_speech": data.count_empty_speech(),
+                "false_start": data.count_false_starts(),
+                "jargon": data.count_jargon(),
+                "mean_length_utterance": data.mean_length_of_utterance(),
+                "overlaps": data.count_overlaps(),
+                "unintelligible_sequence": data.count_unintelligible_sequences(),
+                "words_per_minute": data.words_per_minute()
+            }
 
-        return measures
+            return measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Speech", "82d7")

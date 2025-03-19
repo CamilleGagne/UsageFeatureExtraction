@@ -1,13 +1,16 @@
 from collections import Counter
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
-import usagefeatureextraction.utils as utils
+
 
 
 class Distribution(MeasureInterface):
     def calculate(self, session, config: {}) -> {}:
-        upos_measures = Distribution._calculate_pos_distribution(session)
-        return upos_measures
+        try:
+            upos_measures = Distribution._calculate_pos_distribution(session)
+            return upos_measures
+        except Exception as e:
+            raise UfeExceptions(str(e), "Distribution", "b257")
 
     @staticmethod
     def _calculate_pos_distribution(session) -> {}:

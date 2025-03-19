@@ -3,6 +3,7 @@ import noisy_speech_eval as nse
 from noisy_speech_eval.modules import chat_file_parser as cfp
 
 from usagefeatureextraction.dynexec.SourceReaderInterface import SourceReaderInterface
+from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from .. import log_config
 
 logger = log_config.setup_logger()
@@ -30,8 +31,7 @@ class ChaReader(SourceReaderInterface):
 
             return chat
         except Exception as e:
-            error = f"Error reading file {path} in NSE (a649c94e): {str(e)}"
-            logger.debug(error)
-            raise RuntimeError(error) from e
+            raise UfeExceptions(str(e), "CHAT reader", "b34c")
+
 
 
