@@ -16,7 +16,6 @@ class TestDisfluencies:
         nb_repetitions = lexical.Disfluencies._count_repetitions(data)
         assert nb_repetitions == 0
 
-
     def test_disfluencies_calculate(self):
         # Mock values
         mock_data = MagicMock()
@@ -81,18 +80,15 @@ class TestFragments:
             mock_interjections.assert_called_once()
             mock_data.count_abandoned_utterances.assert_called_once()
 
-
     def test_fragments_count_interjections_from_list(self):
         data = utils.make_session_object(["mhm there is a woman uh in the kitchen."], {'en'})
         no_interjections = lexical.Fragments()._count_interjections(data, {'lang': 'en'})
         assert no_interjections == 2
 
-
     def test_fragments_count_interjections_from_list_no_file(self):
         data = utils.make_session_object(["mhm there is a woman uh in the kitchen."], {'en'})
         no_interjections = lexical.Fragments()._count_interjections(data, {'lang': 'es'})
         assert no_interjections == 0
-
 
     def test_fragment_count_incompletes(self):
         data = utils.make_session_object(["Two kids are on a bench getting..."], {'en'})
@@ -102,7 +98,7 @@ class TestFragments:
 
 class TestLexicon:
     def test_lexicon_calculate(self):
-        # Create mock object and assign value 1 for all of them
+        # Create mock object
         mock_data = MagicMock()
         methods = [
             'closed_class_words',
@@ -110,11 +106,13 @@ class TestLexicon:
             'open_class_words',
             'pronouns',
             'terminator_count',
-            'word_count',
+            'count-words'
         ]
 
         for method in methods:
             setattr(mock_data, method, MagicMock(return_value=1))
+
+        mock_data.count_words.return_value = 10
 
         lexicon_instance = lexical.Lexicon()
         lexicon_instance.calculate(mock_data, {})
@@ -129,7 +127,6 @@ class TestLexicon:
 
 
 class TestDiversity:
-
     diversity_data = utils.make_session_object(["There is a woman.", "The woman is uh in the kitchen."], {'en'})
     diversity = lexical.Diversity(diversity_data)
 
@@ -145,43 +142,36 @@ class TestDiversity:
 
         assert len(measures) == 8
 
-
     def test_lexicon_calculate_hapax(self):
         hapax_legomena, hapax_dislegomena = self.diversity._calculate_hapax()
 
         assert hapax_legomena == 7
         assert hapax_dislegomena == 2
 
-
     def test_lexicon_calculate_brunet_index(self):
         brunet_index = self.diversity._calculate_brunet_index()
 
         assert brunet_index == 5.172
-
 
     def test_lexicon_calculate_honore_r(self):
         honore_r = self.diversity._calculate_honore_r(7)
 
         assert honore_r == 1079.053
 
-
     def test_lexicon_calculate_ttr(self):
         ttr = self.diversity._calculate_ttr(7)
 
         assert ttr == 0.778
-
 
     def test_lexicon_calculate_yule_k(self):
         ttr = self.diversity._calculate_yule_k()
 
         assert ttr == 330.488
 
-
     def test_lexicon_calculate_sichel(self):
         sichel_s = self.diversity._calculate_sichel_s(2)
 
         assert sichel_s == 0.222
-
 
     def test_lexicon_calculate_entropy(self):
         entropy = self.diversity._calculate_entropy()

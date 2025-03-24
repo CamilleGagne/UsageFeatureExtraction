@@ -205,15 +205,23 @@ class Fragments(MeasureInterface, ABC):
 class Lexicon(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         try:
-            measures = {
-                "closed_class_words": data.count_closed_class_words(),
-                "nouns": data.count_nouns(),
-                "open_class_words": data.count_open_class_words(),
-                "pronouns": data.count_pronouns(),
-                "terminator_count": data.count_utterance_terminators(),
-                "word_count": data.count_words(),
-            }
+            word_count = data.count_words()
+            closed_class_words = data.count_closed_class_words()
+            nouns = data.count_nouns()
+            open_class_words = data.count_open_class_words()
+            pronouns = data.count_pronouns()
+            terminator_count = data.count_utterance_terminators()
 
-            return measures
+            if word_count > 0:
+                return {
+                    "closed_class_words_ratio": round(closed_class_words / word_count, 2),
+                    "nouns_ratio": round(nouns / word_count, 2),
+                    "open_class_words_ratio": round(open_class_words / word_count, 2),
+                    "pronouns_ratio": round(pronouns / word_count, 2),
+                    "terminator_ratio": round(terminator_count / word_count, 2),
+                    "word_count": word_count,
+                }
+            else:
+                return {}
         except Exception as e:
             raise UfeExceptions(str(e), "Lexicon", "a360")

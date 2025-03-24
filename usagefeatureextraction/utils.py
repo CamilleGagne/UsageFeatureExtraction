@@ -37,7 +37,8 @@ def extract_sentences_from_session(data) -> list:
             for token in utt.verbatim_tokens:
                 sentences.append(token.text)
 
-            text.append(sentences)
+            if len(sentences) > 0:
+                text.append(sentences)
         return text
     except Exception as e:
         raise UfeExceptions(str(e), "Extract Sentence from Session", "e067")
@@ -85,7 +86,7 @@ def get_stanza_document(processor, data, config) -> stanza.Document:
 
         return nlp(text)
     except Exception as e:
-        raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Get Stanza Document", "4b51")
+        raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Stanza", "4b51")
 
 
 
