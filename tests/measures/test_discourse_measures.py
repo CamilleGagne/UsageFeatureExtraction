@@ -36,13 +36,13 @@ class TestPauses:
         data = nlp.Postagging().execute(session, {'lang': 'en'})
         pauses = discourse.Pauses._calculate_pause_types(data)
 
-        assert pauses['SHORT_pauses']['number'] == 1
-        assert pauses['SHORT_pauses']['PRON'] == 1
-        assert pauses['MEDIUM_pauses']['number'] == 1
-        assert pauses['MEDIUM_pauses']['AUX'] == 1
-        assert pauses['LONG_pauses']['number'] == 2
-        assert pauses['LONG_pauses']['DET'] == 2
-        assert pauses['total_pauses']['number'] == 4
+        assert pauses['SHORT_pauses_nb'] == 1
+        assert pauses['SHORT_pauses_PRON'] == 1
+        assert pauses['MEDIUM_pauses_nb'] == 1
+        assert pauses['MEDIUM_pauses_AUX'] == 1
+        assert pauses['LONG_pauses_nb'] == 2
+        assert pauses['LONG_pauses_DET'] == 2
+        assert pauses['total_pauses_nb'] == 4
 
 
 class TestExpressions:
@@ -90,7 +90,7 @@ class TestReferenceChain:
         measures = self.ReferenceChain.calculate(self.data, {'lang': 'en'})
 
         assert measures is not None
-        assert len(measures) == 8
+        assert len(measures) == 9
 
     def test_extract_coref_chains(self):
         session = th.make_session_object(

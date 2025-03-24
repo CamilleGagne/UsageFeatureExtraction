@@ -22,7 +22,7 @@ class UfeExceptions(Exception):
         super().__init__(self.message)
 
     def __str__(self):
-        return f"error in {self.location} : {self.message} (Error Code: {self.error_code}) "
+        return f"Error in {self.location} at {self.error_code} : {self.message} "
 
 
 class UnitType(Enum):
@@ -49,10 +49,10 @@ class Orchestrator:
         self.config = config
         self.stats = {}
 
-        #Read dependency file
+        # Read dependency file
         raw = json.load(open(DEPENDENCY_FILE, "r", encoding="UTF-8"))
 
-        #If user made their own pipelines
+        # If user made their own pipelines
         if pipelines:
             if not path.exists(pipelines):
                 logger.error(f"{pipelines} is not found! (75bfd75f)")
@@ -149,12 +149,24 @@ class Orchestrator:
         :return: List of tasks containing a list of Units.
         """
         tasks = []
-        for punit in pipeline:
+        pos_idx = coref_idx = None
+        for index, punit in enumerate(pipeline):
             u = self._get_unit(punit)
+            if punit == 'pos_distribution':
+                pos_idx = index
+            elif punit == 'coreferences':
+                coref_idx = index
+
             if u.dependencies:
                 tasks.append(self._get_dependencies_and_update_config(u))
             else:
                 tasks.append([u])
+
+        ''' pos_distribution and coreferences both use Stanza's pipeline. If they are both present in the tasks,
+            we merge them in the same task to avoid having to call a transformation needing Stanza's processor twice'''
+        if coref_idx is not None and pos_idx is not None:
+            tasks[coref_idx].extend(t for t in tasks[pos_idx] if t.utype.name != "TRANSFORM")
+            tasks.pop(pos_idx)
 
         return tasks
 
@@ -233,16 +245,14 @@ class Orchestrator:
         """
         stat = {}
         with ThreadPoolExecutor() as executor:
-            futures = {executor.submit(self._execute_tasks, task, session) for task in tasks_list}
+            future_to_task = {executor.submit(self._execute_tasks, task, session): task for task in tasks_list}
 
-            for future in futures:
+            for future in future_to_task:
+                task_name = future_to_task[future][0].name
                 try:
                     stat.update((future.result()))
                 except Exception as e:
-                    if isinstance(e, UfeExceptions):
-                        raise
-                    else:
-                        logger.error(f"Error measuring {future}", e, "(9e7a1763)")
+                    raise e if isinstance(e, UfeExceptions) else UfeExceptions(f"Error measuring {task_name}", e, "(9e7a)")
         return stat
 
     def _execute_measures(self, in_files, tasks):
@@ -251,6 +261,7 @@ class Orchestrator:
         :param in_files: List of input files.
         :param tasks: List of tasks.
         """
+        logger.info("Starting the pipeline")
         errors = {}
         for file in in_files:
             filename = Path(file).stem
