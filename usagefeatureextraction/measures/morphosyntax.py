@@ -2,6 +2,7 @@ from collections import Counter
 
 from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
 from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
+from usagefeatureextraction import utils
 
 
 class Distribution(MeasureInterface):
