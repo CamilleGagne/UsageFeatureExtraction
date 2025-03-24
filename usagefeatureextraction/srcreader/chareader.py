@@ -31,7 +31,7 @@ class ChaReader(SourceReaderInterface):
 
             return chat
         except Exception as e:
-            raise UfeExceptions(str(e), "CHAT reader", "b34c")
+            raise UfeExceptions(str(e).split(":")[0], "CHAT reader - NSE", "b34c")
 
 
 

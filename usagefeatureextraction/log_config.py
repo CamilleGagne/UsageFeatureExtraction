@@ -21,7 +21,7 @@ class ColoredFormatter(logging.Formatter):
 
 
 # Set UFE logger to Info
-def setup_logger():
+def setup_logger(log_file="app.log"):
     logger = logging.getLogger(__name__)
 
     if not logger.hasHandlers():
@@ -31,6 +31,12 @@ def setup_logger():
         console_handler = logging.StreamHandler()
         format = ColoredFormatter("%(asctime)s - %(levelname)s - %(message)s")
         console_handler.setFormatter(format)
+
+        file_handler = logging.FileHandler(log_file, mode='w', encoding='utf-8')
+        file_formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+        file_handler.setFormatter(file_formatter)
+
         logger.addHandler(console_handler)
+        logger.addHandler(file_handler)
 
     return logger

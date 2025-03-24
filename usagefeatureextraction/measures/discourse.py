@@ -52,19 +52,20 @@ class Pauses(MeasureInterface, ABC):
         """
         # TODO: Add which type of clause the pause is in front of.
         pauses = {
-            'SHORT_pauses': {'number': 0},
-            'MEDIUM_pauses': {'number': 0},
-            'LONG_pauses': {'number': 0},
+            'SHORT_pauses_nb': 0,
+            'MEDIUM_pauses_nb': 0,
+            'LONG_pauses_nb': 0,
             'total_time_duration_pauses': 0,
-            'DURATION_pauses': {'number': 0},
-            'total_pauses': {'number': 0}
+            'DURATION_pauses_nb': 0,
+            'total_pauses_nb': 0
         }
 
         for ut in data.utterances:
             for idx, t in enumerate(ut.tokens):
                 if t.token_type.name == 'PAUSE':
-                    pauses['total_pauses']['number'] += 1
-                    pauses[t.pause_type.name + '_pauses']['number'] += 1
+                    pause_name = t.pause_type.name + '_pauses_'
+                    pauses['total_pauses_nb'] += 1
+                    pauses[pause_name + 'nb'] += 1
                     if t.pause_type.name == 'DURATION':
                         #Todo: test if this works with an example
                         pauses['total_time_duration_pauses'] += t.pause_type.value
@@ -72,14 +73,12 @@ class Pauses(MeasureInterface, ABC):
                     next_item = ut.tokens[idx + 1].pos if ut.tokens[idx + 1].token_type.name == 'WORD' \
                         else ut.tokens[idx + 1].token_type.name
 
-                    if pauses[t.pause_type.name + '_pauses'].get(next_item):
-                        pauses[t.pause_type.name + '_pauses'][str(next_item)] += 1
-                    else:
-                        pauses[t.pause_type.name + '_pauses'].update({str(next_item): 1})
+                    keyname = pause_name + "beg_of_sentence" if idx == 0 else pause_name + str(next_item)
 
-                    #Indicated sentence starts with a pause. No need for end of sentence as that would be tailing off.
-                    if idx == 0:
-                        pauses[t.pause_type.name + '_pauses'].update({"Beg_of_sentence": 1})
+                    if pauses.get(keyname):
+                        pauses[keyname] += 1
+                    else:
+                        pauses.update({keyname: 1})
 
         return pauses
 
@@ -105,10 +104,10 @@ class ReferenceChain(MeasureInterface, ABC):
                 "nb_cataphoras": cataphoras,
                 "mean_coref_length": coreference._calculate_coref_mean_length(),
                 "coref_ratio": coreference._calculate_coreference_ratio(),
-                "coref_chain_count": coreference._calculate_chain_count(),
                 "coref_density": coreference._calculate_coreference_density(),
                 "coref_mean_distance": coreference._calculate_coreference_mean_distance()
             }
+            measures.update(coreference._calculate_chain_count())
             return measures
         except Exception as e:
             raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Reference Chain", "714a")
@@ -249,4 +248,4 @@ class Speech(MeasureInterface, ABC):
 
             return measures
         except Exception as e:
-            raise UfeExceptions(str(e), "Speech", "82d7")
+            raise UfeExceptions(str(e), "Speech - NSE", "82d7")
