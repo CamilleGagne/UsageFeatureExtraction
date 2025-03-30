@@ -103,7 +103,6 @@ class TestReferenceChain:
         assert all(c['token_idx'] is not None for c in coref_list)
         assert all(c['utterance_idx'] is not None for c in coref_list)
 
-
     def test_calculate_missing_referent(self):
         nb_coref = self.ReferenceChain._calculate_missing_referent()
 

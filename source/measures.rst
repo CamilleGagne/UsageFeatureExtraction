@@ -251,3 +251,5 @@ Syntactic Complexity
      - **Description**
    * - mean_syntactic_density
      - Nombre moyen de mots dans chaque type de phrases.
+   * - phrase_ratio
+     - Ratio du nombre de type de phrase pour le nombre de mot total.

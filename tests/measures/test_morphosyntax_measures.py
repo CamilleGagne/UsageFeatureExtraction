@@ -104,3 +104,14 @@ class TestSyntacticComplexity:
         assert all(v == 1.0 for k, v in mean_density.items() if k in ["VP", "PP", "ADJP"])
         assert all(v == 0.0 for k, v in mean_density.items() if k in ["Root", "S"])
         assert mean_density['NP'] == 1.5
+
+    def test_calculate_phrase_type_ratios(self):
+        counter = self.syntactic_dict.counter
+        word_count = self.session.count_words()
+        phrase_ratio = morphosyntax.SyntacticComplexity._calculate_phrase_type_ratios(counter, word_count)
+
+        assert phrase_ratio is not None
+        assert all(v == 0.111 for k, v in phrase_ratio.items() if k != 'NP')
+        assert phrase_ratio['NP'] == 0.444
+
+        

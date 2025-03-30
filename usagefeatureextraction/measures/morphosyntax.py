@@ -114,16 +114,17 @@ class SyntacticDictionary:
 class SyntacticComplexity(MeasureInterface):
     def calculate(self, session, config: {}) -> {}:
         syntactic_dict = SyntacticDictionary(session)
+        word_count = session.count_words()
         mean_syntactic_density = SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter)
-        measures = {}
-        measures.update(mean_syntactic_density)
+        phrase_type_ratios = SyntacticComplexity._calculate_phrase_type_ratios(syntactic_dict.counter, word_count)
+        measures = {**mean_syntactic_density, **phrase_type_ratios}
 
         return measures
 
     @staticmethod
     def _calculate_mean_syntactic_density(counter) -> {}:
         """
-        Calculates the mean density of each phrase type.
+        Calculates the mean word density of each phrase type.
         :returns: Mean density dictionary
         """
         mean_density = {}
@@ -133,3 +134,15 @@ class SyntacticComplexity(MeasureInterface):
 
         return mean_density
 
+    @staticmethod
+    def _calculate_phrase_type_ratios(counter, word_count):
+        """
+        Calculates ratio of the number of different phrases
+        :returns: Ratio density
+        """
+        phrase_ratio = {}
+        for k, v in counter.items():
+            ratio = round(v['nb_items'] / word_count, 3) if v['nb_items'] > 0 else 0
+            phrase_ratio.update({k: ratio})
+
+        return phrase_ratio
