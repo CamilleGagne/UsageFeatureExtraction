@@ -114,10 +114,9 @@ class SyntacticDictionary:
 class SyntacticComplexity(MeasureInterface):
     def calculate(self, session, config: {}) -> {}:
         syntactic_dict = SyntacticDictionary(session)
-
-        measures = {
-            "mean_syntactic_density": SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter)
-        }
+        mean_syntactic_density = SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter)
+        measures = {}
+        measures.update(mean_syntactic_density)
 
         return measures
 

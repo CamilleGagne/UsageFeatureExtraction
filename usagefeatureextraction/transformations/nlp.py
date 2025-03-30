@@ -2,25 +2,30 @@ from noisy_speech_eval import Session
 
 from usagefeatureextraction.dynexec.TransformationInterface import TransformationInterface
 from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
-from ..import utils, log_config
+from .. import utils, log_config
 
 logger = log_config.setup_logger()
 
 
-class Postagging(TransformationInterface):
+class NlpProcessing(TransformationInterface):
 
-    def execute(self, data, config: {}) -> Session:
+    def execute(self, data, config: dict, pipeline=None) -> Session:
+
         try:
-            doc = utils.get_stanza_document('tokenize, pos', data, config)
+            doc = utils.get_stanza_document(pipeline, data, config)
 
             # Merge info form tagger in session object
             for utt, sentence in zip(data.utterances, doc.sentences):
+                if 'constituency' in pipeline:
+                    utt.constituents = sentence.constituency
                 for v_token, word in zip(utt.verbatim_tokens, sentence.words):
                     if v_token.text == word.text:
                         v_token.pos = word.pos
+                        if 'coref' in pipeline:
+                            v_token.coref_chains = word.coref_chains
 
             if config.get("postagging_corrections"):
-                return Postagging._adjust_pos_tags(data, config)
+                return NlpProcessing._adjust_pos_tags(data, config)
             return data
         except Exception as e:
             raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "POS tagging", "272a")
@@ -48,51 +53,4 @@ class Postagging(TransformationInterface):
 
         return data
 
-class Constituents(TransformationInterface):
-    def execute(self, data, config: {}) -> Session:
-        try:
-            doc = utils.get_stanza_document('tokenize, pos, constituency', data, config)
-
-            for utt, sentence in zip(data.utterances, doc.sentences):
-                utt.constituents = sentence.constituency
-
-            return data
-        except Exception as e:
-            raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Constituents", "08e9")
-
-
-'''
-Not needed for now
-class Dependencies(TransformationInterface):
-
-    def execute(self, data, config: {}, correction=True) -> Document:
-        try:
-            lang = config["lang"] if config else 'en'
-            nlp = Pipeline(lang=lang, processors='tokenize,mwt,pos,lemma,depparse', download_method=None)
-            text = utils.extract_text_from_session_objects(data)
-
-            doc = nlp(text)
-            doc.lang = lang
-            return doc
-        except Exception as e:
-            logger.error('Error while doing dependency parsing', e, '(de68082a)')
-            raise Exception('Error while doing dependency parsing (de68082a)')
-'''
-
-
-class Coreferences(TransformationInterface):
-    def execute(self, data, config: {}) -> Session:
-        try:
-            doc = utils.get_stanza_document('tokenize, pos, coref', data, config)
-
-            # Merge coref chain to words in session
-            for utt, sentence in zip(data.utterances, doc.sentences):
-                for v_token, word in zip(utt.tokens, sentence.words):
-                    if v_token.text == word.text:
-                        v_token.pos = word.pos
-                        v_token.coref_chains = word.coref_chains
-
-            return data
-        except Exception as e:
-            raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Coreference Parsing", "eb8d")
 

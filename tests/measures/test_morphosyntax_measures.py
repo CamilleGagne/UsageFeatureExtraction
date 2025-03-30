@@ -11,7 +11,7 @@ nlp_en = Pipeline(lang='en', processors='tokenize,pos', download_method=None)
 class TestPostagging:
     def test_calculate_pos_distribution(self):
         session = th.make_session_object(["This is a very good example to use in testing."], {'en'})
-        data = nlp.Postagging().execute(session, {'lang': 'en', "postagging_corrections": True})
+        data = nlp.NlpProcessing().execute(session, {'lang': 'en', "postagging_corrections": True},"tokenize, pos")
         measures = morphosyntax.Distribution._calculate_pos_distribution(data)
 
         expected_keys = ["PRON_ratio", "AUX_ratio", "DET_ratio", "ADV_ratio", "ADJ_ratio", "NOUN_ratio", "PART_ratio",
@@ -28,7 +28,7 @@ class TestPostagging:
 
 class TestSyntacticDictionary:
     session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
-    data = nlp.Constituents().execute(session, {'lang': 'en'})
+    data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize, pos, constituency")
 
     def test_make_syntactic_dict(self):
         syntactic_dict = morphosyntax.SyntacticDictionary._make_syntactic_dict(self.data)
@@ -53,7 +53,7 @@ class TestSyntacticDictionary:
 
     def test_get_syntactic_dict_complex_sentence(self):
         session = th.make_session_object(["He believed that he was late, but when did he look at the time?"], {'en'})
-        data = nlp.Constituents().execute(session, {'lang': 'en'})
+        data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize, pos, constituency")
 
         syntactic_dict = morphosyntax.SyntacticDictionary._make_syntactic_dict(data)
 
@@ -67,7 +67,7 @@ class TestSyntacticDictionary:
     def test_get_syntactic_dict_multiple_sentence(self):
         session = th.make_session_object(
             ["She was late for class.", "He was also late for class.", "They missed the morning."], {'en'})
-        data = nlp.Constituents().execute(session, {'lang': 'en'})
+        data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize, pos, constituency")
 
         syntactic_dict = morphosyntax.SyntacticDictionary._make_syntactic_dict(data)
 
@@ -93,7 +93,7 @@ class TestSyntacticDictionary:
 
 class TestSyntacticComplexity:
     session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
-    data = nlp.Constituents().execute(session, {'lang': 'en'})
+    data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize, pos, constituency")
     syntactic_dict = morphosyntax.SyntacticDictionary(data)
 
     def test_calculate_mean_syntactic_density(self):

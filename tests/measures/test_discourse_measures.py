@@ -33,7 +33,8 @@ class TestPauses:
     def test_pauses_calculate_pause_types(self):
         session = th.make_session_object(
             ["The woman (.), she is washing (...) the dishes.", "They (..) are getting (...) some cookies."], {'en'})
-        data = nlp.Postagging().execute(session, {'lang': 'en'})
+        nlp_processor = nlp.NlpProcessing()
+        data = nlp_processor.execute(session, {'lang': 'en'}, "tokenize,pos,constituency")
         pauses = discourse.Pauses._calculate_pause_types(data)
 
         assert pauses['SHORT_pauses_nb'] == 1
@@ -83,7 +84,7 @@ class TestSpeech:
 class TestReferenceChain:
     session = th.make_session_object(
         ["The woman (.), she is washing (...) the dishes.", "They (..) are getting (...) some cookies."], {'en'})
-    data = nlp.Coreferences().execute(session, {'lang': 'en'})
+    data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize, pos, coref")
     ReferenceChain = discourse.ReferenceChain(data)
 
     def test_coreferences_calculate(self):
@@ -95,12 +96,13 @@ class TestReferenceChain:
     def test_extract_coref_chains(self):
         session = th.make_session_object(
             ["The woman (.), she is washing (...) the dishes.", "They (..) are getting (...) some cookies."], {'en'})
-        data = nlp.Coreferences().execute(session, {'lang': 'en'})
+        data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize,pos,coref")
         coref_list = discourse.ReferenceChain._extract_coref_chains(data)
 
         assert coref_list is not None
         assert all(c['token_idx'] is not None for c in coref_list)
         assert all(c['utterance_idx'] is not None for c in coref_list)
+
 
     def test_calculate_missing_referent(self):
         nb_coref = self.ReferenceChain._calculate_missing_referent()
@@ -112,7 +114,7 @@ class TestReferenceChain:
         session = th.make_session_object(
             ["The woman, she is washing the dishes.", "She is using a towel.", "They are getting cookies, the kids."],
             {'en'})
-        data = nlp.Coreferences().execute(session, {'lang': 'en'})
+        data = nlp.NlpProcessing().execute(session, {'lang': 'en'},"tokenize,pos,coref")
         ref_chain = discourse.ReferenceChain(data)
         nb_anaphoras, nb_cataphoras = ref_chain._calculate_endophoras()
 
@@ -147,3 +149,4 @@ class TestReferenceChain:
 
         assert coref_mean_distance is not None
         assert coref_mean_distance == 0.4
+

@@ -12,13 +12,13 @@
       "name": "constituents",
       "description": "Constituent extraction using Stanza",
       "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Constituents"
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
     },
     {
       "name": "extract_coreference",
       "description": "Coreference extraction using Stanza",
       "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
     },
     {
       "name": "normalize",
@@ -31,7 +31,7 @@
       "name": "postagging",
       "description": "Extracts POS tagging using Stanza.",
       "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Postagging",
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing",
       "parameters": ["postagging_corrections:bool"]
     }
   ],
@@ -87,7 +87,7 @@
       {
       "name": "pauses",
       "description": "Measures of the different types of pauses.",
-      "dependencies":[],
+      "dependencies":["postagging::postagging_corrections:True", "constituents"],
       "call":  "usagefeatureextraction.measures.discourse.Pauses",
       "parameters": []
     },

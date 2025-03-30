@@ -7,7 +7,7 @@ from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 
 class Lexicon(TransformationInterface):
 
-    def execute(self, data, config: {}) -> Session:
+    def execute(self, data, config: {}, pipeline=None) -> Session:
 
         try:
             if config.get("lang") == 'fr':
