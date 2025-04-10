@@ -21,8 +21,8 @@ Les mesures suivantes permettent d'observer les expressions utilisées.
    * - **Mesure**
      - **Description**
    * - nb_expressions
-     -  Indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
-        Les expressions sont entrées par l'usager dans le fichier expressions.json
+     -  | Indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
+        | Les expressions sont entrées par l'usager dans le fichier expressions.json
 
 Pauses
 ~~~~~~~~
@@ -44,6 +44,9 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
            - *total_time_duration_pause* : durée totale des pauses ayant un timestamp.
            - *total_duration_time* : nombre total de pauses ayant un timestamp.
            - *total_pauses* : nombre total de pause calculées
+
+       | L'outil calcul également le nombre de chaque type de POS tags suivant une pause
+       | de chaque type.
    * - syllable_pauses
      - Nombre de pauses entre les syllabes (ex: ex: rhi^noceros)
    * - unfilled_pauses
@@ -147,12 +150,12 @@ Cette section permet de calculer la richesse et la diversité lexicale. Elle fai
      - Nombre de mots qui apparaissent deux fois dans la session.
    * - honore_r
      - | Mesure qui utilise le nombre de mots, la taille du vocabulaire et le nombre
-        d'hapax legomena.
+       | d'hapax legomena.
    * - sichel_s
      - Mesure qui utilise le nombre d'hapax dislegomena
    * - ttr
      - | Type Token Ratio: mesure qui utilise la taille du vocabulaire et le nombre total
-        de mots dans le texte.
+       | de mots dans le texte.
    * - yule_k
      - Mesure qui utilise la fréquence des mots dans le texte.
 
@@ -199,7 +202,7 @@ Cette section calcule les différentes instances de mots ou phrases incomplètes
      - Nombre de phrases incomplètes.
    * - nb_interjections
      - | Nombre d'interjections dans la session. Les interjections proviennent
-        Les interjections sont entrées par l'usager dans le fichier interjections.json
+       | Les interjections sont entrées par l'usager dans le fichier interjections.json
 
 
 
@@ -220,7 +223,7 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
      - Le nombre de noms dans la session.
    * - open_class_words
      - | Nombre de mots de la classe ouverte dans la session, c-à-d les noms,
-         les verbes, les adjectifs et les adverbes.
+       | les verbes, les adjectifs et les adverbes.
    * - pronouns
      - Nombre de pronoms dans la session.
    * - terminator_count
@@ -253,3 +256,18 @@ Syntactic Complexity
      - Nombre moyen de mots dans chaque type de phrases.
    * - phrase_ratio
      - Ratio du nombre de type de phrase pour le nombre de mot total.
+   * - mean_flux_weight
+     - Poids moyen des dépendances syntaxiques
+   * - max_flux_weight
+     - Poid maximum des dépendances syntaxiques dans le fichier
+   * - flux_distribution
+     - Distribution des poids de dépendance
+
+
+.. note::
+    La notion de 'flux weight' provient de:
+
+    Kahane, S., Yan, C., & Botalla, M.-A. (2017). What are the limitations on the flux
+    of syntactic dependencies? Evidence from UD treebanks. Proceedings of the Fourth
+    International Conference on Dependency Linguistics (Depling 2017), 76–85.
+    Association for Computational Linguistics. https://aclanthology.org/W17-6510/
