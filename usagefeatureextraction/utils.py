@@ -90,18 +90,3 @@ def get_stanza_document(processor, data, config) -> stanza.Document:
 
 
 
-
-''' FOR  DEPENDENCIES
-def extract_text_from_session_objects(session):
-    """
-    This function returns the text found in verbatim_token as a whole and removes the pauses marker.
-    This is needed to interact with Stanza, which expects strings and not session objects.
-   :param session: Session object from noisy-speech-eval
-   :return: Extracted text from the session object
-    """
-    # Get string of verbatim tokens and remove pauses
-    text = " ".join(ut.verbatim_string() for ut in session.utterances)
-    text = re.sub(r"\(\.+\)", "", text)
-
-    return text
-'''
