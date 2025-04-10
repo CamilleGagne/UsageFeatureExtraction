@@ -175,10 +175,10 @@ class Orchestrator:
         :idx: Dictionary of indexes of the task that can be consolidated.
         :return: Consolidated tasks list
         """
-
         if all(v is None for v in idx.values()):
             return tasks
 
+        # We always need postagging, so we add it here and will attach the other dependencies to it.
         new_task = [self._get_unit('postagging')]
         self.nlp_pipeline = "tokenize, pos"
 
@@ -186,9 +186,14 @@ class Orchestrator:
             if v is not None:
                 new_task.extend(t for t in tasks[v] if t.utype.name != "TRANSFORM")
                 if k == 'coreferences':
+                    # Stanza coreference pipeline = "tokenize,coref"
                     self.nlp_pipeline += ',coref'
                 if k == 'syntactic_complexity':
-                    self.nlp_pipeline += ',constituency'
+                    # Stanza constituency pipeline = "tokenize,pos,constituency"
+                    # Stanza dependency pipeline = "tokenize,mwt,pos,lemma,depparse"
+                    pipe_item = self.nlp_pipeline.split(",")
+                    pipe_item.insert(1, 'mwt')
+                    self.nlp_pipeline = ",".join(pipe_item)+',lemma,depparse,constituency'
 
         idx_to_remove = sorted([value for value in idx.values() if value is not None], reverse=True)
         for index in idx_to_remove:

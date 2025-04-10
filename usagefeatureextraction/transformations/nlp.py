@@ -23,6 +23,9 @@ class NlpProcessing(TransformationInterface):
                         v_token.pos = word.pos
                         if 'coref' in pipeline:
                             v_token.coref_chains = word.coref_chains
+                        if 'depparse' in pipeline:
+                            v_token.syntactic_head = word.head
+                            v_token.deprel = word.deprel
 
             if config.get("postagging_corrections"):
                 return NlpProcessing._adjust_pos_tags(data, config)

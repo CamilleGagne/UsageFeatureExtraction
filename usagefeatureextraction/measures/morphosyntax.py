@@ -22,7 +22,8 @@ class Distribution(MeasureInterface):
         :param session: Session object containing the pos tags.
         :returns: Dictionary of pos frequencies and pos ratios.
         """
-        upos_freq = Counter(str(vt.pos) + "_freq" for utterance in session.utterances for vt in utterance.verbatim_tokens)
+        upos_freq = Counter(
+            str(vt.pos) + "_freq" for utterance in session.utterances for vt in utterance.verbatim_tokens)
         number_words = session.count_words()
         ratios = {k[:-5] + "_ratio": round(v / number_words, 3) for (k, v) in upos_freq.items()}
 
@@ -115,9 +116,12 @@ class SyntacticComplexity(MeasureInterface):
     def calculate(self, session, config: {}) -> {}:
         syntactic_dict = SyntacticDictionary(session)
         word_count = session.count_words()
+
         mean_syntactic_density = SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter)
         phrase_type_ratios = SyntacticComplexity._calculate_phrase_type_ratios(syntactic_dict.counter, word_count)
-        measures = {**mean_syntactic_density, **phrase_type_ratios}
+        mean_flux_weight, max_flux_weight, flux_distribution = SyntacticComplexity._calculate_flux_weight(session)
+        measures = {**mean_syntactic_density, **phrase_type_ratios, **flux_distribution}
+        measures.update({"mean_flux_weight": mean_flux_weight, "max_flux_weight": max_flux_weight})
 
         return measures
 
@@ -130,7 +134,7 @@ class SyntacticComplexity(MeasureInterface):
         mean_density = {}
         for k, v in counter.items():
             mean = round(v['nb_words'] / v['nb_items'], 3) if v['nb_items'] > 0 else 0
-            mean_density.update({k: mean})
+            mean_density.update({f"mean_syntactic_density_{k}": mean})
 
         return mean_density
 
@@ -138,11 +142,60 @@ class SyntacticComplexity(MeasureInterface):
     def _calculate_phrase_type_ratios(counter, word_count):
         """
         Calculates ratio of the number of different phrases
-        :returns: Ratio density
+        :returns: Ratio
         """
         phrase_ratio = {}
         for k, v in counter.items():
             ratio = round(v['nb_items'] / word_count, 3) if v['nb_items'] > 0 else 0
-            phrase_ratio.update({k: ratio})
+            phrase_ratio.update({f"{k}_ratio": ratio})
 
         return phrase_ratio
+
+    @staticmethod
+    def _calculate_flux_weight(session):
+        """
+        Calculates mean flux weight according to
+        "What are the limitations on the flux of syntactic dependencies? Evidence from UD treebanks by Sylvain Kahane,
+        Chao Yan, and Marie-Agnès Botalla was presented at the 4th International Conference on Dependency Linguistics
+        (Depling) in 2017"
+        :param session: Session object containing the dependencies
+        :returns: Mean flux weight, max flux weight and flux distribution.
+        """
+        max_flux_weight = 0
+        flux_weight = []
+        # Calculate the index of all unterminated dependencies for a given position in the sentence.
+        left_side = lambda dep: dep[0] <= i and dep[1] >= i + 1
+        right_side = lambda dep: dep[0] >= i + 1 and dep[1] <= i
+
+        for utt in session.utterances:
+            dep_list = []
+            # Creates list of dependency set with format [head:word idx +1] (to match stanza's indexation)
+            for idx, vt in enumerate(utt.verbatim_tokens):
+                if vt.deprel != "punct" and vt.syntactic_head != 0:
+                    dep_list.append([vt.syntactic_head, idx + 1])
+
+            # Calculates flux weight between every words
+            for i in range(1, len(utt.verbatim_tokens) - 1):
+                # Finds pending dependencies that are going over from the left or the right-side
+                sublist = [dep for dep in dep_list if left_side(dep) or right_side(dep)]
+
+                # Compare each item to find all the possibilities of disjoint dependencies. Minimum weight is 1
+                disjoint = []
+                if len(sublist) > 1:
+                    for item in sublist:
+                        for pair in sublist:
+                            if item is not pair and not (pair[0] in item or pair[1] in item):
+                                disjoint.append([item, pair])
+
+                    # Find the length of the combination that yields the most disjoint dependencies
+                    max_disjoint_length = max((len(combination) for d in disjoint for combination in d), default=1)
+                    flux_weight.append(max_disjoint_length)
+                else:
+                    flux_weight.append(1)
+
+        distribution = Counter(flux_weight)
+        flux_distribution = {f"flux_weight_{k}": v for k, v in distribution.items()}
+        mean_flux_weight = round(sum(flux_weight) / len(flux_weight), 3) if len(flux_weight) > 0 else 0
+        max_flux_weight = max(flux_weight) if len(flux_weight) > 0 and max(flux_weight) > max_flux_weight else max_flux_weight
+
+        return mean_flux_weight, max_flux_weight, flux_distribution

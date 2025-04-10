@@ -93,8 +93,14 @@ class TestSyntacticDictionary:
 
 class TestSyntacticComplexity:
     session = th.make_session_object(["These girls and those boys were late for class."], {'en'})
-    data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize, pos, constituency")
+    data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, "tokenize,mwt,pos,lemma,depparse,constituency")
     syntactic_dict = morphosyntax.SyntacticDictionary(data)
+
+    def test_calculate_syntactic(self):
+        measures = morphosyntax.SyntacticComplexity().calculate(self.session, {'lang': 'en'})
+
+        assert measures is not None
+        assert len(measures) == 16
 
     def test_calculate_mean_syntactic_density(self):
         counter = self.syntactic_dict.counter
@@ -103,7 +109,7 @@ class TestSyntacticComplexity:
         assert mean_density is not None
         assert all(v == 1.0 for k, v in mean_density.items() if k in ["VP", "PP", "ADJP"])
         assert all(v == 0.0 for k, v in mean_density.items() if k in ["Root", "S"])
-        assert mean_density['NP'] == 1.5
+        assert mean_density['mean_syntactic_density_NP'] == 1.5
 
     def test_calculate_phrase_type_ratios(self):
         counter = self.syntactic_dict.counter
@@ -111,7 +117,20 @@ class TestSyntacticComplexity:
         phrase_ratio = morphosyntax.SyntacticComplexity._calculate_phrase_type_ratios(counter, word_count)
 
         assert phrase_ratio is not None
-        assert all(v == 0.111 for k, v in phrase_ratio.items() if k != 'NP')
-        assert phrase_ratio['NP'] == 0.444
+        assert all(v == 0.111 for k, v in phrase_ratio.items() if k != 'NP_ratio')
+        assert phrase_ratio['NP_ratio'] == 0.444
+
+    def test_calculate_flux_weight(self):
+        session = th.make_session_object(["US troops there clashed with guerillas in a fight that left one Iraqi dead."], {'en'})
+        data = nlp.NlpProcessing().execute(session, {'lang': 'en'}, 'tokenize,mwt,pos,lemma,depparse')
+
+        mean_flux_weight, max_flux_weight, flux_distribution = morphosyntax.SyntacticComplexity._calculate_flux_weight(data)
+
+        assert mean_flux_weight == 1.154
+        assert max_flux_weight == 2
+        assert len(flux_distribution) == 2
+        assert flux_distribution["flux_weight_1"] == 11
+        assert flux_distribution["flux_weight_2"] == 2
+
 
         

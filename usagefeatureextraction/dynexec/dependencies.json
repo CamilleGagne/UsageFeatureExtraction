@@ -14,6 +14,12 @@
       "dependencies":[],
       "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
     },
+     {
+      "name": "dependencies",
+      "description": "Dependency extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
+    },
     {
       "name": "extract_coreference",
       "description": "Coreference extraction using Stanza",
@@ -108,7 +114,7 @@
     {
       "name": "syntactic_complexity",
       "description": "",
-      "dependencies":["constituents"],
+      "dependencies":["constituents","dependencies"],
       "call":"usagefeatureextraction.measures.morphosyntax.SyntacticComplexity",
       "parameters": []
     }
