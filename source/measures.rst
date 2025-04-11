@@ -11,6 +11,7 @@ Voici une liste des mesures disponibles dans Usage:
 
 Discourse
 ---------
+
 Expressions
 ~~~~~~~~~~~
 Les mesures suivantes permettent d'observer les expressions utilisées.
@@ -20,8 +21,8 @@ Les mesures suivantes permettent d'observer les expressions utilisées.
    * - **Mesure**
      - **Description**
    * - nb_expressions
-     -  Indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
-        Les expressions sont entrées par l'usager dans le fichier expressions.json
+     -  | Indiquent des sons non-linguistiques tels que tousser, rire ou bailler.
+        | Les expressions sont entrées par l'usager dans le fichier expressions.json
 
 Pauses
 ~~~~~~~~
@@ -43,6 +44,9 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
            - *total_time_duration_pause* : durée totale des pauses ayant un timestamp.
            - *total_duration_time* : nombre total de pauses ayant un timestamp.
            - *total_pauses* : nombre total de pause calculées
+
+       | L'outil calcul également le nombre de chaque type de POS tags suivant une pause
+       | de chaque type.
    * - syllable_pauses
      - Nombre de pauses entre les syllabes (ex: ex: rhi^noceros)
    * - unfilled_pauses
@@ -146,12 +150,12 @@ Cette section permet de calculer la richesse et la diversité lexicale. Elle fai
      - Nombre de mots qui apparaissent deux fois dans la session.
    * - honore_r
      - | Mesure qui utilise le nombre de mots, la taille du vocabulaire et le nombre
-        d'hapax legomena.
+       | d'hapax legomena.
    * - sichel_s
      - Mesure qui utilise le nombre d'hapax dislegomena
    * - ttr
      - | Type Token Ratio: mesure qui utilise la taille du vocabulaire et le nombre total
-        de mots dans le texte.
+       | de mots dans le texte.
    * - yule_k
      - Mesure qui utilise la fréquence des mots dans le texte.
 
@@ -198,7 +202,7 @@ Cette section calcule les différentes instances de mots ou phrases incomplètes
      - Nombre de phrases incomplètes.
    * - nb_interjections
      - | Nombre d'interjections dans la session. Les interjections proviennent
-        Les interjections sont entrées par l'usager dans le fichier interjections.json
+       | Les interjections sont entrées par l'usager dans le fichier interjections.json
 
 
 
@@ -219,7 +223,7 @@ Elles utilisent des méthodes provenant de la librairie Noisy-Speech-Evaluation.
      - Le nombre de noms dans la session.
    * - open_class_words
      - | Nombre de mots de la classe ouverte dans la session, c-à-d les noms,
-         les verbes, les adjectifs et les adverbes.
+       | les verbes, les adjectifs et les adverbes.
    * - pronouns
      - Nombre de pronoms dans la session.
    * - terminator_count

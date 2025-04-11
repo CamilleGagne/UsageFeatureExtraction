@@ -3,7 +3,7 @@ from collections import Counter
 import math
 import noisy_speech_eval as nse
 
-from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
+from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface, LexicalNames as ln
 from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from .. import log_config, utils
 
@@ -15,8 +15,8 @@ class Disfluencies(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         try:
             measures = {
-                'nb_repetitions': Disfluencies._count_repetitions(data),
-                'nb_retracing': data.count_retraced_sequences()
+                ln.nb_repetitions.name: Disfluencies._count_repetitions(data),
+                ln.nb_retracing.name: data.count_retraced_sequences()
             }
 
             return measures
@@ -52,14 +52,14 @@ class Diversity(MeasureInterface, ABC):
             hapax_legomena, hapax_dislegomena = diversity._calculate_hapax()
 
             measures = {
-                "brunet_index": diversity._calculate_brunet_index(),
-                "entropy": diversity._calculate_entropy(),
-                "hapax_legomena": hapax_legomena,
-                "hapax_dislegomena": hapax_dislegomena,
-                "honore_r": diversity._calculate_honore_r(hapax_legomena),
-                "sichel_s": diversity._calculate_sichel_s(hapax_legomena),
-                "ttr": diversity._calculate_ttr(hapax_legomena),
-                "yule_k": diversity._calculate_yule_k()
+                ln.brunet_index.name: diversity._calculate_brunet_index(),
+                ln.entropy.name: diversity._calculate_entropy(),
+                ln.hapax_legomena.name: hapax_legomena,
+                ln.hapax_dislegomena.name: hapax_dislegomena,
+                ln.honore_r.name: diversity._calculate_honore_r(hapax_legomena),
+                ln.sichel_s.name: diversity._calculate_sichel_s(hapax_legomena),
+                ln.ttr.name: diversity._calculate_ttr(hapax_legomena),
+                ln.yule_k.name: diversity._calculate_yule_k()
             }
 
             return measures
@@ -149,13 +149,13 @@ class Errors(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         try:
             measures = {
-                "agrammatic_utterances": data.count_agrammatic_utterances(),
-                "disfluency_errors": data.count_dysfluency_errors(),
-                "generic_errors": data.count_generic_errors(),
-                "neologism": data.count_neologisms(),
-                "phonological_errors": data.count_phonological_errors(),
-                "semantic_errors": data.count_semantic_errors(),
-                "morphological_errors": data.count_morphological_errors(),
+                ln.agrammatic_utterances.name: data.count_agrammatic_utterances(),
+                ln.disfluency_errors.name: data.count_dysfluency_errors(),
+                ln.generic_errors.name: data.count_generic_errors(),
+                ln.neologism.name: data.count_neologisms(),
+                ln.phonological_errors.name: data.count_phonological_errors(),
+                ln.semantic_errors.name: data.count_semantic_errors(),
+                ln.morphological_errors.name: data.count_morphological_errors(),
             }
 
             return measures
@@ -167,9 +167,9 @@ class Fragments(MeasureInterface, ABC):
     def calculate(self, data, config: {}) -> {}:
         try:
             measures = {
-                "nb_incomplete_words": Fragments._count_incomplete_words(data),
-                "nb_incomplete_sentences": data.count_abandoned_utterances(),
-                "nb_interjections": Fragments._count_interjections(data, config)
+                ln.nb_incomplete_words.name: Fragments._count_incomplete_words(data),
+                ln.nb_incomplete_sentences.name: data.count_abandoned_utterances(),
+                ln.nb_interjections.name: Fragments._count_interjections(data, config)
             }
 
             return measures
@@ -214,12 +214,12 @@ class Lexicon(MeasureInterface, ABC):
 
             if word_count > 0:
                 return {
-                    "closed_class_words_ratio": round(closed_class_words / word_count, 2),
-                    "nouns_ratio": round(nouns / word_count, 2),
-                    "open_class_words_ratio": round(open_class_words / word_count, 2),
-                    "pronouns_ratio": round(pronouns / word_count, 2),
-                    "terminator_ratio": round(terminator_count / word_count, 2),
-                    "word_count": word_count,
+                    ln.closed_class_words_ratio.name: round(closed_class_words / word_count, 2),
+                    ln.nouns_ratio.name: round(nouns / word_count, 2),
+                    ln.open_class_words_ratio.name: round(open_class_words / word_count, 2),
+                    ln.pronouns_ratio.name: round(pronouns / word_count, 2),
+                    ln.terminator_ratio.name: round(terminator_count / word_count, 2),
+                    ln.word_count.name: word_count,
                 }
             else:
                 return {}

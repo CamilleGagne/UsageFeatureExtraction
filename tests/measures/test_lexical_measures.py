@@ -19,7 +19,7 @@ class TestDisfluencies:
     def test_disfluencies_calculate(self):
         # Mock values
         mock_data = MagicMock()
-        mock_data.nb_retracing.return_value = 20
+        mock_data.ln.nb_retracing.name.return_value = 20
         nb_repetitions_mock = 55
 
         # Mock class method
@@ -106,7 +106,7 @@ class TestLexicon:
             'open_class_words',
             'pronouns',
             'terminator_count',
-            'count-words'
+            'count_words'
         ]
 
         for method in methods:
