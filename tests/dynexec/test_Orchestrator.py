@@ -1,4 +1,5 @@
 from os import path
+import pytest
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
 from usagefeatureextraction.transformations.nlp import NlpProcessing
@@ -187,3 +188,19 @@ class TestOrchestratorUtils:
         assert isinstance(reader, Unit)
         assert reader.utype.name == 'READER'
         assert reader.name == 'text'
+
+    def test_get_measure_names_subclass(self):
+        names = self.orch.get_measure_names("disfluencies")
+
+        assert names is not None
+        assert len(names) == 2
+        assert names == ['nb_repetitions', 'nb_retracing']
+
+    def test_get_measure_names_parentclass(self):
+        names = self.orch.get_measure_names("lexical")
+
+        assert names is not None
+        assert len(names) == 26
+
+
+

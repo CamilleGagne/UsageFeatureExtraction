@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "usagefeatureextraction"
-version = "0.2.1"
+version = "0.2.2"
 description = "Exécution de pipelines d'extraction d'attributs pour la détection précoce de l'Alzheimer"
 authors = ["Camille Gagné <camille.gagne.1@ens.etsmtl.ca>", "Pierre André Ménard <pierre-andre.menard@etsmtl.ca>"]
 readme = "README.md"

@@ -1,6 +1,6 @@
 from collections import Counter
 
-from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
+from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface, MorphosyntaxNames as mn
 from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from usagefeatureextraction import utils
 
@@ -23,9 +23,9 @@ class Distribution(MeasureInterface):
         :returns: Dictionary of pos frequencies and pos ratios.
         """
         upos_freq = Counter(
-            str(vt.pos) + "_freq" for utterance in session.utterances for vt in utterance.verbatim_tokens)
+            str(vt.pos) + mn._freq.name for utterance in session.utterances for vt in utterance.verbatim_tokens)
         number_words = session.count_words()
-        ratios = {k[:-5] + "_ratio": round(v / number_words, 3) for (k, v) in upos_freq.items()}
+        ratios = {k[:-5] + mn._ratio.name: round(v / number_words, 3) for (k, v) in upos_freq.items()}
 
         return upos_freq | ratios
 
