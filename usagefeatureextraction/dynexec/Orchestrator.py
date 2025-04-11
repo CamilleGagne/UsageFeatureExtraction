@@ -8,7 +8,9 @@ from tabulate import tabulate
 import copy
 import json
 
+import usagefeatureextraction.dynexec.MeasureInterface as mi
 from .. import log_config
+
 logger = log_config.setup_logger()
 
 DEPENDENCY_FILE = path.join(path.dirname(__file__), 'dependencies.json')
@@ -99,6 +101,15 @@ class Orchestrator:
         :return: True if everything checks test_out_data
         """
         return True
+
+    @staticmethod
+    def get_measure_names(name):
+        try:
+            class_name = name.lower().capitalize() + "Names"
+            class_name = getattr(mi, class_name)
+            return list(class_name.__members__.keys())
+        except AttributeError as e:
+            logger.error(f"Measure '{e.name}' does not exist.")
 
     def _update_config(self, parameter):
         """
@@ -252,7 +263,8 @@ class Orchestrator:
                 try:
                     stat.update((future.result()))
                 except Exception as e:
-                    raise e if isinstance(e, UfeExceptions) else UfeExceptions(f"Error measuring {task_name}", e, "(9e7a)")
+                    raise e if isinstance(e, UfeExceptions) else UfeExceptions(f"Error measuring {task_name}", e,
+                                                                               "(9e7a)")
         return stat
 
     def _execute_measures(self, in_files, tasks):

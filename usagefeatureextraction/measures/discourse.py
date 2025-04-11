@@ -1,7 +1,7 @@
 from abc import ABC
 from collections import Counter, defaultdict
 
-from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface
+from usagefeatureextraction.dynexec.MeasureInterface import MeasureInterface, DiscourseNames as dn
 from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from .. import utils
 
@@ -15,13 +15,13 @@ class Expressions(MeasureInterface, ABC):
 
     def calculate(self, data, config: {}) -> {}:
         try:
-            measures = {"nb_expressions": 0}
+            measures = {dn.nb_expressions.name: 0}
             expressions_list = utils.get_list_items(config, 'expressions.json')
 
             for ut in data.utterances:
                 for t in ut.tokens:
                     if t.text in expressions_list:
-                        measures["nb_expressions"] += 1
+                        measures[dn.nb_expressions.name] += 1
 
             return measures
         except Exception as e:
@@ -36,9 +36,9 @@ class Pauses(MeasureInterface, ABC):
         """
         try:
             measures = {
-                "filled_pauses": data.count_filled_pauses(),
-                "syllable_pauses": data.count_syllable_pauses(),
-                "unfilled_pauses": data.count_unfilled_pauses(),
+                dn.filled_pauses.name: data.count_filled_pauses(),
+                dn.syllable_pauses.name: data.count_syllable_pauses(),
+                dn.unfilled_pauses.name: data.count_unfilled_pauses(),
             }
             measures.update(Pauses._calculate_pause_types(data))
             return measures
@@ -52,28 +52,28 @@ class Pauses(MeasureInterface, ABC):
         """
         # TODO: Add which type of clause the pause is in front of.
         pauses = {
-            'SHORT_pauses_nb': 0,
-            'MEDIUM_pauses_nb': 0,
-            'LONG_pauses_nb': 0,
-            'total_time_duration_pauses': 0,
-            'DURATION_pauses_nb': 0,
-            'total_pauses_nb': 0
+            dn.SHORT_pauses_nb.name: 0,
+            dn.MEDIUM_pauses_nb.name: 0,
+            dn.LONG_pauses_nb.name: 0,
+            dn.total_time_duration_pauses.name: 0,
+            dn.DURATION_pauses_nb.name: 0,
+            dn.total_pauses_nb.name: 0
         }
 
         for ut in data.utterances:
             for idx, t in enumerate(ut.tokens):
                 if t.token_type.name == 'PAUSE':
                     pause_name = t.pause_type.name + '_pauses_'
-                    pauses['total_pauses_nb'] += 1
+                    pauses[dn.total_pauses_nb.name] += 1
                     pauses[pause_name + 'nb'] += 1
                     if t.pause_type.name == 'DURATION':
                         #Todo: test if this works with an example
-                        pauses['total_time_duration_pauses'] += t.pause_type.value
+                        pauses[dn.total_time_duration_pauses.name] += t.pause_type.value
 
                     next_item = ut.tokens[idx + 1].pos if ut.tokens[idx + 1].token_type.name == 'WORD' \
                         else ut.tokens[idx + 1].token_type.name
 
-                    keyname = pause_name + "beg_of_sentence" if idx == 0 else pause_name + str(next_item)
+                    keyname = pause_name + dn.beg_of_sentence.name if idx == 0 else pause_name + str(next_item)
 
                     if pauses.get(keyname):
                         pauses[keyname] += 1
@@ -99,13 +99,13 @@ class ReferenceChain(MeasureInterface, ABC):
             anaphoras, cataphoras = coreference._calculate_endophoras()
 
             measures = {
-                "nb_missing_referent": coreference._calculate_missing_referent(),
-                "nb_anaphoras": anaphoras,
-                "nb_cataphoras": cataphoras,
-                "mean_coref_length": coreference._calculate_coref_mean_length(),
-                "coref_ratio": coreference._calculate_coreference_ratio(),
-                "coref_density": coreference._calculate_coreference_density(),
-                "coref_mean_distance": coreference._calculate_coreference_mean_distance()
+                dn.nb_missing_referent.name: coreference._calculate_missing_referent(),
+                dn.nb_anaphoras.name: anaphoras,
+                dn.nb_cataphoras.name: cataphoras,
+                dn.mean_coref_length.name: coreference._calculate_coref_mean_length(),
+                dn.coref_ratio.name: coreference._calculate_coreference_ratio(),
+                dn.coref_density.name: coreference._calculate_coreference_density(),
+                dn.coref_mean_distance.name: coreference._calculate_coreference_mean_distance()
             }
             measures.update(coreference._calculate_chain_count())
             return measures
@@ -207,7 +207,7 @@ class ReferenceChain(MeasureInterface, ABC):
         """
         chain_count = {}
         for k, v in self.grouped_corefs.items():
-            key_name = "coref_length_" + str(len(v))
+            key_name = dn.coref_length_.name + str(len(v))
             chain_count[key_name] = chain_count.get(key_name, 0) + 1
 
         return chain_count
