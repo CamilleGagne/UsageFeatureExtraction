@@ -117,11 +117,12 @@ class SyntacticComplexity(MeasureInterface):
         syntactic_dict = SyntacticDictionary(session)
         word_count = session.count_words()
 
-        mean_syntactic_density = SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter)
-        phrase_type_ratios = SyntacticComplexity._calculate_phrase_type_ratios(syntactic_dict.counter, word_count)
         mean_flux_weight, max_flux_weight, flux_distribution = SyntacticComplexity._calculate_flux_weight(session)
-        measures = {**mean_syntactic_density, **phrase_type_ratios, **flux_distribution}
-        measures.update({"mean_flux_weight": mean_flux_weight, "max_flux_weight": max_flux_weight})
+        measures = {
+            **SyntacticComplexity._calculate_mean_syntactic_density(syntactic_dict.counter),
+            **SyntacticComplexity._calculate_phrase_type_ratios(syntactic_dict.counter, word_count),
+            **flux_distribution}
+        measures.update({mn.mean_flux_weight.name: mean_flux_weight, mn.max_flux_weight.name: max_flux_weight})
 
         return measures
 
@@ -134,7 +135,7 @@ class SyntacticComplexity(MeasureInterface):
         mean_density = {}
         for k, v in counter.items():
             mean = round(v['nb_words'] / v['nb_items'], 3) if v['nb_items'] > 0 else 0
-            mean_density.update({f"mean_syntactic_density_{k}": mean})
+            mean_density.update({mn.mean_syntactic_density_.name+k: mean})
 
         return mean_density
 
@@ -147,7 +148,7 @@ class SyntacticComplexity(MeasureInterface):
         phrase_ratio = {}
         for k, v in counter.items():
             ratio = round(v['nb_items'] / word_count, 3) if v['nb_items'] > 0 else 0
-            phrase_ratio.update({f"{k}_ratio": ratio})
+            phrase_ratio.update({k+mn._syntactic_ratio.name: ratio})
 
         return phrase_ratio
 
@@ -194,7 +195,7 @@ class SyntacticComplexity(MeasureInterface):
                     flux_weight.append(1)
 
         distribution = Counter(flux_weight)
-        flux_distribution = {f"flux_weight_{k}": v for k, v in distribution.items()}
+        flux_distribution = {mn.flux_weight_.name+str(k): v for k, v in distribution.items()}
         mean_flux_weight = round(sum(flux_weight) / len(flux_weight), 3) if len(flux_weight) > 0 else 0
         max_flux_weight = max(flux_weight) if len(flux_weight) > 0 and max(flux_weight) > max_flux_weight else max_flux_weight
 

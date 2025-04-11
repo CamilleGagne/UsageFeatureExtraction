@@ -1,5 +1,4 @@
 from os import path
-import pytest
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
 from usagefeatureextraction.transformations.nlp import NlpProcessing

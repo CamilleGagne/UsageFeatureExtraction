@@ -117,8 +117,8 @@ class TestSyntacticComplexity:
         phrase_ratio = morphosyntax.SyntacticComplexity._calculate_phrase_type_ratios(counter, word_count)
 
         assert phrase_ratio is not None
-        assert all(v == 0.111 for k, v in phrase_ratio.items() if k != 'NP_ratio')
-        assert phrase_ratio['NP_ratio'] == 0.444
+        assert all(v == 0.111 for k, v in phrase_ratio.items() if k != 'NP_syntactic_ratio')
+        assert phrase_ratio['NP_syntactic_ratio'] == 0.444
 
     def test_calculate_flux_weight(self):
         session = th.make_session_object(["US troops there clashed with guerillas in a fight that left one Iraqi dead."], {'en'})
