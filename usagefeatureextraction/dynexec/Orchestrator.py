@@ -50,6 +50,7 @@ class Orchestrator:
     def __init__(self, config: {}, pipelines=None):
         self.config = config
         self.stats = {}
+        self.nlp_pipeline = []
 
         # Read dependency file
         raw = json.load(open(DEPENDENCY_FILE, "r", encoding="UTF-8"))
@@ -160,24 +161,56 @@ class Orchestrator:
         :return: List of tasks containing a list of Units.
         """
         tasks = []
-        pos_idx = coref_idx = None
-        for index, punit in enumerate(pipeline):
+        nlp_tasks = ["pos_distribution", "coreferences", "syntactic_complexity", "pauses"]
+        index = {key: None for key in nlp_tasks}
+        for idx, punit in enumerate(pipeline):
             u = self._get_unit(punit)
-            if punit == 'pos_distribution':
-                pos_idx = index
-            elif punit == 'coreferences':
-                coref_idx = index
+            if punit in index:
+                index[punit] = idx
 
             if u.dependencies:
                 tasks.append(self._get_dependencies_and_update_config(u))
             else:
                 tasks.append([u])
 
-        ''' pos_distribution and coreferences both use Stanza's pipeline. If they are both present in the tasks,
-            we merge them in the same task to avoid having to call a transformation needing Stanza's processor twice'''
-        if coref_idx is not None and pos_idx is not None:
-            tasks[coref_idx].extend(t for t in tasks[pos_idx] if t.utype.name != "TRANSFORM")
-            tasks.pop(pos_idx)
+        if any(t in pipeline for t in nlp_tasks):
+            tasks = self._consolidate_transformations(tasks, index)
+
+        return tasks
+
+    def _consolidate_transformations(self, tasks, idx):
+        """
+        pos_distribution, coreferences and constituents use Stanza's pipeline. We consolidate them to call one
+        Stanza pipeline to extract all the information instead of 3
+        :param tasks: List of tasks with their dependencies
+        :idx: Dictionary of indexes of the task that can be consolidated.
+        :return: Consolidated tasks list
+        """
+        if all(v is None for v in idx.values()):
+            return tasks
+
+        # We always need postagging, so we add it here and will attach the other dependencies to it.
+        new_task = [self._get_unit('postagging')]
+        self.nlp_pipeline = "tokenize, pos"
+
+        for k, v in idx.items():
+            if v is not None:
+                new_task.extend(t for t in tasks[v] if t.utype.name != "TRANSFORM")
+                if k == 'coreferences':
+                    # Stanza coreference pipeline = "tokenize,coref"
+                    self.nlp_pipeline += ',coref'
+                if k == 'syntactic_complexity':
+                    # Stanza constituency pipeline = "tokenize,pos,constituency"
+                    # Stanza dependency pipeline = "tokenize,mwt,pos,lemma,depparse"
+                    pipe_item = self.nlp_pipeline.split(",")
+                    pipe_item.insert(1, 'mwt')
+                    self.nlp_pipeline = ",".join(pipe_item)+',lemma,depparse,constituency'
+
+        idx_to_remove = sorted([value for value in idx.values() if value is not None], reverse=True)
+        for index in idx_to_remove:
+            tasks.pop(index)
+
+        tasks.append(new_task)
 
         return tasks
 
@@ -215,7 +248,7 @@ class Orchestrator:
         if u.utype == UnitType.READER:
             return getattr(u.exec, "read")(None, data_in, self.config)
         elif u.utype == UnitType.TRANSFORM:
-            return getattr(u.exec, "execute")(None, data_in, self.config)
+            return getattr(u.exec, "execute")(None, data_in, self.config, self.nlp_pipeline)
         elif u.utype == UnitType.MEASURE:
             return getattr(u.exec, "calculate")(None, data_in, self.config)
 
@@ -344,5 +377,3 @@ class Orchestrator:
         self._execute_measures(in_files, tasks_list)
 
         return self.stats
-
-

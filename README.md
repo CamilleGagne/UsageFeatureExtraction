@@ -26,10 +26,7 @@ poetry run download-stanza-models
 Pour consulter la documentation, entrer les commandes suivantes dans le terminal:
 ```
 make html
-
-open build/html/index.html       # Mac
-xdg-open build/html/index.html   # Linux
-start build/html/index.html      # Windows
+make open
 ```
 
 
@@ -42,3 +39,7 @@ start build/html/index.html      # Windows
 ### Troubleshooting
 
 - Régler un problème de 'empty test suite' dans [PyCharm](https://www.jetbrains.com/help/pycharm/testing-frameworks.html). 
+- Si la documentation s'affiche mal, entrer la commande suivante dans le terminal:
+```
+make clean
+```

@@ -1,13 +1,12 @@
 from os import path
-import pytest
 
 from usagefeatureextraction.dynexec.Orchestrator import Orchestrator, Unit, UnitType
-from usagefeatureextraction.transformations.nlp import Postagging
+from usagefeatureextraction.transformations.nlp import NlpProcessing
 from unittest.mock import patch
 
 CURRENT_DIR = path.dirname(__file__)
 TEST_DATA_PATH = path.join(path.dirname(CURRENT_DIR), "test_data/")
-SIMPLE_001_COMPLETE_MEASURES = 55
+SIMPLE_001_COMPLETE_MEASURES = 63
 
 
 class TestPipelines:
@@ -18,9 +17,9 @@ class TestPipelines:
         data = self.orch.run_pipeline([path], ["FullPipeline"])
 
         assert isinstance(data, dict)
-        assert all(isinstance(k, str) for k, v in data.items())
-        assert all(isinstance(v, dict) for k, v in data.items())
         assert data['simple_001-0'] is not None
+        assert all(isinstance(k, str) for k, v in data['simple_001-0'].items())
+        assert all(not isinstance(v, dict) for k, v in data['simple_001-0'].items())
         assert len(data['simple_001-0']) == SIMPLE_001_COMPLETE_MEASURES
 
     def test_run_all_pipelines(self):
@@ -51,7 +50,7 @@ class TestPipelines:
         file_path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
         self.orch.config = {"lang": "en", "postagging_corrections": False}
 
-        with patch.object(Postagging, '_adjust_pos_tags', wraps=Postagging._adjust_pos_tags) as mock_method:
+        with patch.object(NlpProcessing, '_adjust_pos_tags', wraps=NlpProcessing._adjust_pos_tags) as mock_method:
             data = self.orch.run_pipeline([file_path])
             mock_method.assert_not_called()
 
@@ -108,7 +107,7 @@ class TestMeasures:
         path = TEST_DATA_PATH + "cha_files/simple_001-0.cha"
         self.orch.config = {"lang": "en", "postagging_corrections": False}
 
-        with patch.object(Postagging, '_adjust_pos_tags', wraps=Postagging._adjust_pos_tags) as mock_method:
+        with patch.object(NlpProcessing, '_adjust_pos_tags', wraps=NlpProcessing._adjust_pos_tags) as mock_method:
             data = self.orch.run_measures([path], ["disfluencies", "errors", "pos_distribution"])
             mock_method.assert_not_called()
 

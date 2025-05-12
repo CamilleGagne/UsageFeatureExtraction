@@ -30,7 +30,6 @@ pyspellchecker = "~0.8.1"
 python-speech-features = "~0.6"
 
 [tool.poetry.group.dev]
-optional = true
 
 [tool.poetry.group.dev.dependencies]
 pytest = "~8.2.2"

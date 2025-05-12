@@ -33,3 +33,7 @@ goto end
 
 :end
 popd
+
+:open
+start build/html/index.html
+goto end

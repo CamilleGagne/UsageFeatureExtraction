@@ -245,4 +245,29 @@ Distribution
    * - upos_measures
      - Nombre et ratio de chaque marqueur de partie du discours.
 
+Syntactic Complexity
+~~~~~~~~~~~~~~~~~~~~~~
+.. list-table::
+   :header-rows: 1
 
+   * - **Mesure**
+     - **Description**
+   * - mean_syntactic_density
+     - Nombre moyen de mots dans chaque type de phrases.
+   * - phrase_ratio
+     - Ratio du nombre de type de phrase pour le nombre de mot total.
+   * - mean_flux_weight
+     - Poids moyen des dépendances syntaxiques
+   * - max_flux_weight
+     - Poid maximum des dépendances syntaxiques dans le fichier
+   * - flux_distribution
+     - Distribution des poids de dépendance
+
+
+.. note::
+    La notion de 'flux weight' provient de:
+
+    Kahane, S., Yan, C., & Botalla, M.-A. (2017). What are the limitations on the flux
+    of syntactic dependencies? Evidence from UD treebanks. Proceedings of the Fourth
+    International Conference on Dependency Linguistics (Depling 2017), 76–85.
+    Association for Computational Linguistics. https://aclanthology.org/W17-6510/

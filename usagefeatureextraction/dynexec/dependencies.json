@@ -3,15 +3,28 @@
     {
       "name": "FullPipeline",
       "description": "Cette pipeline exécute toutes les mesures disponibles pour les fichiers CHA.",
-      "measures":["coreferences","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon","pauses","speech", "pos_distribution"]
+      "measures":["coreferences","disfluencies", "errors","expressions","fragments", "lexical_diversity","lexicon",
+        "pauses","pos_distribution","speech", "syntactic_complexity"]
     }
   ],
   "transformations": [
-      {
+    {
+      "name": "constituents",
+      "description": "Constituent extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
+    },
+     {
+      "name": "dependencies",
+      "description": "Dependency extraction using Stanza",
+      "dependencies":[],
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
+    },
+    {
       "name": "extract_coreference",
       "description": "Coreference extraction using Stanza",
       "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Coreferences"
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing"
     },
     {
       "name": "normalize",
@@ -24,7 +37,7 @@
       "name": "postagging",
       "description": "Extracts POS tagging using Stanza.",
       "dependencies":[],
-      "call": "usagefeatureextraction.transformations.nlp.Postagging",
+      "call": "usagefeatureextraction.transformations.nlp.NlpProcessing",
       "parameters": ["postagging_corrections:bool"]
     }
   ],
@@ -80,7 +93,7 @@
       {
       "name": "pauses",
       "description": "Measures of the different types of pauses.",
-      "dependencies":[],
+      "dependencies":["postagging::postagging_corrections:True", "constituents"],
       "call":  "usagefeatureextraction.measures.discourse.Pauses",
       "parameters": []
     },
@@ -96,6 +109,13 @@
       "description": "Measures pertaining to the participant's speech, such as the duration and the number of false-starts.",
       "dependencies":[],
       "call":  "usagefeatureextraction.measures.discourse.Speech",
+      "parameters": []
+    },
+    {
+      "name": "syntactic_complexity",
+      "description": "",
+      "dependencies":["constituents","dependencies"],
+      "call":"usagefeatureextraction.measures.morphosyntax.SyntacticComplexity",
       "parameters": []
     }
   ],

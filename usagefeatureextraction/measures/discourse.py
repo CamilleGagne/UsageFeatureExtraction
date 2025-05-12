@@ -186,7 +186,7 @@ class ReferenceChain(MeasureInterface, ABC):
         for k, v in self.grouped_corefs.items():
             coref_dict.update({k: len([i['utterance_idx'] for i in v if i['pos'] != 'DET'])})
 
-        return sum(coref_dict.values()) / len(coref_dict) if len(coref_dict) > 0 else 0.0
+        return round(sum(coref_dict.values()) / len(coref_dict), 3) if len(coref_dict) > 0 else 0.0
 
     def _calculate_coreference_ratio(self) -> float:
         """
@@ -199,7 +199,7 @@ class ReferenceChain(MeasureInterface, ABC):
 
         result = {k: len(v) for k, v in dict_by_utt.items()}
 
-        return sum(result.values()) / len(result) if len(result) > 0 else 0.0
+        return round(sum(result.values()) / len(result), 3) if len(result) > 0 else 0.0
 
     def _calculate_chain_count(self) -> {}:
         """
@@ -240,10 +240,10 @@ class Speech(MeasureInterface, ABC):
                 "empty_speech": data.count_empty_speech(),
                 "false_start": data.count_false_starts(),
                 "jargon": data.count_jargon(),
-                "mean_length_utterance": data.mean_length_of_utterance(),
+                "mean_length_utterance": round(data.mean_length_of_utterance(), 3),
                 "overlaps": data.count_overlaps(),
                 "unintelligible_sequence": data.count_unintelligible_sequences(),
-                "words_per_minute": data.words_per_minute()
+                "words_per_minute": round(data.words_per_minute(), 3)
             }
 
             return measures

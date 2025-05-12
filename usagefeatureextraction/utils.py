@@ -6,6 +6,8 @@ from usagefeatureextraction.dynexec.Orchestrator import UfeExceptions
 from . import log_config
 logger = log_config.setup_logger()
 
+#https://catalog.ldc.upenn.edu/docs/LDC99T42/prsguid1.pdf
+CLAUSE_LABELS = ["NP", "VP", "SBAR", "PP", "ADJP", "S", "ADVP", "SINV", "SBARQ", "SQ", "WHADVP", "FRAG"]
 EXPRESSIONS_WARNING = INTERJECTIONS_WARNING = SYNONYMS_WARNING = True
 
 
@@ -85,4 +87,6 @@ def get_stanza_document(processor, data, config) -> stanza.Document:
         return nlp(text)
     except Exception as e:
         raise e if isinstance(e, UfeExceptions) else UfeExceptions(str(e), "Stanza", "4b51")
+
+
 
