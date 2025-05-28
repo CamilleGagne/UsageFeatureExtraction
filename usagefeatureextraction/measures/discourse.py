@@ -90,7 +90,7 @@ class ReferenceChain(MeasureInterface, ABC):
         self.grouped_corefs = defaultdict(list)
 
         for c in self.coref_list:
-            if c['pos'] != 'DET':
+            if c['pos'] != 'DET' and c['pos'] != 'ADJ' and c['pos'] != 'ADV':
                 self.grouped_corefs[c['index']].append(c)
 
     def calculate(self, data, config: {}) -> {}:

@@ -25,15 +25,21 @@ if errorlevel 9009 (
 
 if "%1" == "" goto help
 
+if "%1" == "open" goto open
+
 %SPHINXBUILD% -M %1 %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
 goto end
 
 :help
 %SPHINXBUILD% -M help %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
+goto end
+
+:open
+REM Build the HTML first
+%SPHINXBUILD% -M html %SOURCEDIR% %BUILDDIR% %SPHINXOPTS% %O%
+REM Open the index page
+start "" build\html\index.html
+goto end
 
 :end
 popd
-
-:open
-start build/html/index.html
-goto end

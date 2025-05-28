@@ -24,9 +24,16 @@ poetry run download-stanza-models
 ## Documentation
 
 Pour consulter la documentation, entrer les commandes suivantes dans le terminal:
+
+- Mac ou Linux: 
 ```
 make html
 make open
+```
+- Windows:
+```
+make.bat html
+make.bat open
 ```
 
 
@@ -39,6 +46,11 @@ make open
 ### Troubleshooting
 
 - Régler un problème de 'empty test suite' dans [PyCharm](https://www.jetbrains.com/help/pycharm/testing-frameworks.html). 
+- Si la documentation ne s'affiche pas, utilisez la commande suivante: 
+```
+sphinx-build -M html source build
+```
+
 - Si la documentation s'affiche mal, entrer la commande suivante dans le terminal:
 ```
 make clean

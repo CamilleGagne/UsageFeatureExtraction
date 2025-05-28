@@ -287,18 +287,22 @@ class Orchestrator:
         :param session: Session object containing the data to process.
         :return: Measures obtained from the tasks.
         """
-        stat = {}
+        stat_list = []
         with ThreadPoolExecutor() as executor:
             future_to_task = {executor.submit(self._execute_tasks, task, session): task for task in tasks_list}
 
             for future in future_to_task:
                 task_name = future_to_task[future][0].name
                 try:
-                    stat.update((future.result()))
+                   stat_list.append(future.result())
                 except Exception as e:
                     raise e if isinstance(e, UfeExceptions) else UfeExceptions(f"Error measuring {task_name}", e,
                                                                                "(9e7a)")
-        return stat
+        stats = {}
+        for stat in stat_list:
+            stats.update(stat)
+
+        return stats
 
     def _execute_measures(self, in_files, tasks):
         """
