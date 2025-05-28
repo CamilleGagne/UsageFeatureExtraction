@@ -111,7 +111,7 @@ class DistributionsNames(Enum):
     _ratio = "_ratio"
 
 
-class SyntacticComplexityNames(Enum):
+class SyntacticcomplexityNames(Enum):
     mean_syntactic_density_ = "mean_syntactic_density_"
     _syntactic_ratio = "_syntactic_ratio"
     flux_weight_ = "flux_weight_"
@@ -130,7 +130,7 @@ DiscourseNames = Enum("DiscourseNames", {**ExpressionNames.__members__, **Pauses
 LexicalNames = Enum("LexicalNames", {**DisfluenciesNames.__members__, **DiversityNames.__members__,
                                      **ErrorsNames.__members__, **FragmentsNames.__members__, **LexiconNames.__members__})
 
-MorphosyntaxNames = Enum("MorphosyntaxNames", {**DistributionsNames.__members__, **SyntacticComplexityNames.__members__})
+MorphosyntaxNames = Enum("MorphosyntaxNames", {**DistributionsNames.__members__, **SyntacticcomplexityNames.__members__})
 
 AllMeasureNames = Enum("AllMeasureNames", {**DiscourseNames.__members__, **LexicalNames.__members__,
                                            **MorphosyntaxNames.__members__})

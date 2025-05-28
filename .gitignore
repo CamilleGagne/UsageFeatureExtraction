@@ -247,4 +247,4 @@ cython_debug/
 /out/
 /build/
 /tests/test_data/actual_data/
-/main.py
+/usagefeatureextraction/main.py
